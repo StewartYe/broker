@@ -1,0 +1,46 @@
+package vip.bitcove.nexus.web.data;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
+import vip.bitcove.nexus.web.data.vo.TradeVO;
+import vip.bitcove.nexus.core.dto.Stick;
+import vip.bitcove.nexus.web.data.vo.OrderVO;
+
+import java.util.List;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Accessors(chain = true)
+public class WsOutgoingMessage<T> {
+
+    int type;
+
+    T data;
+
+    public static WsOutgoingMessage<List<Stick>> newInitMessage(List<Stick> history) {
+        return new WsOutgoingMessage<>(1, history);
+    }
+
+    public static WsOutgoingMessage<Stick> newStickCloseMessage(Stick close) {
+        return new WsOutgoingMessage<>(2, close);
+    }
+
+    public static WsOutgoingMessage<Stick> newStickOpenMessage(Stick open) {
+        return new WsOutgoingMessage<>(3, open);
+    }
+
+    public static WsOutgoingMessage<List<TradeVO>> newTradesMessage(List<TradeVO> trades) {
+        return new WsOutgoingMessage<>(4, trades);
+    }
+
+    public static WsOutgoingMessage<OrderVO> newOrderUpdatingMessage(OrderVO order) {
+        return new WsOutgoingMessage<>(5, order);
+    }
+}

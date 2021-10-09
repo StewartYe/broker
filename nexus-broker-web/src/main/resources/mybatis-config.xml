@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <typeHandlers>
+        <typeHandler handler="vip.bitcove.nexus.market.type.EnumCodeHandler"
+                     javaType="vip.bitcove.nexus.core.dto.Role"/>
+        <typeHandler handler="vip.bitcove.nexus.market.type.EnumCodeHandler"
+                     javaType="vip.bitcove.nexus.core.dto.AskOrBid"/>
+        <typeHandler handler="vip.bitcove.nexus.market.type.EnumCodeHandler"
+                     javaType="vip.bitcove.nexus.core.dto.Scale"/>
+        <typeHandler handler="vip.bitcove.nexus.market.type.EnumCodeHandler"
+                     javaType="vip.bitcove.nexus.core.dto.Direction"/>
+        <typeHandler handler="vip.bitcove.nexus.market.type.LocalDateTimeTypeHandler"
+                     javaType="java.time.LocalDateTime"/>
+    </typeHandlers>
+</configuration>

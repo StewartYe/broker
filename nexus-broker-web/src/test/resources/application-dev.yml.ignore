@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/nexus?serverTimezone=UTC&characterEncoding=utf-8
+    username: root
+    password: root12345678
+  jpa:
+    show-sql: false
+
+  redis:
+    database: 0
+    host: 127.0.0.1
+    port: 6379
+    timeout: 20000
+    jedis:
+      pool:
+        max-active: 100
+        max-wait: -1
+        max-idle: 150
+        min-idle: 20
+
+ex:
+  host: 127.0.0.1
+  port: 8097
+  connect: true
+
+nexus-user:
+  user-info-url: http://api-test.ipfs-nexus.com/user/inside/user-api-info-by-accesskey?accesskey=
+  user-info-url-uid: ccc
+bixin:
+  host: https://cloud.bixin.com
+  key: e3a75f3b5d09426aa7a4262282e92a2c
+  secret: af48906f6bcd434399797decdf957a60

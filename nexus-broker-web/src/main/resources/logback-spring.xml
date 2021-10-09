@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <springProfile name="dev">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="test">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+        <appender name="JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>/tmp/nexus_broker.json.log</file>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <findAndRegisterJacksonModules>false</findAndRegisterJacksonModules>
+                <customFields>{"env":"test","service":"broker"}</customFields>
+            </encoder>
+            <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+                <maxIndex>1</maxIndex>
+                <fileNamePattern>/tmp/nexus_broker.json.log.%i</fileNamePattern>
+            </rollingPolicy>
+            <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+                <MaxFileSize>10MB</MaxFileSize>
+            </triggeringPolicy>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="JSON"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="sandbox">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+        <appender name="JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>/tmp/nexus_broker.json.log</file>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <findAndRegisterJacksonModules>false</findAndRegisterJacksonModules>
+                <customFields>{"env":"sandbox","service":"broker"}</customFields>
+            </encoder>
+            <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+                <maxIndex>1</maxIndex>
+                <fileNamePattern>/tmp/nexus_broker.json.log.%i</fileNamePattern>
+            </rollingPolicy>
+            <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+                <MaxFileSize>10MB</MaxFileSize>
+            </triggeringPolicy>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="JSON"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="prd">
+        <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+        <appender name="JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>/tmp/nexus_broker.json.log</file>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <findAndRegisterJacksonModules>false</findAndRegisterJacksonModules>
+                <customFields>{"env":"prd","service":"broker"}</customFields>
+            </encoder>
+            <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+                <maxIndex>1</maxIndex>
+                <fileNamePattern>/tmp/nexus_broker.json.log.%i</fileNamePattern>
+            </rollingPolicy>
+            <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+                <MaxFileSize>10MB</MaxFileSize>
+            </triggeringPolicy>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="JSON"/>
+        </root>
+    </springProfile>
+</configuration>

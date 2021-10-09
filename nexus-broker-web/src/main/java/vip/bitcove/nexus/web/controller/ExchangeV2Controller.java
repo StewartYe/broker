@@ -1,0 +1,126 @@
+package vip.bitcove.nexus.web.controller;
+
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import vip.bitcove.nexus.component.Accounts;
+import vip.bitcove.nexus.component.ClearingService;
+import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.component.Orders;
+import vip.bitcove.nexus.core.dto.*;
+import vip.bitcove.nexus.core.exception.CodeFormattedException;
+import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.web.component.Blowfish;
+import vip.bitcove.nexus.web.data.ResponsePayload;
+import vip.bitcove.nexus.web.data.po.SubmitOrderPO;
+import vip.bitcove.nexus.web.data.vo.OrderVO;
+import vip.bitcove.nexus.web.data.vo.TradeVO;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
+
+@Slf4j
+@RestController
+@RequestMapping("/v2")
+public class ExchangeV2Controller extends BaseController {
+
+    @Autowired
+    private Orders orders;
+
+    @Autowired
+    private Accounts accounts;
+
+    @Autowired
+    private ClearingService clearingService;
+
+    @Autowired
+    private MetaWatchdog watchdog;
+
+    @Autowired
+    private Blowfish blowfish;
+
+    @ApiOperation("挂单接口")
+    @PostMapping("/order")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponsePayload<String> place(@RequestBody SubmitOrderPO po) {
+        po.check();
+        Symbol symbol = watchdog.symbol(po.getSymbol())
+                .filter(Symbol::getOpenning)
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        OrderType type = OrderType.from(po.getOrderType())
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
+        Command command = Command.buildOrder(
+                type,
+                tryGetUser().getPubkey(),
+                symbol,
+                po.getPrice(),
+                po.getAmount()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
+        var needCheck = type == OrderType.ASK_LIMIT ? symbol.getBase() : symbol.getQuote();
+        var freezed = type == OrderType.ASK_LIMIT ? po.getAmount() : po.getPrice().multiply(po.getAmount());
+        try {
+            boolean ge = accounts.retrieve(tryGetUser().getPubkey(), needCheck)
+                    .thenApply(b -> b.getAvailable().compareTo(freezed) >= 0)
+                    .get();
+            if (!ge) {
+                throw new CodeFormattedException(ErrorMsg.BALANCE_LACKING);
+            }
+        } catch (InterruptedException | ExecutionException ignore) {
+        }
+        Pair<PersistentOrder, Sequence> pair = orders.place(command);
+        Long orderId = pair.getFirst().getId();
+        return ResponsePayload.ok(blowfish.encryptLong(orderId));
+    }
+
+    @ApiOperation("撤单")
+    @DeleteMapping("/order/{symbol}/{orderId}")
+    public ResponsePayload<Void> cancel(@PathVariable("symbol") String symbol,
+                                        @PathVariable("orderId") String orderId) {
+        Symbol s = watchdog.symbol(symbol)
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        Command command = Command.buildCancelOrder(blowfish.decryptToLong(orderId), tryGetUser().getPubkey(), s);
+        orders.cancel(command);
+        return ResponsePayload.ok(null);
+    }
+
+    @ApiOperation("查询交易委托")
+    @GetMapping("/order/{symbol}/{orderId}")
+    public ResponsePayload<OrderVO> get(@PathVariable("symbol") String symbol,
+                                        @PathVariable("orderId") String orderId) {
+        Symbol s = watchdog.symbol(symbol)
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        PersistentOrder order = orders.find(s, blowfish.decryptToLong(orderId))
+                .filter(o -> Objects.equals(o.getUserId(), tryGetUser().getPubkey()))
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.PERMIT_DENY));
+        var vo = OrderVO.valueOf(order);
+        var detail = clearingService.queryByOrderId(s, order.getId());
+        vo.setOrderId(blowfish.encryptLong(order.getId()));
+        vo.setTrades(detail.stream().map(TradeVO::new).collect(Collectors.toList()));
+        return ResponsePayload.ok(vo);
+    }
+
+
+    @GetMapping("/orders/{symbol}")
+    @ApiOperation("分页委托")
+    public ResponsePayload<List<OrderVO>> query(@PathVariable String symbol,
+                                                @RequestParam(value = "page", defaultValue = "0") long from,
+                                                @RequestParam(value = "size", defaultValue = "10") int size,
+                                                @RequestParam(value = "pending", defaultValue = "true") boolean pending) {
+        from = from == 0 ? Long.MAX_VALUE : from;
+        Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        List<PersistentOrder> orders;
+        if (pending) {
+            orders = this.orders.findActive(s, tryGetUser().getPubkey(), from, size);
+        } else {
+            orders = this.orders.findAll(s, tryGetUser().getPubkey(), from, size);
+        }
+        var r = orders.stream()
+                .map(o -> OrderVO.valueOf(o).setOrderId(blowfish.encryptLong(o.getId())))
+                .collect(Collectors.toList());
+        return ResponsePayload.ok(r);
+    }
+}

@@ -1,0 +1,74 @@
+package vip.bitcove.nexus.web.data.vo;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import org.springframework.beans.BeanUtils;
+import vip.bitcove.nexus.core.dto.PersistentOrder;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+@ApiModel("订单返回对象")
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Data
+@Accessors(chain = true)
+public class OrderVO {
+
+    @ApiModelProperty(value = "订单编号", name = "order_id")
+    @JsonProperty("order_id")
+    private String orderId;
+
+    @ApiModelProperty("交易对")
+    private String symbol;
+
+    @ApiModelProperty(value = "订单类型：0：限价单，1:市价单", name = "order_type")
+    @JsonProperty("order_type")
+    private Integer orderType;
+
+    @ApiModelProperty("方向：0:卖出(ask),1:买入(bid)")
+    private Integer direction;
+
+    @ApiModelProperty(value = "订单创建时间", name = "create_timestamp")
+    @JsonProperty("create_timestamp")
+    private Long createTimestamp;
+
+    @ApiModelProperty("挂单数量")
+    private BigDecimal amount;
+
+    @ApiModelProperty("价格")
+    private BigDecimal price;
+
+    @ApiModelProperty("订单状态:未成交(0), 已取消(1), 已成交完(2), 部分成交(3)")
+    private Integer status;
+
+    @ApiModelProperty(value = "已成交计价币数量", name = "filled_quote")
+    @JsonProperty("filled_quote")
+    private BigDecimal matchedQuoteAmount;
+
+    @ApiModelProperty(value = "已成交基本币数量", name = "filled_base")
+    @JsonProperty("filled_base")
+    private BigDecimal matchedBaseAmount;
+
+    @ApiModelProperty(value = "成交均价", name = "avg_price")
+    @JsonProperty("avg_price")
+    private BigDecimal avgPrice = BigDecimal.ZERO;
+
+    @ApiModelProperty("成交详情")
+    private List<TradeVO> trades;
+
+    public static OrderVO valueOf(PersistentOrder order) {
+        OrderVO vo = new OrderVO();
+        BeanUtils.copyProperties(order, vo);
+        vo.setCreateTimestamp(order.getTimestamp().getTime() / 1000);
+        vo.setSymbol(order.key());
+        if (order.getMatchedBaseAmount().compareTo(BigDecimal.ZERO) != 0) {
+            vo.setAvgPrice(order.getMatchedQuoteAmount().divide(order.getMatchedBaseAmount(), 8, RoundingMode.HALF_DOWN).abs());
+        }
+        return vo;
+    }
+}
