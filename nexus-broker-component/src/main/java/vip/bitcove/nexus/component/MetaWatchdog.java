@@ -1,6 +1,6 @@
 package vip.bitcove.nexus.component;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import vip.bitcove.nexus.core.dto.Currency;
 import vip.bitcove.nexus.core.dto.Symbol;
 
@@ -8,9 +8,9 @@ import java.util.Optional;
 
 public interface MetaWatchdog {
 
-    ImmutableMap<String, Symbol> symbols();
+    ImmutableSet<Symbol> symbols();
 
-    ImmutableMap<String, Currency> currencies();
+    ImmutableSet<Currency> currencies();
 
     Optional<Symbol> symbol(String name);
 

@@ -10,7 +10,6 @@ import vip.bitcove.nexus.core.dto.Symbol;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -56,13 +55,12 @@ public class TradingListener {
 
     @Scheduled(initialDelay = 100, fixedDelay = 1000)
     public void handle() {
-        Map<String, Symbol> symbols = watchdog.symbols();
-        for (var e : symbols.entrySet()) {
-            var s = onfly.putIfAbsent(e.getKey(), e.getValue());
+        for (var e : watchdog.symbols()) {
+            var s = onfly.putIfAbsent(e.key(), e);
             if (s == null) {
                 executor.execute(() -> {
-                    handle(e.getValue());
-                    onfly.remove(e.getKey());
+                    handle(e);
+                    onfly.remove(e.key());
                 });
             }
         }
@@ -70,9 +68,8 @@ public class TradingListener {
 
     @Scheduled(initialDelay = 10000, fixedDelay = 30000)
     public void padding() {
-        Map<String, Symbol> symbols = watchdog.symbols();
-        for (var e : symbols.entrySet()) {
-            var delta = markets.applyOnTimeout(e.getKey());
+        for (var e : watchdog.symbols()) {
+            var delta = markets.applyOnTimeout(e.key());
             for (var stick : delta.getFirst()) {
                 messageBroker.onStickClose(stick);
             }

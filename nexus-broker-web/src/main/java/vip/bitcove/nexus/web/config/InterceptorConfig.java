@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import vip.bitcove.nexus.web.component.BaseInterceptor;
 import vip.bitcove.nexus.web.component.PrivateAccessInterceptor;
 import vip.bitcove.nexus.web.component.RedisCredentials;
 
@@ -17,13 +18,22 @@ public class InterceptorConfig implements WebMvcConfigurer {
     @Autowired
     PrivateAccessInterceptor privateAccessInterceptor;
 
+    @Autowired
+    BaseInterceptor baseInterceptor;
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(baseInterceptor).addPathPatterns(baseInterceptor.includePaths());
         registry.addInterceptor(privateAccessInterceptor).addPathPatterns(privateAccessInterceptor.includePaths());
     }
 
     @Bean
     public PrivateAccessInterceptor v2AuthInterceptor(@Autowired RedisCredentials credentials) {
         return new PrivateAccessInterceptor(credentials);
+    }
+
+    @Bean
+    public BaseInterceptor localeInterceptor() {
+        return new BaseInterceptor();
     }
 }

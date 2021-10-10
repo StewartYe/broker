@@ -29,9 +29,9 @@ public class AccountsImpl implements Accounts {
 
     @SneakyThrows
     @Override
-    public Map<String, CoreBalance> retrieveAll(String userId) {
+    public Map<Integer, CoreBalance> retrieveAll(String userId) {
         return channel.request(Command.buildQueryAccounts(userId))
-                .thenApply(e -> e.decode(new TypeReference<HashMap<String, CoreBalance>>() {
+                .thenApply(e -> e.decode(new TypeReference<HashMap<Integer, CoreBalance>>() {
                 }))
                 .get();
     }

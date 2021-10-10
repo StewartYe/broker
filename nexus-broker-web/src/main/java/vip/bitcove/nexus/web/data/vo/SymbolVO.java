@@ -1,5 +1,8 @@
 package vip.bitcove.nexus.web.data.vo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -11,6 +14,7 @@ import java.math.BigDecimal;
 
 @Data
 @Accessors(chain = true)
+@JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.SnakeCaseStrategy.class)
 @ApiModel("交易币对数据")
 public class SymbolVO {
 
@@ -20,35 +24,41 @@ public class SymbolVO {
     @ApiModelProperty("计价币编码")
     Integer quote;
 
-    @ApiModelProperty("基础币名称")
+    @ApiModelProperty(value = "基础币名称", name = "base_name")
+    @JsonProperty("base_name")
     String baseName;
 
-    @ApiModelProperty("计价币名称")
+    @ApiModelProperty(value = "计价币名称", name = "quote_name")
+    @JsonProperty("quote_name")
     String quoteName;
 
-    @ApiModelProperty("基础币精度")
-    Integer basePrecision;
+    @ApiModelProperty(value = "基础币精度", name = "quote_scale")
+    @JsonProperty("base_scale")
+    Integer baseScale;
 
-    @ApiModelProperty("计价币精度")
-    Integer quotePrecision;
+    @ApiModelProperty(value = "计价币精度", name = "quote_scale")
+    @JsonProperty("quote_scale")
+    Integer quoteScale;
 
-    @ApiModelProperty("maker交易费率")
+    @ApiModelProperty(value = "maker交易费率", name = "maker_fee")
+    @JsonProperty("maker_fee")
     BigDecimal makerFee;
 
-    @ApiModelProperty("taker交易费率")
+    @ApiModelProperty(value = "taker交易费率", name = "taker_fee")
+    @JsonProperty("taker_fee")
     BigDecimal takerFee;
 
-    @ApiModelProperty("最小挂单量")
+    @ApiModelProperty(value = "最小挂单量", name = "min_amount")
+    @JsonProperty("min_amount")
     BigDecimal minAmount;
 
-    @ApiModelProperty("最小价值[市价单使用]")
+    @ApiModelProperty(value = "最小价值[市价单使用]", name = "min_vol")
+    @JsonProperty("min_vol")
     BigDecimal minVol;
 
-    @ApiModelProperty("是否支持市价单")
+    @ApiModelProperty(value = "是否支持市价单", name = "enable_market_order")
+    @JsonProperty("enable_market_order")
     boolean enableMarketOrder;
-
-    @ApiModelProperty("风险等级")
-    Integer riskLevel;
 
     public static SymbolVO from(Symbol symbol) {
         SymbolVO vo = new SymbolVO();

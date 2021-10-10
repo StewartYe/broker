@@ -56,14 +56,14 @@ public class ExchangeV2Controller extends BaseController {
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
         Command command = Command.buildOrder(
                 type,
-                tryGetUser().getPubkey(),
+                tryGetUser(true).getPubkey(),
                 symbol,
                 po.getPrice(),
                 po.getAmount()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
         var needCheck = type == OrderType.ASK_LIMIT ? symbol.getBase() : symbol.getQuote();
         var freezed = type == OrderType.ASK_LIMIT ? po.getAmount() : po.getPrice().multiply(po.getAmount());
         try {
-            boolean ge = accounts.retrieve(tryGetUser().getPubkey(), needCheck)
+            boolean ge = accounts.retrieve(tryGetUser(true).getPubkey(), needCheck)
                     .thenApply(b -> b.getAvailable().compareTo(freezed) >= 0)
                     .get();
             if (!ge) {
@@ -82,7 +82,7 @@ public class ExchangeV2Controller extends BaseController {
                                         @PathVariable("orderId") String orderId) {
         Symbol s = watchdog.symbol(symbol)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
-        Command command = Command.buildCancelOrder(blowfish.decryptToLong(orderId), tryGetUser().getPubkey(), s);
+        Command command = Command.buildCancelOrder(blowfish.decryptToLong(orderId), tryGetUser(true).getPubkey(), s);
         orders.cancel(command);
         return ResponsePayload.ok(null);
     }
@@ -94,7 +94,7 @@ public class ExchangeV2Controller extends BaseController {
         Symbol s = watchdog.symbol(symbol)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         PersistentOrder order = orders.find(s, blowfish.decryptToLong(orderId))
-                .filter(o -> Objects.equals(o.getUserId(), tryGetUser().getPubkey()))
+                .filter(o -> Objects.equals(o.getUserId(), tryGetUser(true).getPubkey()))
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.PERMIT_DENY));
         var vo = OrderVO.valueOf(order);
         var detail = clearingService.queryByOrderId(s, order.getId());
@@ -114,9 +114,9 @@ public class ExchangeV2Controller extends BaseController {
         Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         List<PersistentOrder> orders;
         if (pending) {
-            orders = this.orders.findActive(s, tryGetUser().getPubkey(), from, size);
+            orders = this.orders.findActive(s, tryGetUser(true).getPubkey(), from, size);
         } else {
-            orders = this.orders.findAll(s, tryGetUser().getPubkey(), from, size);
+            orders = this.orders.findAll(s, tryGetUser(true).getPubkey(), from, size);
         }
         var r = orders.stream()
                 .map(o -> OrderVO.valueOf(o).setOrderId(blowfish.encryptLong(o.getId())))

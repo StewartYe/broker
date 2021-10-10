@@ -21,5 +21,10 @@
             <artifactId>nexus-broker-dao</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>cafe.cryptography</groupId>
+            <artifactId>curve25519-elisabeth</artifactId>
+            <version>0.1.0</version>
+        </dependency>
     </dependencies>
 </project>

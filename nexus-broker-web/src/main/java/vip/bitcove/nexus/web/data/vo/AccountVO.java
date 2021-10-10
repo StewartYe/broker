@@ -1,5 +1,7 @@
 package vip.bitcove.nexus.web.data.vo;
 
+import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -12,14 +14,15 @@ import java.math.BigDecimal;
 
 @Data
 @Accessors(chain = true)
+@JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
 @ApiModel("账户模型")
 public class AccountVO {
 
     @ApiModelProperty("币种编号")
-    private Integer currencyCode;
+    private Integer code;
 
     @ApiModelProperty("币符号")
-    private String currencySymbol;
+    private String name;
 
     @ApiModelProperty("账户余额")
     private BigDecimal available;
@@ -30,8 +33,8 @@ public class AccountVO {
     public static AccountVO from(CoreBalance balance, Currency currency) {
         AccountVO vo = new AccountVO();
         BeanUtils.copyProperties(balance, vo);
-        vo.setCurrencyCode(currency.getId());
-        vo.setCurrencySymbol(currency.getName());
+        vo.setCode(currency.getId());
+        vo.setName(currency.getName());
         return vo;
     }
 }

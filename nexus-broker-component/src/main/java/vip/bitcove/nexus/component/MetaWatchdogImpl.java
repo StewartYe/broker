@@ -1,6 +1,6 @@
 package vip.bitcove.nexus.component;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -55,20 +55,20 @@ public class MetaWatchdogImpl implements MetaWatchdog {
     }
 
     @Override
-    public ImmutableMap<String, Symbol> symbols() {
+    public ImmutableSet<Symbol> symbols() {
         try {
             lock.readLock().lock();
-            return ImmutableMap.copyOf(symbols);
+            return ImmutableSet.copyOf(symbols.values());
         } finally {
             lock.readLock().unlock();
         }
     }
 
     @Override
-    public ImmutableMap<String, Currency> currencies() {
+    public ImmutableSet<Currency> currencies() {
         try {
             lock.readLock().lock();
-            return ImmutableMap.copyOf(currencies);
+            return ImmutableSet.copyOf(currencies.values());
         } finally {
             lock.readLock().unlock();
         }

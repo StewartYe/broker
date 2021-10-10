@@ -6,7 +6,15 @@ public class KeyFormatter {
         return String.format("user_access_key_v1:%s", pubkey);
     }
 
-    public static String userCredential() {
-        return "user_credential";
+    public static String userContextKey() {
+        return "user_context";
+    }
+
+    public static String nonceKey(int nonce) {
+        return String.format("nonce:%d", nonce);
+    }
+
+    public static String nonceKey() {
+        return "nonce";
     }
 }

@@ -1,5 +1,7 @@
 package vip.bitcove.nexus.web.data.vo;
 
+import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -9,6 +11,7 @@ import vip.bitcove.nexus.core.dto.Currency;
 
 @ApiModel("币种响应参数")
 @Data
+@JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
 @Accessors(chain = true)
 public class CurrencyVO {
 
@@ -24,6 +27,7 @@ public class CurrencyVO {
     public static CurrencyVO from(Currency currency) {
         var vo = new CurrencyVO();
         BeanUtils.copyProperties(currency, vo);
+        vo.setCode(currency.getId());
         return vo;
     }
 }

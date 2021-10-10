@@ -147,7 +147,7 @@ public class MarketsTest {
         Assertions.assertThat(m1.get(3).getVol()).isEqualTo(BigDecimal.ZERO);
         Assertions.assertThat(m1.get(3).getAmount()).isEqualTo(BigDecimal.ZERO);
         Assertions.assertThat(m1.get(3).getOpen()).isEqualTo(m1.get(2).getClose());
-        Assertions.assertThat(m5).hasSize(1);
+        Assertions.assertThat(m5).hasSize(2);
     }
 
     static class MockStickRepository implements StickRepository {

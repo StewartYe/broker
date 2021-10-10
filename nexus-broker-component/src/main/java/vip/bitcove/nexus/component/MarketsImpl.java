@@ -31,7 +31,7 @@ public class MarketsImpl implements Markets {
     @PostConstruct
     public void load() {
         Map<String, List<Stick>> loaded = new HashMap<>();
-        for (Symbol s : watchdog.symbols().values()) {
+        for (Symbol s : watchdog.symbols()) {
             List<Stick> m1 = sticks.findAll(s.getBase(), s.getQuote());
             m1.forEach(m -> m.setQuote(s.getQuote()).setBase(s.getBase()));
             loaded.put(s.key(), m1);

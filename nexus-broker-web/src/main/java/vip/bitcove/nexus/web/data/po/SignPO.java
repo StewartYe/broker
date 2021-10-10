@@ -1,0 +1,20 @@
+package vip.bitcove.nexus.web.data.po;
+
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+@ApiModel("签名结果")
+@Data
+public class SignPO {
+
+    @ApiModelProperty(value = "nonce", example = "129304")
+    int nonce;
+
+    @ApiModelProperty(value = "base64(signature), signature=sr25519(nonce:bigendian_bytes)")
+    String signature;
+
+    @ApiModelProperty(value = "base58公钥")
+    String pubkey;
+}

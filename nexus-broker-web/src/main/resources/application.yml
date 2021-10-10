@@ -23,9 +23,6 @@ spring:
         max-idle: 150
         min-idle: 20
 
-mybatis-plus:
-  config-location: classpath:mybatis-config.xml
-
 enc:
   password: nexus
 

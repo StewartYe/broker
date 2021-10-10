@@ -9,5 +9,5 @@ public interface Accounts {
 
     CompletableFuture<CoreBalance> retrieve(String userId, Integer currency);
 
-    Map<String, CoreBalance> retrieveAll(String userId);
+    Map<Integer, CoreBalance> retrieveAll(String userId);
 }

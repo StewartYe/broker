@@ -9,9 +9,13 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 import vip.bitcove.nexus.web.data.ResponsePayload;
+import vip.bitcove.nexus.web.data.UserContext;
 
 import java.util.Locale;
 
@@ -25,26 +29,39 @@ public class ExceptionDecorator {
     @ResponseBody
     @ExceptionHandler({HttpRequestMethodNotSupportedException.class, HttpMediaTypeException.class, HttpMessageConversionException.class})
     ResponsePayload<Void> handleHttpException(Exception ignore) {
-        return ResponsePayload.fail(i18n.getMessage(ErrorMsg.HTTP_METHOD_ERROR.name(), null, Locale.ENGLISH),
-                ErrorMsg.HTTP_METHOD_ERROR.getCode());
+        return ResponsePayload.fail(tryGetError(ErrorMsg.HTTP_METHOD_ERROR), ErrorMsg.HTTP_METHOD_ERROR.getCode());
     }
 
     @ResponseBody
     @ExceptionHandler(CodeFormattedException.class)
-    ResponsePayload<Void> handleKnownException(CodeFormattedException e) {
-        return ResponsePayload.fail(i18n.getMessage(e.getErrorMsg().name(), null, getLocale()),
-                e.getErrorMsg().getCode());
+    ResponsePayload<Void> handleWellKnownException(CodeFormattedException e) {
+        return ResponsePayload.fail(tryGetError(e.getErrorMsg()), e.getErrorMsg().getCode());
     }
 
     @ResponseBody
     @ExceptionHandler(Exception.class)
     ResponsePayload<Void> handleException(Exception e) {
         log.error("Uncaught exception: ", e);
-        return ResponsePayload.fail(i18n.getMessage(ErrorMsg.SYSTEM_ERROR.name(), null, getLocale()),
-                ErrorMsg.SYSTEM_ERROR.getCode());
+        return ResponsePayload.fail(tryGetError(ErrorMsg.SYSTEM_ERROR), ErrorMsg.SYSTEM_ERROR.getCode());
     }
 
-    private Locale getLocale() {
-        return Locale.ENGLISH;
+    private String tryGetError(ErrorMsg msg) {
+        try {
+            return i18n.getMessage(msg.name(), null, tryGetUserLocale());
+        } catch (Exception e) {
+            return msg.getEnUS();
+        }
+    }
+
+    public Locale tryGetUserLocale() {
+        RequestAttributes attr = RequestContextHolder.getRequestAttributes();
+        if (attr == null) {
+            return Locale.ENGLISH;
+        }
+        var user = (UserContext) ((ServletRequestAttributes) attr).getRequest().getAttribute(KeyFormatter.userContextKey());
+        if (user == null) {
+            return Locale.ENGLISH;
+        }
+        return user.getLocale();
     }
 }

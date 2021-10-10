@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import vip.bitcove.nexus.component.Accounts;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.core.dto.CoreBalance;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.vo.AccountVO;
 
@@ -29,11 +30,9 @@ public class AssetV2Controller extends BaseController {
     @ApiOperation("列出用户所有的交易账户信息")
     public ResponsePayload<List<AccountVO>> queryExAccountList() {
         var currencies = watchdog.currencies();
-        return ResponsePayload.ok(accounts.retrieveAll(tryGetUser().getPubkey())
-                .entrySet()
-                .stream()
-                .filter(entry -> currencies.containsKey(entry.getKey()))
-                .map(entry -> AccountVO.from(entry.getValue(), currencies.get(entry.getKey())))
+        var balances = accounts.retrieveAll(tryGetUser(true).getPubkey());
+        return ResponsePayload.ok(currencies.stream()
+                .map(c -> AccountVO.from(balances.getOrDefault(c.getId(), new CoreBalance()), c))
                 .collect(Collectors.toList()));
     }
 }

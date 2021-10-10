@@ -1,13 +1,16 @@
 package vip.bitcove.nexus.web.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import vip.bitcove.nexus.web.data.vo.CurrencyVO;
-import vip.bitcove.nexus.web.data.ResponsePayload;
-import vip.bitcove.nexus.web.data.vo.SymbolVO;
+import org.springframework.web.bind.annotation.*;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.core.exception.CodeFormattedException;
+import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.web.component.Credentials;
+import vip.bitcove.nexus.web.component.Sr25519;
+import vip.bitcove.nexus.web.data.ResponsePayload;
+import vip.bitcove.nexus.web.data.po.SignPO;
+import vip.bitcove.nexus.web.data.vo.CurrencyVO;
+import vip.bitcove.nexus.web.data.vo.SymbolVO;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,13 +22,33 @@ public class MetaV2Controller extends BaseController {
     @Autowired
     MetaWatchdog watchdog;
 
+    @Autowired
+    Credentials credentials;
+
     @GetMapping("/symbols")
     public ResponsePayload<List<SymbolVO>> findSymbolList() {
-        return ResponsePayload.ok(watchdog.symbols().values().stream().map(SymbolVO::from).collect(Collectors.toList()));
+        return ResponsePayload.ok(watchdog.symbols().stream()
+                .map(SymbolVO::from).collect(Collectors.toList()));
     }
 
     @GetMapping("/currencies")
     public ResponsePayload<List<CurrencyVO>> getAllCurrency() {
-        return ResponsePayload.ok(watchdog.currencies().values().stream().map(CurrencyVO::from).collect(Collectors.toList()));
+        return ResponsePayload.ok(watchdog.currencies().stream()
+                .map(CurrencyVO::from).collect(Collectors.toList()));
+    }
+
+    @PostMapping("/nonce")
+    public ResponsePayload<Integer> genNonce() {
+        return ResponsePayload.ok(credentials.nonce());
+    }
+
+    @PostMapping("/token")
+    public ResponsePayload<String> submitSignature(@RequestBody SignPO po) {
+        int nonce = credentials.consume(po.getNonce())
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
+        if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
+            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+        }
+        return ResponsePayload.ok(credentials.initToken(po.getPubkey()));
     }
 }

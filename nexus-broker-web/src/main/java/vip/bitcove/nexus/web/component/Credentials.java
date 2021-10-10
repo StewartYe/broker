@@ -1,16 +1,16 @@
 package vip.bitcove.nexus.web.component;
 
-import vip.bitcove.nexus.web.data.UserContext;
-
 import java.util.Optional;
 
 public interface Credentials {
 
-    String gen(UserContext up) ;
+    String initToken(String pubkey) ;
 
-    Optional<UserContext> verify(String token);
-
-    Optional<String> verify(UserContext up);
+    Optional<String> verify(String token);
 
     void remove(String pubkey);
+
+    int nonce();
+
+    Optional<Integer> consume(int nonce);
 }

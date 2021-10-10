@@ -15,7 +15,7 @@ import java.math.RoundingMode;
 @Accessors(chain = true)
 public class CoreBalance {
 
-    BigDecimal available;
+    BigDecimal available = BigDecimal.ZERO;
 
-    BigDecimal frozen;
+    BigDecimal frozen = BigDecimal.ZERO;
 }

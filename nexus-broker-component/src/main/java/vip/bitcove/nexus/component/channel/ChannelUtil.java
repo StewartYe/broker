@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.channels.AsynchronousSocketChannel;
 
 public final class ChannelUtil {
+
     private static final Logger LOGGER = LoggerFactory.getLogger(ChannelUtil.class);
 
     public static void close(AsynchronousSocketChannel channel) {

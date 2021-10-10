@@ -12,7 +12,6 @@ import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.SingletonWebsocketConfigurator;
 import vip.bitcove.nexus.web.component.WsMessageBroker;
 import vip.bitcove.nexus.web.component.WsSession;
-import vip.bitcove.nexus.web.data.UserContext;
 import vip.bitcove.nexus.web.data.WsIncomingMessage;
 
 import javax.websocket.*;
@@ -40,7 +39,7 @@ public class WebsocketController {
     private final ImmutableMap<Class<?>, BiConsumer<WsSession, Object>> handlers = ImmutableMap.of(
             WsIncomingMessage.Marketing.class, (s, o) -> {
                 var msg = (WsIncomingMessage.Marketing) o;
-                var symbol = watchdog.symbol(msg.getSymbol()).orElseThrow(() -> new IllegalArgumentException());
+                var symbol = watchdog.symbol(msg.getSymbol()).orElseThrow(IllegalArgumentException::new);
                 var history = markets.getSticks(symbol.key(), msg.getScale());
                 broker.onInit(s.getSession().getId(), history);
                 broker.subscribe(s.getSession().getId(),
@@ -50,8 +49,8 @@ public class WebsocketController {
             },
             WsIncomingMessage.Auth.class, (s, o) -> {
                 var msg = (WsIncomingMessage.Auth) o;
-                UserContext up = credentials.verify(msg.getCredential()).orElseThrow();
-                broker.authorize(s.getSession().getId(), up.getPubkey());
+                var pubkey = credentials.verify(msg.getCredential()).orElseThrow();
+                broker.authorize(s.getSession().getId(), pubkey);
             });
 
     @OnOpen
