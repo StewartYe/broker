@@ -75,3 +75,4 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_ACCESS_SECRET }}
           AWS_REGION: 'ap-southeast-1'
           SOURCE_DIR: 'upload'
+          DEST_DIR: 'fxdx'
