@@ -22,9 +22,9 @@ import java.util.List;
 
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-@RunWith(SpringJUnit4ClassRunner.class)
-@ComponentScan(excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ExChannelConfig.class))
-@SpringBootTest(webEnvironment = RANDOM_PORT)
+//@RunWith(SpringJUnit4ClassRunner.class)
+//@ComponentScan(excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ExChannelConfig.class))
+//@SpringBootTest(webEnvironment = RANDOM_PORT)
 public class OrderTest {
 
     @Autowired
@@ -39,13 +39,13 @@ public class OrderTest {
     @Autowired
     private ExchangeV2Controller controller;
 
-    @Test
-    @Rollback
+//    @Test
+//    @Rollback
     public void testCancelAllOrder() {
     }
 
-    @Test
-    @Rollback
+//    @Test
+//    @Rollback
     public void testBatchCancelOrder() {
         PersistentOrder order = new PersistentOrder()
                 .setOrderType(1)
