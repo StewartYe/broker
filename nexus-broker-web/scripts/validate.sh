@@ -1,5 +1,5 @@
 APP_HOME=/data
-PID="$APP_HOME/nexus_broker.pid"
+PID="$APP_HOME/fxdx_broker.pid"
 
 if [ ! -f $PID ]; then
     echo "$PID not exists"
@@ -8,8 +8,8 @@ fi
 ps -p `cat $PID`;
 r=$?
 if [  ${r} -ne 0  ]; then
-    echo "Nexus broker is not OK"
+    echo "broker is not OK"
 else
-    echo "Nexus broker is OK"
+    echo "broker is OK"
 fi
 exit $r

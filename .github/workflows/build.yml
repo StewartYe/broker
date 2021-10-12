@@ -24,7 +24,7 @@ jobs:
           character set server: 'utf8mb4'
           collation server: 'utf8mb4_general_ci'
           mysql version: '8.0'
-          mysql database: 'nexus'
+          mysql database: 'fxdx'
           mysql root password: root12345678
 
       - name: Set up Redis
@@ -37,7 +37,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y mysql-client
-          mysql -uroot -proot12345678 -h127.0.0.1 -P3306 nexus < nexus-broker-core/src/main/resources/sql/init.sql
+          mysql -uroot -proot12345678 -h127.0.0.1 -P3306 fxdx < init.sql
 
       - name: Set up JDK 1.11
         uses: actions/setup-java@v1

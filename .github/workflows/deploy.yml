@@ -20,7 +20,7 @@ jobs:
         run: |
           echo  "version=${tag##*/}" >>$GITHUB_ENV
           echo  "target=$(echo ${tag##*/} | cut -d '-' -f1)" >>$GITHUB_ENV
-          echo  "service=broker" >>$GITHUB_ENV
+          echo  "service=fxdx-broker" >>$GITHUB_ENV
 
       - name: Checkout
         uses: actions/checkout@v2
@@ -37,23 +37,17 @@ jobs:
 
       - name: Replace env
         run: |
-          sed -i "s#{}#${{ secrets.PBE_KEY }}#g" nexus-broker-app/scripts/start.sh
-          sed -i "s#{}#${{ secrets.PBE_KEY }}#g" nexus-wallet-svc/scripts/start.sh
+          sed -i "s#{}#${{ secrets.PBE_KEY }}#g" nexus-broker-web/scripts/start.sh
 
       - name: Zip broker Bundle
         uses: montudor/action-zip@v0.1.0
         with:
-          args: zip -r -j fridex-${{ env.service }}-${{ env.version }}.zip appspec.yml nexus-broker-app/scripts/ nexus-broker-app/target/nexus-${{ env.service }}.jar
+          args: zip -r -j ${{ env.service }}-${{ env.version }}.zip appspec.yml nexus-broker-web/scripts/ nexus-broker-web/target/fxdx-broker.jar
 
-      - name: Zip wallet Bundle
-        uses: montudor/action-zip@v0.1.0
-        with:
-          args: zip -r -j fridex-wallet-${{ env.version }}.zip appspec.yml nexus-wallet-svc/scripts/ nexus-wallet-svc/target/nexus-wallet.jar
 
       - name: Stash
         run: |
-          sudo mv fridex-${{ env.service }}-${{ env.version }}.zip /tmp/
-          sudo mv fridex-wallet-${{env.version}}.zip /tmp/
+          sudo mv ${{ env.service }}-${{ env.version }}.zip /tmp/
 
       - name: Checkout configuration
         uses: actions/checkout@v2
@@ -64,13 +58,11 @@ jobs:
 
       - name: Append config
         run: |
-          mv fridex-${{ env.service }}/application-${{ env.target }}.yml ./application.yml
-          sudo zip -ur -j /tmp/fridex-${{ env.service }}-${{ env.version }}.zip application.yml
-          sudo zip -ur -j /tmp/fridex-wallet-${{ env.version }}.zip application.yml
+          mv ${{ env.service }}/application-${{ env.target }}.yml ./application.yml
+          sudo zip -ur -j /tmp/${{ env.service }}-${{ env.version }}.zip application.yml
           sudo mkdir upload
-          sudo mv /tmp/fridex-${{ env.service }}-${{ env.version }}.zip upload/
-          sudo mv /tmp/fridex-wallet-${{ env.version }}.zip upload/
-          sudo cp upload/fridex-${{ env.service }}-${{ env.version }}.zip upload/fridex-${{ env.service }}-${{ env.target }}-latest.zip
+          sudo mv /tmp/${{ env.service }}-${{ env.version }}.zip upload/
+          sudo cp upload/${{ env.service }}-${{ env.version }}.zip upload/${{ env.service }}-${{ env.target }}-latest.zip
           u=$USER
           sudo chown -R $u upload
           sudo chmod o+r upload
@@ -78,8 +70,8 @@ jobs:
       - name: Deploy to S3
         uses: jakejarvis/s3-sync-action@master
         env:
-          AWS_S3_BUCKET: 'codedeploy-package'
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
-          AWS_REGION: 'ap-northeast-1'
+          AWS_S3_BUCKET: 'fusotao-codedeploy-assets'
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_ACCESS_SECRET }}
+          AWS_REGION: 'ap-southeast-1'
           SOURCE_DIR: 'upload'

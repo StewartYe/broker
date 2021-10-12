@@ -100,7 +100,7 @@
     </dependencies>
 
     <build>
-        <finalName>nexus-broker</finalName>
+        <finalName>fxdx-broker</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
