@@ -22,8 +22,8 @@ public class MarketsTest {
         MarketsImpl mock = new MarketsImpl();
         mock.sticks = new MockStickRepository();
         Map<String, List<Stick>> loaded = Map.of("0_1", new LinkedList<>());
-        mock.init(loaded);
-        var now = System.currentTimeMillis();
+        var now = System.currentTimeMillis() - System.currentTimeMillis() % 300_000;
+        mock.init(loaded, now);
         mock.applyOnTrade(new ClearingResult()
                 .setId(1L)
                 .setTimestamp(new Date(now))
@@ -73,7 +73,7 @@ public class MarketsTest {
     public void loadDiscontinuous() {
         MarketsImpl mock = new MarketsImpl();
         mock.sticks = new MockStickRepository();
-        var now = System.currentTimeMillis();
+        var now = System.currentTimeMillis() - System.currentTimeMillis() % 300_000;
         Map<String, List<Stick>> loaded = Map.of("0_1", List.of(
                 new Stick(now,
                         Scale.MINUTE.getMillis(),
@@ -82,6 +82,7 @@ public class MarketsTest {
                         0,
                         1,
                         0),
+                // now + 60_000 is missing
                 new Stick(now + 120_000,
                         Scale.MINUTE.getMillis(),
                         new BigDecimal("150"),
@@ -89,7 +90,7 @@ public class MarketsTest {
                         0,
                         1,
                         1)));
-        mock.init(loaded);
+        mock.init(loaded, now + 120_000);
         var m1 = mock.getSticks("0_1", Scale.MINUTE);
         var m5 = mock.getSticks("0_1", Scale.MINUTE_5);
         var m15 = mock.getSticks("0_1", Scale.MINUTE_15);
@@ -119,7 +120,7 @@ public class MarketsTest {
     public void applyOnTimeout() {
         MarketsImpl mock = new MarketsImpl();
         mock.sticks = new MockStickRepository();
-        var now = System.currentTimeMillis() - 180_000;
+        var now = System.currentTimeMillis() - System.currentTimeMillis() % 300_000;
         Map<String, List<Stick>> loaded = Map.of("0_1", List.of(
                 new Stick(now,
                         Scale.MINUTE.getMillis(),
@@ -135,8 +136,8 @@ public class MarketsTest {
                         0,
                         1,
                         1)));
-        mock.init(loaded);
-        mock.applyOnTimeout("0_1");
+        mock.init(loaded, now + 120_000);
+        mock.applyOnTimeout("0_1", now + 180_000);
         var m1 = mock.getSticks("0_1", Scale.MINUTE);
         var m5 = mock.getSticks("0_1", Scale.MINUTE_5);
         var m15 = mock.getSticks("0_1", Scale.MINUTE_15);
@@ -149,7 +150,7 @@ public class MarketsTest {
         Assertions.assertThat(m1.get(3).getVol()).isEqualTo(BigDecimal.ZERO);
         Assertions.assertThat(m1.get(3).getAmount()).isEqualTo(BigDecimal.ZERO);
         Assertions.assertThat(m1.get(3).getOpen()).isEqualTo(m1.get(2).getClose());
-        Assertions.assertThat(m5).hasSize(2);
+        Assertions.assertThat(m5).hasSize(1);
     }
 
     static class MockStickRepository implements StickRepository {

@@ -11,13 +11,13 @@ import java.util.Optional;
 
 public interface Markets {
 
-    void init(Map<String, List<Stick>> loaded);
+    void init(Map<String, List<Stick>> loaded, Long timestamp);
 
     Map<String, Stick> getDailyIndex(long id);
 
     List<Stick> getSticks(String symbol, Scale scale);
 
-    Pair<List<Stick>, List<Stick>> applyOnTimeout(String symbol);
+    Pair<List<Stick>, List<Stick>> applyOnTimeout(String symbol, Long timestamp);
 
     Pair<List<Stick>, List<Stick>> applyOnTrade(ClearingResult cr);
 

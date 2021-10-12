@@ -36,11 +36,11 @@ public class MarketsImpl implements Markets {
             m1.forEach(m -> m.setQuote(s.getQuote()).setBase(s.getBase()));
             loaded.put(s.key(), m1);
         }
-        init(loaded);
+        init(loaded, System.currentTimeMillis());
     }
 
     @Override
-    public void init(Map<String, List<Stick>> loaded) {
+    public void init(Map<String, List<Stick>> loaded, Long timestamp) {
         for (var s : loaded.entrySet()) {
             LinkedList<Stick> dense = new LinkedList<>();
             for (Stick m : s.getValue()) {
@@ -57,7 +57,7 @@ public class MarketsImpl implements Markets {
                 }
                 dense.add(m);
             }
-            indices.put(s.getKey(), new SymbolIndex(dense));
+            indices.put(s.getKey(), new SymbolIndex(dense, timestamp));
         }
     }
 
@@ -73,12 +73,12 @@ public class MarketsImpl implements Markets {
     }
 
     @Override
-    public Pair<List<Stick>, List<Stick>> applyOnTimeout(String symbol) {
+    public Pair<List<Stick>, List<Stick>> applyOnTimeout(String symbol, Long timestamp) {
         var index = indices.get(symbol);
         if (index.isEmpty()) {
             return Pair.of(Collections.emptyList(), Collections.emptyList());
         }
-        return index.applyNop();
+        return index.applyNop(timestamp);
     }
 
     @Override
@@ -106,7 +106,7 @@ public class MarketsImpl implements Markets {
         private final EnumMap<Scale, LinkedList<Stick>> sticks = new EnumMap<>(Scale.class);
 
         // dense array
-        SymbolIndex(List<Stick> loaded) {
+        SymbolIndex(List<Stick> loaded, Long timestamp) {
             sticks.put(Scale.MINUTE, new LinkedList<>());
             sticks.put(Scale.MINUTE_5, new LinkedList<>());
             sticks.put(Scale.MINUTE_15, new LinkedList<>());
@@ -125,7 +125,7 @@ public class MarketsImpl implements Markets {
                     }
                 }
             }
-            applyNop();
+            applyNop(timestamp);
         }
 
         public boolean isEmpty() {
@@ -178,7 +178,7 @@ public class MarketsImpl implements Markets {
             }
         }
 
-        public Pair<List<Stick>, List<Stick>> applyNop() {
+        public Pair<List<Stick>, List<Stick>> applyNop(Long timestamp) {
             try {
                 List<Stick> finalized = new LinkedList<>();
                 List<Stick> generated = new LinkedList<>();
@@ -186,7 +186,7 @@ public class MarketsImpl implements Markets {
                 for (var e : sticks.entrySet()) {
                     if (!e.getValue().isEmpty()) {
                         var oldstick = e.getValue().peekLast();
-                        var newstick = oldstick.applyNop(System.currentTimeMillis());
+                        var newstick = oldstick.applyNop(timestamp);
                         e.getValue().addAll(newstick);
                         log.debug("append {} nop to {}_{}(scale={}), update sticks from {} to {}",
                                 newstick.size(),
