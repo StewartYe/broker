@@ -25,6 +25,7 @@ public class MarketsTest {
         mock.init(loaded);
         var now = System.currentTimeMillis();
         mock.applyOnTrade(new ClearingResult()
+                .setId(1L)
                 .setTimestamp(new Date(now))
                 .setBase(0)
                 .setQuote(1)
@@ -49,6 +50,7 @@ public class MarketsTest {
         Assertions.assertThat(d1).hasSize(1);
         Assertions.assertThat(w1).hasSize(1);
         mock.applyOnTrade(new ClearingResult()
+                .setId(2L)
                 .setTimestamp(new Date(now + 61_000))
                 .setBase(0)
                 .setQuote(1)
