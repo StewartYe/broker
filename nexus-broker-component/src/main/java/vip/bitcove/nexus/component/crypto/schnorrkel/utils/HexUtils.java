@@ -63,6 +63,13 @@ public class HexUtils {
      * @return the byte[]
      */
     public static byte[] hexToBytes(String s) {
+        if (s.startsWith("0x")) {
+            return hexToBytesWithoutPrefix(s.substring(2));
+        }
+        return hexToBytesWithoutPrefix(s);
+    }
+
+    private static byte[] hexToBytesWithoutPrefix(String s) {
         int len = s.length();
         byte[] data = new byte[len / 2];
         for (int i = 0; i < len; i += 2) {
@@ -82,7 +89,7 @@ public class HexUtils {
         if (raw == null) {
             return null;
         }
-        final StringBuilder hex = new StringBuilder(2 * raw.length);
+        final StringBuilder hex = new StringBuilder("0x");
         for (final byte b : raw) {
             hex.append(Character.forDigit((b & 0xF0) >> 4, 16))
                     .append(Character.forDigit((b & 0x0F), 16));
