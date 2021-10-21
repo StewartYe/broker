@@ -21,10 +21,11 @@ public class Sr25519Test {
         buf.putInt(nonce);
         var transcript = ctx.bytes(buf.array());
         var signature = HexUtils.bytesToHex(key.sign(transcript).to_bytes());
-        System.out.println(signature);
-
         var pub = key.getPublicKey().toPublicKey();
-        Assertions.assertThat(Sr25519.verifyIdentity(signature, Base58.encode(pub), nonce)).isTrue();
+        var ss58check = new byte[pub.length + 3];
+        ss58check[0] = 42;
+        System.arraycopy(pub, 0, ss58check, 1, pub.length);
+        Assertions.assertThat(Sr25519.verifyIdentity(signature, Base58.encode(ss58check), nonce)).isTrue();
     }
 
     @Test
