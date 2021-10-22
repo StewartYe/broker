@@ -232,12 +232,10 @@ public class ExChannel {
             return;
         }
 
-        LOGGER.debug("准备连接到交易核心");
         if (!semaphore.tryAcquire()) {
             return;
         }
         if (channel.get() != null) {
-            LOGGER.debug("已经连接到交易核心");
             semaphore.release();
             return;
         }
