@@ -99,7 +99,9 @@ public class OrdersImpl implements Orders {
 
     @Override
     public Optional<PersistentOrder> apply(ClearingResult cr) {
-        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
+        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId())
+                .setBase(cr.getBase())
+                .setQuote(cr.getQuote());
         if (order == null || order.getLastCr() >= cr.getId()) {
             return Optional.empty();
         }
