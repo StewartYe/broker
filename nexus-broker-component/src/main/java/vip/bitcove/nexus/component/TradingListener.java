@@ -1,6 +1,7 @@
 package vip.bitcove.nexus.component;
 
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -14,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
 
+@Slf4j
 @Component
 public class TradingListener {
 
@@ -81,8 +83,10 @@ public class TradingListener {
 
     private void handle(Symbol symbol) {
         Long after = markets.getRecentId(symbol.key()).orElse(0L);
+        log.debug("current clearing id of {}: {}", symbol.name(), after);
         while (true) {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, after, 50);
+            log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
             for (var cr : crs) {
                 orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
                 var delta = markets.applyOnTrade(cr);
