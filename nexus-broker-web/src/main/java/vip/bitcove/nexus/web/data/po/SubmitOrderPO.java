@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 public class SubmitOrderPO {
 
     @ApiModelProperty(value = "订单类型:ASK_LIMIT(0),BID_LIMIT(1)", example = "1")
-    Integer orderType;
+    Integer type;
 
     @ApiModelProperty(value = "交易对符号", example = "btcusdt")
     String symbol;
@@ -32,7 +32,7 @@ public class SubmitOrderPO {
         if (Strings.isNullOrEmpty(symbol)) {
             throw new CodeFormattedException(ErrorMsg.DATA_IMPERFECT);
         }
-        if (orderType == null || symbol == null || price == null || amount == null) {
+        if (type == null || price == null || amount == null) {
             throw new CodeFormattedException(ErrorMsg.DATA_IMPERFECT);
         }
         if (price.compareTo(BigDecimal.ZERO) <= 0 || amount.compareTo(BigDecimal.ZERO) <= 0) {

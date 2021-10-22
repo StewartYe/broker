@@ -52,7 +52,7 @@ public class ExchangeV2Controller extends BaseController {
         Symbol symbol = watchdog.symbol(po.getSymbol())
                 .filter(Symbol::getOpenning)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
-        OrderType type = OrderType.from(po.getOrderType())
+        OrderType type = OrderType.from(po.getType())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
         Command command = Command.buildOrder(
                 type,

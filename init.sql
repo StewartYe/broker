@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `t_order` (
   `f_price` decimal(20,8) NOT NULL COMMENT '价格',
   `f_order_type` int unsigned NOT NULL COMMENT '订单类型',
   `f_timestamp` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '挂单时间',
-  `f_status` int NOT NULL COMMENT '状态',
+  `f_status` int NOT NULL DEFAULT '0' COMMENT '状态',
   `f_base_fee` decimal(5,4) NOT NULL DEFAULT '0.0000' COMMENT '基础币手续费',
   `f_quote_fee` decimal(5,4) NOT NULL DEFAULT '0.0000' COMMENT '计价币手续费',
   `f_last_cr` bigint NOT NULL DEFAULT 0,
