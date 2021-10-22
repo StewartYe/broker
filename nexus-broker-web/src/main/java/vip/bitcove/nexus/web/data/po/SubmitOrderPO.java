@@ -27,6 +27,11 @@ public class SubmitOrderPO {
     @ApiModelProperty(value = "基础币数量", example = "122.2")
     BigDecimal amount;
 
+    @ApiModelProperty(value = "SR25519签名hex编码", example = "0x....")
+    String signature;
+
+    @ApiModelProperty(value = "nonce", example = "1234")
+    int nonce;
 
     public void check() {
         if (Strings.isNullOrEmpty(symbol)) {
@@ -38,5 +43,6 @@ public class SubmitOrderPO {
         if (price.compareTo(BigDecimal.ZERO) <= 0 || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new CodeFormattedException(ErrorMsg.DATA_IMPERFECT);
         }
+        // TODO check signature
     }
 }

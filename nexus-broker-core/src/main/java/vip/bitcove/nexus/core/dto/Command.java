@@ -58,6 +58,10 @@ public class Command {
 
     String price;
 
+    String signature;
+
+    int nonce;
+
     public boolean validate() {
 
         return false;
@@ -87,7 +91,9 @@ public class Command {
                                                String userId,
                                                Symbol symbol,
                                                BigDecimal price,
-                                               BigDecimal amount) {
+                                               BigDecimal amount,
+                                               String signature,
+                                               int nonce) {
         boolean validate = amount.scale() <= symbol.getBaseScale() &&
                 amount.compareTo(symbol.getMinAmount()) >= 0 &&
                 price.scale() <= symbol.getQuoteScale() &&
@@ -97,6 +103,8 @@ public class Command {
         }
         return Optional.of(new Command()
                 .setCmd(cmd.getCode())
+                .setSignature(signature)
+                .setNonce(nonce)
                 .setUserId(userId)
                 .setBase(symbol.getBase())
                 .setQuote(symbol.getQuote())

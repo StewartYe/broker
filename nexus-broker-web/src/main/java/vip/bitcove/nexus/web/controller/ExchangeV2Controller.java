@@ -54,12 +54,6 @@ public class ExchangeV2Controller extends BaseController {
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         OrderType type = OrderType.from(po.getType())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
-        Command command = Command.buildOrder(
-                type,
-                tryGetUser(true).getPubkey(),
-                symbol,
-                po.getPrice(),
-                po.getAmount()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
         var needCheck = type == OrderType.ASK_LIMIT ? symbol.getBase() : symbol.getQuote();
         var freezed = type == OrderType.ASK_LIMIT ? po.getAmount() : po.getPrice().multiply(po.getAmount());
         try {
@@ -71,6 +65,14 @@ public class ExchangeV2Controller extends BaseController {
             }
         } catch (InterruptedException | ExecutionException ignore) {
         }
+        Command command = Command.buildOrder(
+                type,
+                tryGetUser(true).getPubkey(),
+                symbol,
+                po.getPrice(),
+                po.getAmount(),
+                po.getSignature(),
+                po.getNonce()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
         Pair<PersistentOrder, Sequence> pair = orders.place(command);
         Long orderId = pair.getFirst().getId();
         return ResponsePayload.ok(blowfish.encryptLong(orderId));
