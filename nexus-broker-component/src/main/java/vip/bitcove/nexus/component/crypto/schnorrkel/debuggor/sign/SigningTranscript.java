@@ -1,11 +1,11 @@
-package vip.bitcove.nexus.component.crypto.schnorrkel.sign;
+package vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.sign;
 
 import cafe.cryptography.curve25519.CompressedRistretto;
 import cafe.cryptography.curve25519.Scalar;
-import vip.bitcove.nexus.component.crypto.schnorrkel.merlin.Strobe128;
-import vip.bitcove.nexus.component.crypto.schnorrkel.merlin.Transcript;
-import vip.bitcove.nexus.component.crypto.schnorrkel.merlin.TranscriptRng;
-import vip.bitcove.nexus.component.crypto.schnorrkel.merlin.TranscriptRngBuilder;
+import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.merlin.Strobe128;
+import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.merlin.Transcript;
+import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.merlin.TranscriptRng;
+import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.merlin.TranscriptRngBuilder;
 
 /**
  * @Author:yong.huang

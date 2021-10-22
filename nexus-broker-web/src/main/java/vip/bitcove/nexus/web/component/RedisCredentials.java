@@ -4,6 +4,8 @@ import net.bytebuddy.utility.RandomString;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
+import vip.bitcove.nexus.core.exception.CodeFormattedException;
+import vip.bitcove.nexus.core.exception.ErrorMsg;
 
 import javax.annotation.PostConstruct;
 import java.time.Duration;
@@ -15,11 +17,6 @@ public class RedisCredentials implements Credentials {
 
     @Autowired
     private RedisTemplate<String, String> redis;
-
-    @PostConstruct
-    public void init() {
-        redis.opsForValue().set(KeyFormatter.nonceKey(), String.valueOf(new Random().nextInt(987654321)));
-    }
 
     @Override
     public String initToken(String pubkey) {
@@ -42,15 +39,18 @@ public class RedisCredentials implements Credentials {
     }
 
     @Override
-    public int nonce() {
-        Long n = redis.opsForValue().increment(KeyFormatter.nonceKey());
-        int i = (int) (n % Integer.MAX_VALUE);
-        redis.opsForValue().set(KeyFormatter.nonceKey(i), String.valueOf(i), Duration.ofSeconds(180));
-        return i;
+    public String nonce() {
+        for (int i = 0; i < 3; i++) {
+            String n = RandomString.make(8);
+            if(redis.opsForValue().setIfAbsent(KeyFormatter.nonceKey(n), n, Duration.ofSeconds(60))) {
+                return n;
+            }
+        }
+        throw new CodeFormattedException(ErrorMsg.NETWORK_ERROR);
     }
 
     @Override
-    public Optional<Integer> consume(int i) {
+    public Optional<String> consume(String i) {
         if (redis.delete(KeyFormatter.nonceKey(i))) {
             return Optional.of(i);
         }

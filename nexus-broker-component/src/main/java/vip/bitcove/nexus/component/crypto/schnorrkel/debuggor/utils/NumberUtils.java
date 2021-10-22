@@ -1,4 +1,4 @@
-package vip.bitcove.nexus.component.crypto.schnorrkel.utils;
+package vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.utils;
 
 /**
  * @Author:yong.huang

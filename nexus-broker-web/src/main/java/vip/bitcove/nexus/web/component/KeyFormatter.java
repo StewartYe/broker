@@ -10,11 +10,7 @@ public class KeyFormatter {
         return "user_context";
     }
 
-    public static String nonceKey(int nonce) {
-        return String.format("nonce:%d", nonce);
-    }
-
-    public static String nonceKey() {
-        return "nonce";
+    public static String nonceKey(String nonce) {
+        return String.format("nonce:%s", nonce);
     }
 }

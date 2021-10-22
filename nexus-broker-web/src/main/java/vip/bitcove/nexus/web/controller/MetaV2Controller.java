@@ -38,13 +38,13 @@ public class MetaV2Controller extends BaseController {
     }
 
     @PostMapping("/nonce")
-    public ResponsePayload<Integer> genNonce() {
+    public ResponsePayload<String> genNonce() {
         return ResponsePayload.ok(credentials.nonce());
     }
 
     @PostMapping("/token")
     public ResponsePayload<String> submitSignature(@RequestBody SignPO po) {
-        int nonce = credentials.consume(po.getNonce())
+        String nonce = credentials.consume(po.getNonce())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
         if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
