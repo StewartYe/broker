@@ -29,6 +29,6 @@ public class UserContext implements Serializable {
     }
 
     public boolean isAuthenticated() {
-        return Strings.isNullOrEmpty(pubkey);
+        return !Strings.isNullOrEmpty(pubkey);
     }
 }
