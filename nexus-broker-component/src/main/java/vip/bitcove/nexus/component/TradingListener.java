@@ -1,5 +1,7 @@
 package vip.bitcove.nexus.component;
 
+import com.mysql.cj.log.Log;
+import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,8 +38,18 @@ public class TradingListener {
 
     ThreadPoolTaskExecutor executor;
 
+    private final ConcurrentHashMap<String, Long> lastHandledCrMap = new ConcurrentHashMap<>();
+
+
     private final ConcurrentHashMap<String, Symbol> onfly = new ConcurrentHashMap<>();
 
+
+    @AllArgsConstructor
+    private static class SymbolLastCR {
+        Symbol symbol;
+
+        Long lastCR;
+    }
     @PostConstruct
     public void initExecutor() {
         executor = new ThreadPoolTaskExecutor();
@@ -58,6 +70,7 @@ public class TradingListener {
     @Scheduled(initialDelay = 100, fixedDelay = 1000)
     public void handle() {
         for (var e : watchdog.symbols()) {
+
             var s = onfly.putIfAbsent(e.key(), e);
             if (s == null) {
                 executor.execute(() -> {
@@ -81,11 +94,22 @@ public class TradingListener {
         }
     }
 
+
+    private Long getRecentCrId(Symbol symbol) {
+
+        Long lastCR = lastHandledCrMap.get(symbol.key());
+        if(lastCR == null) {
+            lastCR = markets.getRecentId(symbol.key()).orElse(0L);
+        }
+        return lastCR;
+
+    }
     private void handle(Symbol symbol) {
-        Long after = markets.getRecentId(symbol.key()).orElse(0L);
-        log.debug("current clearing id of {}: {}", symbol.name(), after);
+
+        Long lastCR = getRecentCrId(symbol);
+        log.debug("current clearing id of {}: {}", symbol.name(), lastCR);
         while (true) {
-            List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, after, 50);
+            List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, 50);
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
             for (var cr : crs) {
                 orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
@@ -99,9 +123,11 @@ public class TradingListener {
             }
             messageBroker.onTrades(crs);
             if (crs.size() < 50) {
+                lastCR =  crs.get(crs.size() - 1).getId();
+                lastHandledCrMap.put(symbol.key(), lastCR);
                 return;
             }
-            after = crs.get(crs.size() - 1).getId();
+            lastCR =  crs.get(crs.size() - 1).getId();
         }
     }
 }
