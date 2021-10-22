@@ -10,7 +10,7 @@ public interface Credentials {
 
     void remove(String pubkey);
 
-    int nonce();
+    String nonce();
 
-    Optional<Integer> consume(int nonce);
+    Optional<String> consume(String nonce);
 }

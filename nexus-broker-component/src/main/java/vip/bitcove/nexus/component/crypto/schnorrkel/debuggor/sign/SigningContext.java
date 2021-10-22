@@ -1,6 +1,6 @@
-package vip.bitcove.nexus.component.crypto.schnorrkel.sign;
+package vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.sign;
 
-import vip.bitcove.nexus.component.crypto.schnorrkel.merlin.Transcript;
+import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.merlin.Transcript;
 
 /**
  * @Author:yong.huang

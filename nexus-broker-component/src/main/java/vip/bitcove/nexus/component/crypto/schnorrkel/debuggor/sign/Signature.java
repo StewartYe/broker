@@ -1,4 +1,4 @@
-package vip.bitcove.nexus.component.crypto.schnorrkel.sign;
+package vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.sign;
 
 import cafe.cryptography.curve25519.CompressedRistretto;
 import cafe.cryptography.curve25519.Scalar;

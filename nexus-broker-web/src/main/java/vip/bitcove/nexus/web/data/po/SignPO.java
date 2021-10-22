@@ -10,7 +10,7 @@ import lombok.Data;
 public class SignPO {
 
     @ApiModelProperty(value = "nonce", example = "129304")
-    int nonce;
+    String nonce;
 
     @ApiModelProperty(value = "base64(signature), signature=sr25519(nonce:bigendian_bytes)")
     String signature;

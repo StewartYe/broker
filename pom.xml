@@ -33,6 +33,7 @@
         <module>nexus-broker-core</module>
         <module>nexus-broker-component</module>
         <module>nexus-broker-dao</module>
+        <module>crypto</module>
     </modules>
     <packaging>pom</packaging>
 

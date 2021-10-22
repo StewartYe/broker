@@ -1,6 +1,6 @@
-package vip.bitcove.nexus.component.crypto.schnorrkel.merlin;
+package vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.merlin;
 
-import vip.bitcove.nexus.component.crypto.schnorrkel.utils.NumberUtils;
+import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.utils.NumberUtils;
 
 import java.security.SecureRandom;
 
