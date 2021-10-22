@@ -21,7 +21,7 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
         String token = request.getHeader(PredefineHeaders.Token.getHeader());
         var user = credentials.verify(token);
         user.ifPresent(pubkey -> ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(pubkey));
-        return user.isPresent();
+        return true;
     }
 
     public String[] includePaths() {
