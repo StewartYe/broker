@@ -38,6 +38,8 @@ public class TradingListener {
 
     ThreadPoolTaskExecutor executor;
 
+    private final Integer clearingResultPageSize = 50;
+
     private final ConcurrentHashMap<String, Long> lastHandledCrMap = new ConcurrentHashMap<>();
 
 
@@ -109,7 +111,7 @@ public class TradingListener {
         Long lastCR = getRecentCrId(symbol);
         log.debug("current clearing id of {}: {}", symbol.name(), lastCR);
         while (true) {
-            List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, 50);
+            List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
             for (var cr : crs) {
                 orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
@@ -122,7 +124,7 @@ public class TradingListener {
                 }
             }
             messageBroker.onTrades(crs);
-            if (crs.size() < 50) {
+            if (crs.size() < clearingResultPageSize) {
                 lastCR =  crs.get(crs.size() - 1).getId();
                 lastHandledCrMap.put(symbol.key(), lastCR);
                 return;
