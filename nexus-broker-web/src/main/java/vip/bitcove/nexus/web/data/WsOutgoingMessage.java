@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
+import vip.bitcove.nexus.core.dto.Depth;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 import vip.bitcove.nexus.core.dto.Stick;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
@@ -42,5 +43,9 @@ public class WsOutgoingMessage<T> {
 
     public static WsOutgoingMessage<OrderVO> newOrderUpdatingMessage(OrderVO order) {
         return new WsOutgoingMessage<>(5, order);
+    }
+
+    public static WsOutgoingMessage<Depth> newDepthMessage(Depth depth) {
+        return  new WsOutgoingMessage<>(6, depth);
     }
 }

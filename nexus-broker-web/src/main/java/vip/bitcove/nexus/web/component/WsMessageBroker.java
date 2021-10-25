@@ -64,6 +64,8 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
 
     @Override
     public void onDepthUpdate(Depth depth) {
-
+        Topic topic = Topic.depthTopic(depth.key(), depth.getDepth());
+        var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
+        set.forEach(s -> s.write(WsOutgoingMessage.newDepthMessage(depth)));
     }
 }

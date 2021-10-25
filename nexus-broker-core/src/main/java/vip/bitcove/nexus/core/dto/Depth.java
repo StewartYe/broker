@@ -16,4 +16,8 @@ public class Depth {
     List<String[]> bids;
 
     Long[] symbol;
+
+    public String key() {
+        return String.format("%d_%d", symbol[0], symbol[1]);
+    }
 }
