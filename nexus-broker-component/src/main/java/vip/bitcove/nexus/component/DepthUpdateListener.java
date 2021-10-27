@@ -77,12 +77,18 @@ public class DepthUpdateListener {
 
     private void handle(Symbol symbol) {
 
-        String s = redis.opsForValue().get(String.format(DEPTH_PREFIX, symbol.key()));
-        if(!ObjectUtils.isEmpty(s)) {
-            Depth depth = JSONObject.parseObject(s, Depth.class);
-            log.info("推送深度" +s);
-            messageBroker.onDepthUpdate(depth);
+        try {
+            String s = redis.opsForValue().get(String.format(DEPTH_PREFIX, symbol.key()));
+            if(!ObjectUtils.isEmpty(s)) {
+                Depth depth = JSONObject.parseObject(s, Depth.class);
+                log.info("推送深度" +s);
+                messageBroker.onDepthUpdate(depth);
+            }
+
+        }catch (Exception e) {
+            log.error("推送深度错误:",e);
         }
+
     }
 
 }
