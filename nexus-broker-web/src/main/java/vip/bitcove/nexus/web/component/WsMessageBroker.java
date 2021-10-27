@@ -75,7 +75,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         Topic topic = Topic.depthTopic(depth.key(), depth.getDepth());
         var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
         log.info("推送深度Depth="+ JSONObject.toJSONString(depth));
-        log.info("深度用户"+ JSONObject.toJSONString(set));
         set.forEach(s -> s.write(WsOutgoingMessage.newDepthMessage(depth)));
     }
 }
