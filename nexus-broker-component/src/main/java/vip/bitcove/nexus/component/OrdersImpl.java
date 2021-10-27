@@ -3,6 +3,7 @@ package vip.bitcove.nexus.component;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.geo.Circle;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,9 @@ public class OrdersImpl implements Orders {
 
     @Autowired
     private ExChannel exChannel;
+
+    @Autowired
+    private MetaWatchdog metaWatchdog;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -75,20 +79,20 @@ public class OrdersImpl implements Orders {
     @Override
     public Optional<PersistentOrder> find(Symbol symbol, Long id) {
         return Optional.ofNullable(orderRepository.retrieve(symbol.getBase(), symbol.getQuote(), id))
-                .map(o -> o.setBase(symbol.getBase()).setQuote(symbol.getQuote()));
+                .map(o -> o.setBase(symbol.getBase()).setQuote(symbol.getQuote()).setSymbol(symbol.name()));
     }
 
     @Override
     public List<PersistentOrder> findAll(Symbol symbol, String userId, long from, int count) {
         var r = orderRepository.findOrders(symbol.getBase(), symbol.getQuote(), userId, from, count);
-        r.forEach(k -> k.setBase(symbol.getBase()).setQuote(symbol.getQuote()));
+        r.forEach(k -> k.setBase(symbol.getBase()).setQuote(symbol.getQuote()).setSymbol(symbol.name()));
         return r;
     }
 
     @Override
     public List<PersistentOrder> findActive(Symbol symbol, String userId, long from, int count) {
         var r = orderRepository.findActiveOrders(symbol.getBase(), symbol.getQuote(), userId, from, count);
-        r.forEach(k -> k.setBase(symbol.getBase()).setQuote(symbol.getQuote()));
+        r.forEach(k -> k.setBase(symbol.getBase()).setQuote(symbol.getQuote()).setSymbol(symbol.name()));
         return r;
     }
 
@@ -110,6 +114,7 @@ public class OrdersImpl implements Orders {
                 .setMatchedQuoteAmount(order.getMatchedQuoteAmount().add(cr.getQuoteDelta().abs()))
                 .setStatus(cr.getStatus())
                 .setLastCr(cr.getId()));
+
         return Optional.of(order.setBase(cr.getBase()).setQuote(cr.getQuote()));
     }
 }

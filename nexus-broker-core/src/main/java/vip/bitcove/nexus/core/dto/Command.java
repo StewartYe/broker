@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.core.dto;
 
+import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
@@ -112,11 +113,13 @@ public class Command {
                 .setPrice(price.stripTrailingZeros().toPlainString()));
     }
 
-    public static Command buildCancelOrder(Long orderId, String userId, Symbol symbol) {
+    public static Command buildCancelOrder(Long orderId, String userId, Symbol symbol,String signature, int nonce) {
         return new Command()
                 .setCmd(CANCEL)
                 .setOrderId(orderId)
                 .setUserId(userId)
+                .setSignature(signature)
+                .setNonce(nonce)
                 .setBase(symbol.getBase())
                 .setQuote(symbol.getQuote());
     }
@@ -124,5 +127,10 @@ public class Command {
     @SneakyThrows
     public String toJson() {
         return mapper.writeValueAsString(this);
+    }
+
+    @SneakyThrows
+    public static Command fromJson(String commandStr) {
+        return JSONObject.parseObject(commandStr, Command.class);
     }
 }

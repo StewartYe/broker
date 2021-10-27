@@ -83,6 +83,7 @@ public class TradingListener {
         }
     }
 
+
     @Scheduled(initialDelay = 10000, fixedDelay = 30000)
     public void padding() {
         for (var e : watchdog.symbols()) {
@@ -109,10 +110,15 @@ public class TradingListener {
     private void handle(Symbol symbol) {
 
         Long lastCR = getRecentCrId(symbol);
+
+
         log.debug("current clearing id of {}: {}", symbol.name(), lastCR);
         while (true) {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
+            if(crs.size() == 0) {
+                return;
+            }
             for (var cr : crs) {
                 orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
                 var delta = markets.applyOnTrade(cr);

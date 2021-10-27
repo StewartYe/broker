@@ -39,19 +39,52 @@ public class MetaWatchdogImpl implements MetaWatchdog {
     }
 
     private void load() {
-        List<Symbol> symbol = symbolRepos.findAll();
-        List<Currency> currency = currencyRepos.findAll();
         try {
             lock.writeLock().lock();
-            symbols.clear();
-            currencies.clear();
-            currency.forEach(c -> currencies.put(c.getName(), c));
-            log.debug("refresh currencies {}", currencies.values());
-            symbol.forEach(s -> symbols.put(s.name(), s));
-            log.debug("refresh symbols {}", symbols.values());
+            refreshCurrencies();
+            refreshSymbols();
         } finally {
             lock.writeLock().unlock();
         }
+    }
+
+    private void refreshCurrencies() {
+
+        List<Currency> currency = currencyRepos.findAll();
+        currency.forEach(c -> currencies.put(c.getName(), c));
+        log.debug("refresh currencies {}", currencies.values());
+
+    }
+    private void refreshSymbols() {
+
+        List<Symbol> symbolList = symbolRepos.findAll();
+        for(Symbol symbol:symbolList ) {
+            if(symbol.getOpenning()) {
+                symbols.put(symbol.name(),symbol);
+            }else {
+                symbols.remove(symbol.name());
+            }
+        }
+        log.debug("refresh symbols {}", symbols.values());
+    }
+
+    @Override
+    public Optional<Symbol> symbol(int base , int quote) {
+        try {
+            lock.readLock().lock();
+
+            for(Symbol symbol: symbols.values()){
+                if(symbol.getQuote() == quote && symbol.getBase() == base) {
+                    return Optional.of(symbol);
+                }
+            }
+
+            return Optional.empty();
+        } finally {
+            lock.readLock().unlock();
+        }
+
+
     }
 
     @Override
@@ -89,6 +122,21 @@ public class MetaWatchdogImpl implements MetaWatchdog {
         try {
             lock.readLock().lock();
             return Optional.ofNullable(currencies.get(name));
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    @Override
+    public Optional<Currency> currency(int currencyId) {
+        try {
+            lock.readLock().lock();
+            for(Currency currency: currencies.values()) {
+                if(currency.getId().equals(currencyId)) {
+                    return Optional.of(currency);
+                }
+            }
+            return Optional.empty();
         } finally {
             lock.readLock().unlock();
         }

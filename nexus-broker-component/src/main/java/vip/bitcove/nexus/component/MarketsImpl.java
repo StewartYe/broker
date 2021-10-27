@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.component;
 
+import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,14 +63,18 @@ public class MarketsImpl implements Markets {
     }
 
     @Override
-    public Map<String, Stick> getDailyIndex(long id) {
+    public Map<String, Stick> getDailyIndex() {
         return indices.entrySet().stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getDailyIndex(id)));
+                .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getDailyIndex()));
     }
 
     @Override
     public List<Stick> getSticks(String symbol, Scale scale) {
-        return indices.get(symbol).getSticks(scale);
+        List<Stick> allStick =  indices.get(symbol).getSticks(scale);
+        if(allStick.size() <= scale.getPushCount()) {
+            return allStick;
+        }
+        return allStick.subList(allStick.size() - scale.getPushCount(), allStick.size());
     }
 
     @Override
@@ -141,7 +146,7 @@ public class MarketsImpl implements Markets {
             }
         }
 
-        public Stick getDailyIndex(long id) {
+        public Stick getDailyIndex() {
             try {
                 lock.readLock().lock();
                 return sticks.get(Scale.DAY).peekLast();
@@ -207,4 +212,6 @@ public class MarketsImpl implements Markets {
             }
         }
     }
+
+
 }

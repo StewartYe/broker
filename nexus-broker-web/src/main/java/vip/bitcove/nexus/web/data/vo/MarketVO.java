@@ -1,0 +1,65 @@
+package vip.bitcove.nexus.web.data.vo;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import vip.bitcove.nexus.core.dto.Stick;
+
+import javax.persistence.Column;
+import javax.persistence.Id;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+@ApiModel("市场信息返回对象")
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Data
+@JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
+@Accessors(chain = true)
+public class MarketVO {
+
+    @ApiModelProperty(value = "当前价格", name = "current_price")
+    @JsonProperty("currency_price")
+    private BigDecimal currentPrice;
+
+    @ApiModelProperty("交易对")
+    private String symbol;
+
+    @ApiModelProperty(value = "涨跌幅", name = "rate")
+    private BigDecimal rate;
+
+    @ApiModelProperty("24h成交量")
+    private BigDecimal amount;
+
+    @Column(name = "24h成交额")
+    private BigDecimal vol;
+
+
+    @Column(name = "24h最高价")
+    private BigDecimal high;
+
+
+    public static MarketVO valueOf(Stick stick) {
+        MarketVO vo = new MarketVO();
+        vo.setHigh(stick.getHigh())
+                .setCurrentPrice(stick.getClose())
+                .setAmount(stick.getAmount())
+                .setVol(stick.getVol()).setRate(getRate(stick));
+
+        return vo;
+    }
+
+    private static BigDecimal getRate(Stick stick) {
+        if(BigDecimal.ZERO.compareTo(stick.getOpen()) == 0 ){
+            return BigDecimal.ZERO;
+        }
+
+        return stick.getClose().divide(stick.getOpen(),4,RoundingMode.CEILING).subtract(BigDecimal.ONE);
+
+    }
+}

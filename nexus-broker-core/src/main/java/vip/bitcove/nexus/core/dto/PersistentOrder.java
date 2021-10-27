@@ -61,6 +61,9 @@ public class PersistentOrder implements PartitionedEntity {
     @Transient
     private int quote;
 
+    @Transient
+    private String symbol;
+
     @Override
     public String originTable() {
         return "t_order";
@@ -75,4 +78,7 @@ public class PersistentOrder implements PartitionedEntity {
     public String key() {
         return String.format("%d_%d", base, quote);
     }
+
+
+
 }

@@ -14,11 +14,13 @@ import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 import vip.bitcove.nexus.web.component.Blowfish;
+import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.SubmitOrderPO;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
@@ -81,10 +83,14 @@ public class ExchangeV2Controller extends BaseController {
     @ApiOperation("撤单")
     @DeleteMapping("/order/{symbol}/{orderId}")
     public ResponsePayload<Void> cancel(@PathVariable("symbol") String symbol,
-                                        @PathVariable("orderId") String orderId) {
+                                        @PathVariable("orderId") String orderId,
+                                        HttpServletRequest request) {
+        String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
+        String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
+
         Symbol s = watchdog.symbol(symbol)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
-        Command command = Command.buildCancelOrder(blowfish.decryptToLong(orderId), tryGetUser(true).getPubkey(), s);
+        Command command = Command.buildCancelOrder(blowfish.decryptToLong(orderId), tryGetUser(true).getPubkey(), s,signature, Integer.valueOf(nonce));
         orders.cancel(command);
         return ResponsePayload.ok(null);
     }

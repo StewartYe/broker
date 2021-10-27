@@ -26,10 +26,12 @@ public class RedisCredentials implements Credentials {
         return token;
     }
 
+
     @Override
     public Optional<String> verify(String token) {
         return Optional.ofNullable(redis.opsForValue().get(KeyFormatter.userAccessKey(token)));
     }
+
 
     @Override
     public void remove(String token) {

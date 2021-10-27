@@ -68,7 +68,7 @@ public class OrderVO {
         OrderVO vo = new OrderVO();
         BeanUtils.copyProperties(order, vo);
         vo.setCreateTimestamp(order.getTimestamp().getTime() / 1000);
-        vo.setSymbol(order.key());
+        vo.setSymbol(order.getSymbol());
         if (order.getMatchedBaseAmount().compareTo(BigDecimal.ZERO) != 0) {
             vo.setAvgPrice(order.getMatchedQuoteAmount().divide(order.getMatchedBaseAmount(), 8, RoundingMode.HALF_DOWN).abs());
         }

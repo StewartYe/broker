@@ -7,4 +7,5 @@ public interface PartitionedEntity {
     String partitionTable();
 
     String key();
+
 }

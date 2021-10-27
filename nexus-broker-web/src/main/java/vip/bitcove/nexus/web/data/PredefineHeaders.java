@@ -4,6 +4,8 @@ public enum PredefineHeaders {
 
     Token("X-Access-Token"),
     Locale("X-Locale"),
+    Signature("X-SR25519-Signature"),
+    Nonce("X-Nonce")
     ;
 
     private final String header;

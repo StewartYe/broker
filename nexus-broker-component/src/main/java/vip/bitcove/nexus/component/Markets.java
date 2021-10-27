@@ -13,7 +13,7 @@ public interface Markets {
 
     void init(Map<String, List<Stick>> loaded, Long timestamp);
 
-    Map<String, Stick> getDailyIndex(long id);
+    Map<String, Stick> getDailyIndex();
 
     List<Stick> getSticks(String symbol, Scale scale);
 
@@ -22,4 +22,6 @@ public interface Markets {
     Pair<List<Stick>, List<Stick>> applyOnTrade(ClearingResult cr);
 
     Optional<Long> getRecentId(String symbol);
+
+
 }

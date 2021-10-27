@@ -2,17 +2,24 @@ package vip.bitcove.nexus.web.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.core.dto.Symbol;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.Sr25519;
+import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.SignPO;
 import vip.bitcove.nexus.web.data.vo.CurrencyVO;
+import vip.bitcove.nexus.web.data.vo.MarketVO;
 import vip.bitcove.nexus.web.data.vo.SymbolVO;
 
+import javax.servlet.http.HttpServletRequest;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -24,6 +31,10 @@ public class MetaV2Controller extends BaseController {
 
     @Autowired
     Credentials credentials;
+
+
+    @Autowired
+    Markets markets;
 
     @GetMapping("/symbols")
     public ResponsePayload<List<SymbolVO>> findSymbolList() {
@@ -50,5 +61,27 @@ public class MetaV2Controller extends BaseController {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
         return ResponsePayload.ok(credentials.initToken(po.getPubkey()));
+    }
+
+    @DeleteMapping("/token")
+    public ResponsePayload dropToken(HttpServletRequest request) {
+        String token = request.getHeader(PredefineHeaders.Token.getHeader());
+        credentials.remove(token);
+        return ResponsePayload.ok(null);
+    }
+
+    @GetMapping("/market")
+    public ResponsePayload<List<MarketVO>> getMarketInfo() {
+        var sticks = markets.getDailyIndex();
+        List<MarketVO> vos = new LinkedList<>();
+        sticks.values().forEach(i->{
+            MarketVO vo = MarketVO.valueOf(i);
+            Symbol symbol = watchdog.symbol(i.getBase(), i.getQuote())
+                    .orElseThrow(()-> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+            vo.setSymbol(symbol.name());
+            vos.add(vo);
+        });
+
+        return ResponsePayload.ok(vos);
     }
 }
