@@ -1,7 +1,5 @@
 package vip.bitcove.nexus.web.component;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -74,7 +72,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     public void onDepthUpdate(Depth depth) {
         Topic topic = Topic.depthTopic(depth.key(), depth.getDepth());
         var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
-        log.info("推送深度Depth="+ JSONObject.toJSONString(depth));
         set.forEach(s -> s.write(WsOutgoingMessage.newDepthMessage(depth)));
     }
 }

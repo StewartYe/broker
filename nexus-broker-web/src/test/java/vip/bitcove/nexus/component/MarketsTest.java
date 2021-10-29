@@ -12,6 +12,7 @@ import vip.bitcove.nexus.dao.repository.StickRepository;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.*;
 
 @RunWith(SpringJUnit4ClassRunner.class)
@@ -26,7 +27,7 @@ public class MarketsTest {
         mock.init(loaded, now);
         mock.applyOnTrade(new ClearingResult()
                 .setId(1L)
-                .setTimestamp(new Date(now))
+                .setTimestamp(new Timestamp(now))
                 .setBase(0)
                 .setQuote(1)
                 .setBaseDelta(BigDecimal.ONE)
@@ -51,7 +52,7 @@ public class MarketsTest {
         Assertions.assertThat(w1).hasSize(1);
         mock.applyOnTrade(new ClearingResult()
                 .setId(2L)
-                .setTimestamp(new Date(now + 61_000))
+                .setTimestamp(new Timestamp(now + 61_000))
                 .setBase(0)
                 .setQuote(1)
                 .setBaseDelta(BigDecimal.ONE)

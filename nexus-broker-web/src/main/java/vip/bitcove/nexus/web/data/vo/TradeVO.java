@@ -9,6 +9,7 @@ import lombok.experimental.Accessors;
 import vip.bitcove.nexus.core.dto.ClearingResult;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 
 @Data
 @JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)

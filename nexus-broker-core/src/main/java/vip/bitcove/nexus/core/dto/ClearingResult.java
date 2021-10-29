@@ -6,6 +6,7 @@ import lombok.experimental.Accessors;
 import javax.persistence.*;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 
 @Data
 @Accessors(chain = true)
@@ -52,7 +53,7 @@ public class ClearingResult implements PartitionedEntity {
     private BigDecimal baseCharge;
 
     @Column(name = "f_timestamp")
-    private Date timestamp;
+    private Timestamp timestamp;
 
     @Transient
     private int base;
