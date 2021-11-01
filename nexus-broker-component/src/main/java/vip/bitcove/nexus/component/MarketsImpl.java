@@ -1,6 +1,5 @@
 package vip.bitcove.nexus.component;
 
-import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

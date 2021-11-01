@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.web.component.Sr25519;
 
 import java.math.BigDecimal;
 
@@ -44,5 +45,15 @@ public class SubmitOrderPO {
             throw new CodeFormattedException(ErrorMsg.DATA_IMPERFECT);
         }
         // TODO check signature
+    }
+
+    private void checkSignature() {
+        String letter = type
+                + symbol
+                + price.stripTrailingZeros().toPlainString()
+                + amount.stripTrailingZeros().toPlainString()
+                + nonce;
+        byte[] content = letter.getBytes();
+
     }
 }

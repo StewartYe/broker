@@ -6,6 +6,7 @@ public enum OrderStatus implements CodedEnum {
     CANCELED(1),
     FILLED(2),
     PARTIAL_FILLED(3),
+    CONDITIONAL_CANCELED(4),
     REJECT(900);
 
     final int code;

@@ -39,6 +39,11 @@ public class MarketVO {
     @Column(name = "24h成交额")
     private BigDecimal vol;
 
+    @Column(name = "24小时开盘价")
+    private BigDecimal open;
+
+    @Column(name = "24小时最低价")
+    private BigDecimal low;
 
     @Column(name = "24h最高价")
     private BigDecimal high;
@@ -49,6 +54,8 @@ public class MarketVO {
         vo.setHigh(stick.getHigh())
                 .setCurrentPrice(stick.getClose())
                 .setAmount(stick.getAmount())
+                .setLow(stick.getLow())
+                .setOpen(stick.getOpen())
                 .setVol(stick.getVol()).setRate(getRate(stick));
 
         return vo;

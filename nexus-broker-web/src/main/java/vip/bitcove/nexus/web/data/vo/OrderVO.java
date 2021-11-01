@@ -65,6 +65,8 @@ public class OrderVO {
     private List<TradeVO> trades;
 
     public static OrderVO valueOf(PersistentOrder order) {
+
+
         OrderVO vo = new OrderVO();
         BeanUtils.copyProperties(order, vo);
         vo.setCreateTimestamp(order.getTimestamp().getTime() / 1000);
@@ -74,4 +76,6 @@ public class OrderVO {
         }
         return vo;
     }
+
+
 }
