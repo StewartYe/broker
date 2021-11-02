@@ -5,7 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
+import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.utils.HexUtils;
 import vip.bitcove.nexus.core.dto.*;
+import vip.bitcove.nexus.core.utils.Base58;
 import vip.bitcove.nexus.dao.repository.StickRepository;
 
 import javax.annotation.PostConstruct;
@@ -210,7 +212,7 @@ public class MarketsImpl implements Markets {
                 lock.writeLock().unlock();
             }
         }
-    }
 
+    }
 
 }

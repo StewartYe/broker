@@ -98,7 +98,7 @@ public class Command {
         boolean validate = amount.scale() <= symbol.getBaseScale() &&
                 amount.compareTo(symbol.getMinAmount()) >= 0 &&
                 price.scale() <= symbol.getQuoteScale() &&
-                amount.multiply(price).scale() <= symbol.getQuoteScale();
+                amount.multiply(price).scale() <= (symbol.getQuoteScale()+ symbol.getBaseScale());
         if (!validate) {
             return Optional.empty();
         }
