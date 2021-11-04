@@ -54,10 +54,10 @@ public class MarketVO {
         MarketVO vo = new MarketVO();
         vo.setHigh(stick.getHigh().setScale(symbol.getQuoteScale()).toPlainString())
                 .setCurrentPrice(stick.getClose().setScale(symbol.getQuoteScale()))
-                .setAmount(stick.getAmount().setScale(symbol.getBaseScale()))
+                .setAmount(stick.getAmount().setScale(symbol.getBaseScale()).toPlainString())
                 .setLow(stick.getLow().setScale(symbol.getQuoteScale()).toPlainString())
                 .setOpen(stick.getOpen().setScale(symbol.getQuoteScale()).toPlainString())
-                .setVol(stick.getVol()).setRate(getRate(stick));
+                .setVol(stick.getVol().setScale(symbol.getQuoteScale()).toPlainString()).setRate(getRate(stick));
 
         return vo;
     }
