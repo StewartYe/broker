@@ -73,7 +73,7 @@ public class OrderVO {
         vo.setOrderType( order.getOrderType())
                 .setAmount(order.getAmount().setScale(symbol.getBaseScale()).toPlainString())
                 .setMatchedBaseAmount(order.getMatchedBaseAmount().setScale(symbol.getBaseScale()).toPlainString())
-                .setMatchedQuoteAmount(order.getMatchedQuoteAmount().setScale(symbol.getQuoteScale()).toPlainString())
+                .setMatchedQuoteAmount(order.getMatchedQuoteAmount().setScale(symbol.getQuoteScale()+symbol.getQuoteScale()).toPlainString())
                 .setPrice( order.getPrice().setScale(symbol.getQuoteScale()).toPlainString())
                 .setStatus(order.getStatus())
                 .setCreateTimestamp(order.getTimestamp().getTime() / 1000)

@@ -57,7 +57,7 @@ public class MarketVO {
                 .setAmount(stick.getAmount().setScale(symbol.getBaseScale()).toPlainString())
                 .setLow(stick.getLow().setScale(symbol.getQuoteScale()).toPlainString())
                 .setOpen(stick.getOpen().setScale(symbol.getQuoteScale()).toPlainString())
-                .setVol(stick.getVol().setScale(symbol.getQuoteScale()).toPlainString()).setRate(getRate(stick));
+                .setVol(stick.getVol().setScale(symbol.getQuoteScale(), RoundingMode.HALF_UP).toPlainString()).setRate(getRate(stick));
 
         return vo;
     }
