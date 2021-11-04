@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.beans.BeanUtils;
 import vip.bitcove.nexus.core.dto.PersistentOrder;
+import vip.bitcove.nexus.core.dto.Symbol;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -41,38 +42,46 @@ public class OrderVO {
     private Long createTimestamp;
 
     @ApiModelProperty("挂单数量")
-    private BigDecimal amount;
+    private String amount;
 
     @ApiModelProperty("价格")
-    private BigDecimal price;
+    private String price;
 
     @ApiModelProperty("订单状态:未成交(0), 已取消(1), 已成交完(2), 部分成交(3)")
     private Integer status;
 
     @ApiModelProperty(value = "已成交计价币数量", name = "filled_quote")
     @JsonProperty("filled_quote")
-    private BigDecimal matchedQuoteAmount;
+    private String matchedQuoteAmount;
 
     @ApiModelProperty(value = "已成交基本币数量", name = "filled_base")
     @JsonProperty("filled_base")
-    private BigDecimal matchedBaseAmount;
+    private String matchedBaseAmount;
 
     @ApiModelProperty(value = "成交均价", name = "avg_price")
     @JsonProperty("avg_price")
-    private BigDecimal avgPrice = BigDecimal.ZERO;
+    private String avgPrice ;
 
     @ApiModelProperty("成交详情")
     private List<TradeVO> trades;
 
-    public static OrderVO valueOf(PersistentOrder order) {
+    public static OrderVO valueOf(PersistentOrder order, Symbol symbol) {
 
 
         OrderVO vo = new OrderVO();
-        BeanUtils.copyProperties(order, vo);
-        vo.setCreateTimestamp(order.getTimestamp().getTime() / 1000);
-        vo.setSymbol(order.getSymbol());
+
+        vo.setOrderType( order.getOrderType())
+                .setAmount(order.getAmount().setScale(symbol.getBaseScale()).toPlainString())
+                .setMatchedBaseAmount(order.getMatchedBaseAmount().setScale(symbol.getBaseScale()).toPlainString())
+                .setMatchedQuoteAmount(order.getMatchedQuoteAmount().setScale(symbol.getQuoteScale()).toPlainString())
+                .setPrice( order.getPrice().setScale(symbol.getQuoteScale()).toPlainString())
+                .setStatus(order.getStatus())
+                .setCreateTimestamp(order.getTimestamp().getTime() / 1000)
+                .setSymbol(order.getSymbol());
         if (order.getMatchedBaseAmount().compareTo(BigDecimal.ZERO) != 0) {
-            vo.setAvgPrice(order.getMatchedQuoteAmount().divide(order.getMatchedBaseAmount(), 8, RoundingMode.HALF_DOWN).abs());
+            vo.setAvgPrice(order.getMatchedQuoteAmount().divide(order.getMatchedBaseAmount(), symbol.getBaseScale(), RoundingMode.HALF_DOWN).abs().toPlainString());
+        }else {
+            vo.setAvgPrice(BigDecimal.ONE.setScale(symbol.getQuoteScale()).toPlainString());
         }
         return vo;
     }

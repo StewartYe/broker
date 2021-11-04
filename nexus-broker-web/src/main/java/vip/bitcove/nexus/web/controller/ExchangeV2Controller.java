@@ -104,7 +104,7 @@ public class ExchangeV2Controller extends BaseController {
         PersistentOrder order = orders.find(s, blowfish.decryptToLong(orderId))
                 .filter(o -> Objects.equals(o.getUserId(), tryGetUser(true).getPubkey()))
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.PERMIT_DENY));
-        var vo = OrderVO.valueOf(order);
+        var vo = OrderVO.valueOf(order,s);
         var detail = clearingService.queryByOrderId(s, order.getId());
         vo.setOrderId(blowfish.encryptLong(order.getId()));
         vo.setTrades(detail.stream().map(TradeVO::new).collect(Collectors.toList()));
@@ -127,7 +127,7 @@ public class ExchangeV2Controller extends BaseController {
             orders = this.orders.findAll(s, tryGetUser(true).getPubkey(), from, size);
         }
         var r = orders.stream()
-                .map(o -> OrderVO.valueOf(o).setOrderId(blowfish.encryptLong(o.getId())))
+                .map(o -> OrderVO.valueOf(o, s).setOrderId(blowfish.encryptLong(o.getId())))
                 .collect(Collectors.toList());
         return ResponsePayload.ok(r);
     }

@@ -26,13 +26,13 @@ public class MarketVO {
 
     @ApiModelProperty(value = "当前价格", name = "current_price")
     @JsonProperty("currency_price")
-    private BigDecimal currentPrice;
+    private String currentPrice;
 
     @ApiModelProperty("交易对")
     private String symbol;
 
     @ApiModelProperty(value = "涨跌幅", name = "rate")
-    private BigDecimal rate;
+    private String rate;
 
     @ApiModelProperty("24h成交量")
     private String amount;
@@ -53,7 +53,7 @@ public class MarketVO {
     public static MarketVO valueOf(Stick stick, Symbol symbol) {
         MarketVO vo = new MarketVO();
         vo.setHigh(stick.getHigh().setScale(symbol.getQuoteScale()).toPlainString())
-                .setCurrentPrice(stick.getClose().setScale(symbol.getQuoteScale()))
+                .setCurrentPrice(stick.getClose().setScale(symbol.getQuoteScale()).toPlainString())
                 .setAmount(stick.getAmount().setScale(symbol.getBaseScale()).toPlainString())
                 .setLow(stick.getLow().setScale(symbol.getQuoteScale()).toPlainString())
                 .setOpen(stick.getOpen().setScale(symbol.getQuoteScale()).toPlainString())
@@ -62,12 +62,12 @@ public class MarketVO {
         return vo;
     }
 
-    private static BigDecimal getRate(Stick stick) {
+    private static String getRate(Stick stick) {
         if(BigDecimal.ZERO.compareTo(stick.getOpen()) == 0 ){
-            return BigDecimal.ZERO;
+            return BigDecimal.ZERO.setScale(2).toPlainString();
         }
 
-        return stick.getClose().divide(stick.getOpen(),4,RoundingMode.CEILING).subtract(BigDecimal.ONE);
+        return stick.getClose().divide(stick.getOpen(),4,RoundingMode.CEILING).subtract(BigDecimal.ONE).multiply(BigDecimal.valueOf(100L)).setScale(2).toPlainString();
 
     }
 }

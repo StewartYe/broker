@@ -36,9 +36,10 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     public void onOrderUpdate(PersistentOrder order) {
         var session = authorizedSessions.get(order.getUserId());
         if (session != null) {
-            OrderVO vo = OrderVO.valueOf(order);
-            vo.setOrderId(blowfish.encryptLong(order.getId()));
+
             Symbol symbol = watchdog.symbol(order.getBase(),order.getQuote()).orElseThrow();
+            OrderVO vo = OrderVO.valueOf(order,symbol);
+            vo.setOrderId(blowfish.encryptLong(order.getId()));
             vo.setSymbol(symbol.name());
             session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
         }
