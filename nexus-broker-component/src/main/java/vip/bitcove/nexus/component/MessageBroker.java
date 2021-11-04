@@ -89,7 +89,7 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
 
     public abstract void onStickClose(Stick stick);
 
-    public abstract void onTrades(List<ClearingResult> trades);
+    public abstract void onTrades(List<ClearingResult> trades, Symbol symbol);
 
     public abstract void onDepthUpdate(Depth depth);
 

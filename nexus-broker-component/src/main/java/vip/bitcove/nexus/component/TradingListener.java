@@ -129,7 +129,7 @@ public class TradingListener {
                     messageBroker.onStickOpen(stick);
                 }
             }
-            messageBroker.onTrades(crs);
+            messageBroker.onTrades(crs, symbol);
             if (crs.size() < clearingResultPageSize) {
                 lastCR =  crs.get(crs.size() - 1).getId();
                 lastHandledCrMap.put(symbol.key(), lastCR);

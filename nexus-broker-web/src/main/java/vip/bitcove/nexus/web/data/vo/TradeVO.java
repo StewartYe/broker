@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import vip.bitcove.nexus.core.dto.ClearingResult;
+import vip.bitcove.nexus.core.dto.Symbol;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -25,26 +26,26 @@ public class TradeVO {
     @JsonProperty("ask_or_bid")
     private Integer askOrBid;
 
-    private BigDecimal price;
+    private String price;
 
-    private BigDecimal amount;
+    private String amount;
 
     @JsonProperty("quote_fee")
-    private BigDecimal quoteFee;
+    private String quoteFee;
 
     @JsonProperty("base_fee")
-    private BigDecimal baseFee;
+    private String baseFee;
 
     private Long timestamp;
 
-    public TradeVO(ClearingResult cr) {
+    public TradeVO(ClearingResult cr, Symbol symbol) {
         base = cr.getBase();
         quote = cr.getQuote();
         askOrBid = cr.getAskOrBid();
-        price = cr.getPrice();
-        amount = cr.getBaseDelta().abs();
-        quoteFee = cr.getQuoteCharge();
-        baseFee = cr.getBaseCharge();
+        price = cr.getPrice().setScale(symbol.getQuoteScale()).toPlainString();
+        amount = cr.getBaseDelta().abs().setScale(symbol.getBaseScale()).toPlainString();
+        quoteFee = cr.getQuoteCharge().toPlainString();
+        baseFee = cr.getBaseCharge().toPlainString();
         timestamp = cr.getTimestamp().getTime();
     }
 
