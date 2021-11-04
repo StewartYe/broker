@@ -35,28 +35,28 @@ public class MarketVO {
     private BigDecimal rate;
 
     @ApiModelProperty("24h成交量")
-    private BigDecimal amount;
+    private String amount;
 
     @Column(name = "24h成交额")
-    private BigDecimal vol;
+    private String vol;
 
     @Column(name = "24小时开盘价")
-    private BigDecimal open;
+    private String open;
 
     @Column(name = "24小时最低价")
-    private BigDecimal low;
+    private String low;
 
     @Column(name = "24h最高价")
-    private BigDecimal high;
+    private String high;
 
 
     public static MarketVO valueOf(Stick stick, Symbol symbol) {
         MarketVO vo = new MarketVO();
-        vo.setHigh(stick.getHigh())
+        vo.setHigh(stick.getHigh().setScale(symbol.getQuoteScale()).toPlainString())
                 .setCurrentPrice(stick.getClose().setScale(symbol.getQuoteScale()))
                 .setAmount(stick.getAmount().setScale(symbol.getBaseScale()))
-                .setLow(stick.getLow().setScale(symbol.getQuoteScale()))
-                .setOpen(stick.getOpen().setScale(symbol.getQuoteScale()))
+                .setLow(stick.getLow().setScale(symbol.getQuoteScale()).toPlainString())
+                .setOpen(stick.getOpen().setScale(symbol.getQuoteScale()).toPlainString())
                 .setVol(stick.getVol()).setRate(getRate(stick));
 
         return vo;
