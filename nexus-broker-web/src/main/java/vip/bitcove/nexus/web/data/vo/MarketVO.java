@@ -9,6 +9,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import vip.bitcove.nexus.core.dto.Stick;
+import vip.bitcove.nexus.core.dto.Symbol;
 
 import javax.persistence.Column;
 import javax.persistence.Id;
@@ -49,13 +50,13 @@ public class MarketVO {
     private BigDecimal high;
 
 
-    public static MarketVO valueOf(Stick stick) {
+    public static MarketVO valueOf(Stick stick, Symbol symbol) {
         MarketVO vo = new MarketVO();
         vo.setHigh(stick.getHigh())
-                .setCurrentPrice(stick.getClose())
-                .setAmount(stick.getAmount())
-                .setLow(stick.getLow())
-                .setOpen(stick.getOpen())
+                .setCurrentPrice(stick.getClose().setScale(symbol.getQuoteScale()))
+                .setAmount(stick.getAmount().setScale(symbol.getBaseScale()))
+                .setLow(stick.getLow().setScale(symbol.getQuoteScale()))
+                .setOpen(stick.getOpen().setScale(symbol.getQuoteScale()))
                 .setVol(stick.getVol()).setRate(getRate(stick));
 
         return vo;

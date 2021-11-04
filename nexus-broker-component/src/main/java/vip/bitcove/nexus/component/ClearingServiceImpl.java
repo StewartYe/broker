@@ -18,8 +18,7 @@ public class ClearingServiceImpl implements ClearingService {
 
     @Override
     public List<ClearingResult> queryGreaterThanId(Symbol symbol, Long id, int size) {
-//        PartitionContext.prepare(new ClearingResult().setBase(symbol.getBase()).setQuote(symbol.getQuote()));
-//        var crs = new DefaultMapperHandler<ClearingResult>();
+
         var crs = repo.selectAfter(symbol.getBase(), symbol.getQuote(), id, size);
         crs.forEach(cr -> cr.setBase(symbol.getBase()).setQuote(symbol.getQuote()));
         return crs;
@@ -27,8 +26,7 @@ public class ClearingServiceImpl implements ClearingService {
 
     @Override
     public List<ClearingResult> queryByOrderId(Symbol symbol, Long orderId) {
-//        PartitionContext.prepare(new ClearingResult().setBase(symbol.getBase()).setQuote(symbol.getQuote()));
-//        var crs = new DefaultMapperHandler<ClearingResult>();
+
         var crs = repo.findByOrderId(symbol.getBase(), symbol.getQuote(), orderId);
         crs.forEach(cr -> cr.setBase(symbol.getBase()).setQuote(symbol.getQuote()));
         return crs;

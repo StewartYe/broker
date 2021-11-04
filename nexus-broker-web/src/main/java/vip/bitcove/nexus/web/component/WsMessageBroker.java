@@ -74,4 +74,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
         set.forEach(s -> s.write(WsOutgoingMessage.newDepthMessage(depth)));
     }
+
+
 }

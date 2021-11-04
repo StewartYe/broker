@@ -75,9 +75,10 @@ public class MetaV2Controller extends BaseController {
         var sticks = markets.getDailyIndex();
         List<MarketVO> vos = new LinkedList<>();
         sticks.values().forEach(i->{
-            MarketVO vo = MarketVO.valueOf(i);
+
             Symbol symbol = watchdog.symbol(i.getBase(), i.getQuote())
                     .orElseThrow(()-> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+            MarketVO vo = MarketVO.valueOf(i,symbol);
             vo.setSymbol(symbol.name());
             vos.add(vo);
         });

@@ -48,4 +48,7 @@ public class WsOutgoingMessage<T> {
     public static WsOutgoingMessage<Depth> newDepthMessage(Depth depth) {
         return  new WsOutgoingMessage<>(6, depth);
     }
+    public static WsOutgoingMessage<String> newPongMessage() {
+        return new WsOutgoingMessage<>(0,"pong");
+    }
 }

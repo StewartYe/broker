@@ -13,6 +13,7 @@ import vip.bitcove.nexus.web.component.SingletonWebsocketConfigurator;
 import vip.bitcove.nexus.web.component.WsMessageBroker;
 import vip.bitcove.nexus.web.component.WsSession;
 import vip.bitcove.nexus.web.data.WsIncomingMessage;
+import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 
 import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
@@ -51,7 +52,11 @@ public class WebsocketController {
                 var msg = (WsIncomingMessage.Auth) o;
                 var pubkey = credentials.verify(msg.getCredential()).orElseThrow();
                 broker.authorize(s.getSession().getId(), pubkey);
-            });
+            },
+            WsIncomingMessage.Ping.class, (s, o) -> {
+                s.write(WsOutgoingMessage.newPongMessage());
+            }
+            );
 
     @OnOpen
     public void onOpen(Session session) {
@@ -67,12 +72,24 @@ public class WebsocketController {
 
     @OnMessage
     public void onMessage(String message, Session session) {
+
         var typeAndData = WsIncomingMessage.parse(message);
         var s = broker.get(session.getId());
         if (s == null) {
             return;
         }
+
         handlers.get(typeAndData.getFirst()).accept(s, typeAndData.getSecond());
+    }
+
+    private boolean handlePingMessage(String message,WsSession session) {
+
+        if("ping".equals(message)) {
+            session.write(WsOutgoingMessage.newPongMessage());
+            return true;
+        }
+
+        return false;
     }
 
     @OnError

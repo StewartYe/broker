@@ -54,12 +54,17 @@ public class WsIncomingMessage {
     public static Pair<Class<?>, Object> parse(String payload) {
         try {
             WsIncomingMessage msg = WsMessageDeserializer.deserialize(payload, WsIncomingMessage.class);
+
+            if (msg.getCmd() == 0) {
+                return Pair.of(Ping.class, new Ping());
+            }
             if (msg.getCmd() == 1) {
                 return Pair.of(Marketing.class, new Marketing(msg.symbol, Scale.valueOf(msg.scale.toUpperCase())));
             }
             if (msg.getCmd() == 2) {
                 return Pair.of(Auth.class, new Auth(msg.credential));
             }
+
             throw new RuntimeException("Invalid websocket cmd");
         } catch (Exception e) {
             throw new IllegalArgumentException(e.getMessage());
@@ -77,5 +82,11 @@ public class WsIncomingMessage {
     @AllArgsConstructor
     public static class Auth {
         String credential;
+    }
+
+    @Data
+    @AllArgsConstructor
+    public static class Ping {
+
     }
 }
