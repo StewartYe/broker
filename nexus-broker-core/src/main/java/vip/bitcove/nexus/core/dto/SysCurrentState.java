@@ -19,8 +19,11 @@ public class SysCurrentState {
     @Column(name = "f_id")
     private Long id;
 
-    @Column(name = "f_last_failed_sequence_id")
-    private Long lastFailedSequence;
+    @Column(name = "f_state_key")
+    private String key;
+
+    @Column(name = "f_value")
+    private String value;
 
 
 }

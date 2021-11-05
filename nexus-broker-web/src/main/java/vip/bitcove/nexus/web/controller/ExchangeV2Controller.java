@@ -6,13 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import vip.bitcove.nexus.component.Accounts;
-import vip.bitcove.nexus.component.ClearingService;
-import vip.bitcove.nexus.component.MetaWatchdog;
-import vip.bitcove.nexus.component.Orders;
+import vip.bitcove.nexus.component.*;
 import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.web.cache.NewestTradesCacheImpl;
 import vip.bitcove.nexus.web.component.Blowfish;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
@@ -42,6 +40,9 @@ public class ExchangeV2Controller extends BaseController {
 
     @Autowired
     private MetaWatchdog watchdog;
+
+    @Autowired
+    NewestTradesCacheImpl newestTradesCache;
 
     @Autowired
     private Blowfish blowfish;
@@ -130,5 +131,11 @@ public class ExchangeV2Controller extends BaseController {
                 .map(o -> OrderVO.valueOf(o, s).setOrderId(blowfish.encryptLong(o.getId())))
                 .collect(Collectors.toList());
         return ResponsePayload.ok(r);
+    }
+
+
+    @GetMapping("/trades/{symbol}")
+    public ResponsePayload<List<TradeVO>> findNewTrades(@PathVariable("symbol") String symbol) {
+        return ResponsePayload.ok(newestTradesCache.getVos(symbol));
     }
 }

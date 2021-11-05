@@ -65,20 +65,20 @@ public class FailedSequenceListener {
     }
 
     private void updateLastFailedSequenceId(Long lastFailedSequenceId) {
-        sysCurrentState.setLastFailedSequence(lastFailedSequenceId);
+        sysCurrentState.setValue(lastFailedSequenceId+"");
         sysCurrentStateRepository.save(sysCurrentState);
 
     }
     private Long getLastFailedSequenceId() {
 
         if(sysCurrentState == null) {
-            List<SysCurrentState> currentStates = sysCurrentStateRepository.findAll();
-            if(currentStates.isEmpty()) {
+            SysCurrentState currentState = sysCurrentStateRepository.findByKey("last_failed_sequence_id");
+            if(currentState == null) {
                 throw new RuntimeException("当前系统状态数据未初始化");
             }
-            sysCurrentState = currentStates.get(0);
+            sysCurrentState = currentState;
         }
-        return sysCurrentState.getLastFailedSequence();
+        return Long.valueOf(sysCurrentState.getValue());
     }
     private void handleOrderReject(List<Sequence> sequences) {
         try {

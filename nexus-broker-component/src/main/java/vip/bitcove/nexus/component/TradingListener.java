@@ -10,6 +10,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.core.dto.ClearingResult;
 import vip.bitcove.nexus.core.dto.Symbol;
+import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
@@ -31,7 +32,11 @@ public class TradingListener {
     Markets markets;
 
     @Autowired
+    NewestTradesCache newestTradesCache;
+
+    @Autowired
     Orders orders;
+
 
     @Autowired
     MessageBroker<?> messageBroker;
@@ -130,6 +135,8 @@ public class TradingListener {
                 }
             }
             messageBroker.onTrades(crs, symbol);
+            newestTradesCache.offer(crs,symbol);
+
             if (crs.size() < clearingResultPageSize) {
                 lastCR =  crs.get(crs.size() - 1).getId();
                 lastHandledCrMap.put(symbol.key(), lastCR);

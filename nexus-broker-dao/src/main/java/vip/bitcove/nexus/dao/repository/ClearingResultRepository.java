@@ -18,4 +18,8 @@ public interface ClearingResultRepository {
     @ResultType(ClearingResult.class)
     @Select("select * from t_clearing_result_${base}_${quote} where f_order_id=#{order_id}")
     List<ClearingResult> findByOrderId(@Param("base") int base, @Param("quote") int quote, @Param("order_id") Long orderId);
+
+    @ResultType(ClearingResult.class)
+    @Select("select * from t_clearing_result_${base}_${quote} where f_role=0 and f_base_delta!=0 order by f_id desc limit 100")
+    List<ClearingResult> findLastTrades(@Param("base") int base, @Param("quote") int quote);
 }
