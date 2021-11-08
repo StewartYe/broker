@@ -33,9 +33,6 @@ public class OrdersImpl implements Orders {
     @Autowired
     private ExChannel exChannel;
 
-    @Autowired
-    private MetaWatchdog metaWatchdog;
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Pair<PersistentOrder, Sequence> place(Command command) {

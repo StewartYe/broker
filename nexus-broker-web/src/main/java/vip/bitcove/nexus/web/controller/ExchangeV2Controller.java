@@ -133,7 +133,6 @@ public class ExchangeV2Controller extends BaseController {
         return ResponsePayload.ok(r);
     }
 
-
     @GetMapping("/trades/{symbol}")
     public ResponsePayload<List<TradeVO>> findNewTrades(@PathVariable("symbol") String symbol) {
         return ResponsePayload.ok(newestTradesCache.getVos(symbol));
