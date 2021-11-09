@@ -5,8 +5,10 @@ import org.springframework.web.bind.annotation.*;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.Symbol;
+import vip.bitcove.nexus.core.dto.SysCurrentState;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.Sr25519;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
@@ -17,6 +19,7 @@ import vip.bitcove.nexus.web.data.vo.MarketVO;
 import vip.bitcove.nexus.web.data.vo.SymbolVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.lang.annotation.Repeatable;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +34,10 @@ public class MetaV2Controller extends BaseController {
 
     @Autowired
     Credentials credentials;
+
+    @Autowired
+    SysCurrentStateRepository sysCurrentStateRepository;
+
 
 
     @Autowired
@@ -84,5 +91,16 @@ public class MetaV2Controller extends BaseController {
         });
 
         return ResponsePayload.ok(vos);
+    }
+
+    @GetMapping("/dominator")
+    public ResponsePayload<String> dominator() {
+
+        var state = sysCurrentStateRepository.findByKey("dominator_address");
+        if(state == null) {
+            return ResponsePayload.ok("");
+        }
+        return ResponsePayload.ok(state.getValue());
+
     }
 }

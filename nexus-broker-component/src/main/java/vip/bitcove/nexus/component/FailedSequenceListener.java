@@ -83,7 +83,7 @@ public class FailedSequenceListener {
     private void handleOrderReject(List<Sequence> sequences) {
         try {
 
-            for( Sequence sequence: sequences) {
+            sequences.stream().filter(s-> s.getStatus().equals(SequenceStatus.REJECT.getCode())).forEach( sequence ->  {
                 Command command = Command.fromJson(sequence.getCmd());
                 if(command.getCmd() == Command.ASK_LIMIT || command.getCmd() == Command.BID_LIMIT) {
 
@@ -95,7 +95,7 @@ public class FailedSequenceListener {
                     persistentOrderRepository.delete(command.getBase(), command.getQuote(), command.getOrderId());
                     messageBroker.onOrderUpdate(order);
                 }
-            }
+            });
         }catch (Exception e) {
             log.error("处理订单拒绝发生异常", e);
         }
