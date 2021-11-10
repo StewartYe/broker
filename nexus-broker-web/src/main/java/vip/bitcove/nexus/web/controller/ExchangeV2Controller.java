@@ -19,6 +19,7 @@ import vip.bitcove.nexus.web.data.vo.OrderVO;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
@@ -135,6 +136,8 @@ public class ExchangeV2Controller extends BaseController {
 
     @GetMapping("/trades/{symbol}")
     public ResponsePayload<List<TradeVO>> findNewTrades(@PathVariable("symbol") String symbol) {
-        return ResponsePayload.ok(newestTradesCache.getVos(symbol));
+        List<TradeVO> vos = newestTradesCache.getVos(symbol);
+        Collections.reverse(vos);
+        return ResponsePayload.ok(vos);
     }
 }
