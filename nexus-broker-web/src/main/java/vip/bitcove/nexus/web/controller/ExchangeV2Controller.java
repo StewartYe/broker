@@ -109,7 +109,7 @@ public class ExchangeV2Controller extends BaseController {
         var vo = OrderVO.valueOf(order,s);
         var detail = clearingService.queryByOrderId(s, order.getId());
         vo.setOrderId(blowfish.encryptLong(order.getId()));
-        vo.setTrades(detail.stream().map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
+        vo.setTrades(detail.stream().filter(t->t.getStatus() != OrderStatus.CANCELED.getCode() && t.getStatus() != OrderStatus.CONDITIONAL_CANCELED.getCode() ).map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
         return ResponsePayload.ok(vo);
     }
 
