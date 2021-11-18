@@ -12,17 +12,14 @@ import vip.bitcove.nexus.dao.repository.SymbolRepository;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 
 import javax.annotation.PostConstruct;
-import java.awt.print.Printable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 @Component
 public class NewestTradesCacheImpl implements NewestTradesCache {
-
 
     @Autowired
     private ClearingResultRepository clearingResultRepository;
