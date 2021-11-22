@@ -2,6 +2,7 @@ package vip.bitcove.nexus.component;
 
 import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.queue.CircularFifoQueue;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
@@ -109,18 +110,18 @@ public class MarketsImpl implements Markets {
 
         private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
-        private final EnumMap<Scale, LinkedList<Stick>> sticks = new EnumMap<>(Scale.class);
+        private final EnumMap<Scale, CustomCircularFifoDeque<Stick>> sticks = new EnumMap<>(Scale.class);
 
         // dense array
         SymbolIndex(List<Stick> loaded, Long timestamp) {
-            sticks.put(Scale.MINUTE, new LinkedList<>());
-            sticks.put(Scale.MINUTE_5, new LinkedList<>());
-            sticks.put(Scale.MINUTE_15, new LinkedList<>());
-            sticks.put(Scale.MINUTE_30, new LinkedList<>());
-            sticks.put(Scale.HOUR, new LinkedList<>());
-            sticks.put(Scale.HOUR_4, new LinkedList<>());
-            sticks.put(Scale.DAY, new LinkedList<>());
-            sticks.put(Scale.WEEK, new LinkedList<>());
+            sticks.put(Scale.MINUTE, new CustomCircularFifoDeque<>(Scale.MINUTE.getPushCount()));
+            sticks.put(Scale.MINUTE_5, new CustomCircularFifoDeque<>(Scale.MINUTE_5.getPushCount()));
+            sticks.put(Scale.MINUTE_15, new CustomCircularFifoDeque<>(Scale.MINUTE_15.getPushCount()));
+            sticks.put(Scale.MINUTE_30, new CustomCircularFifoDeque<>(Scale.MINUTE_30.getPushCount()));
+            sticks.put(Scale.HOUR, new CustomCircularFifoDeque<>(Scale.HOUR.getPushCount()));
+            sticks.put(Scale.HOUR_4, new CustomCircularFifoDeque<>(Scale.HOUR_4.getPushCount()));
+            sticks.put(Scale.DAY, new CustomCircularFifoDeque<>(Scale.DAY.getPushCount()));
+            sticks.put(Scale.WEEK, new CustomCircularFifoDeque<>(Scale.WEEK.getPushCount()));
             for (Stick m : loaded) {
                 for (var e : sticks.entrySet()) {
                     if (e.getValue().isEmpty()) {
