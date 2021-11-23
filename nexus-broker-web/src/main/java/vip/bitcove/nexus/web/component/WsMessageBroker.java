@@ -65,7 +65,9 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             Topic topic = Topic.tradeTopic(crs.get(0).key());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
             var trades = crs.stream().filter(t->t.getRole() == Role.MAKER.getCode()).map(c ->new TradeVO(c, symbol)).collect(Collectors.toList());
-            set.forEach(s -> s.write(WsOutgoingMessage.newTradesMessage(trades)));
+            if(!trades.isEmpty()){
+                set.forEach(s -> s.write(WsOutgoingMessage.newTradesMessage(trades)));
+            }
         }
     }
 
