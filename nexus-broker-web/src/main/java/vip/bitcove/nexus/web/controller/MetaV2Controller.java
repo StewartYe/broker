@@ -38,8 +38,6 @@ public class MetaV2Controller extends BaseController {
     @Autowired
     SysCurrentStateRepository sysCurrentStateRepository;
 
-
-
     @Autowired
     Markets markets;
 

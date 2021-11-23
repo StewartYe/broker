@@ -61,7 +61,7 @@ public class DepthUpdateListener {
         executor.initialize();
     }
 
-    @Scheduled(initialDelay = 100, fixedDelay = 100)
+    @Scheduled(initialDelay = 100, fixedDelay = 2000)
     public void handle() {
         for (var e : watchdog.symbols()) {
 
