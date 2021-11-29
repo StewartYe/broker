@@ -29,12 +29,12 @@ public class Command {
     public static final int CLOSE_ALL = 9;
     public static final int TRANSFER_OUT = 10;
     public static final int TRANSFER_IN = 11;
-    public static final int NEW_SYMBOL = 12;
     public static final int UPDATE_SYMBOL = 13;
     public static final int QUERY_ORDER = 14;
     public static final int QUERY_BALANCE = 15;
     public static final int QUERY_ACCOUNTS = 16;
-    public static final int SLASH_ASK_LIMIT = 20;
+    public static final int QUERY_EXCHANGE_FEE = 21;
+    public static final int QUERY_SYSTEM_BUSY = 22;
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
@@ -74,6 +74,13 @@ public class Command {
                 .setCurrency(currency);
     }
 
+    public static Command buildQueryExchangeFee(int base, int quote) {
+        return new Command().setCmd(QUERY_EXCHANGE_FEE).setBase(base).setQuote(quote);
+    }
+
+    public static Command buildQuerySystemBusy() {
+        return new Command().setCmd(QUERY_SYSTEM_BUSY);
+    }
     public static Command buildQueryAccounts(String userId) {
         return new Command()
                 .setCmd(QUERY_ACCOUNTS)
