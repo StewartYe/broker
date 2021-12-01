@@ -37,6 +37,9 @@ public class ExchangeV2Controller extends BaseController {
     private Accounts accounts;
 
     @Autowired
+    private GaloisSystem galoisSystem;
+
+    @Autowired
     private ClearingService clearingService;
 
     @Autowired
@@ -113,10 +116,9 @@ public class ExchangeV2Controller extends BaseController {
         return ResponsePayload.ok(vo);
     }
 
-
     @GetMapping("/orders/{symbol}")
     @ApiOperation("分页委托")
-    public ResponsePayload<List<OrderVO>> query(@PathVariable String symbol,
+    public ResponsePayload<List<OrderVO>> query(@PathVariable("symbol") String symbol,
                                                 @RequestParam(value = "page", defaultValue = "0") long from,
                                                 @RequestParam(value = "size", defaultValue = "10") int size,
                                                 @RequestParam(value = "pending", defaultValue = "true") boolean pending) {
@@ -132,6 +134,17 @@ public class ExchangeV2Controller extends BaseController {
                 .map(o -> OrderVO.valueOf(o, s).setOrderId(blowfish.encryptLong(o.getId())))
                 .collect(Collectors.toList());
         return ResponsePayload.ok(r);
+    }
+
+    @GetMapping("core/echange-fee/{symbol}")
+    public ResponsePayload<CoreExchangeFee> queryCoreExchangeFee(@PathVariable("symbol") String symbol) {
+        Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        return ResponsePayload.ok(galoisSystem.getExchangeFee(s.getBase(), s.getQuote()));
+    }
+
+    public ResponsePayload<CoreProvingPerfIndex> getPPI() {
+        CoreProvingPerfIndex ppi = galoisSystem.getPPI();
+        return ResponsePayload.ok(ppi);
     }
 
     @GetMapping("/trades/{symbol}")

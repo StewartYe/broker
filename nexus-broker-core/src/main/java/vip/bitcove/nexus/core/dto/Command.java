@@ -34,7 +34,7 @@ public class Command {
     public static final int QUERY_BALANCE = 15;
     public static final int QUERY_ACCOUNTS = 16;
     public static final int QUERY_EXCHANGE_FEE = 21;
-    public static final int QUERY_SYSTEM_BUSY = 22;
+    public static final int QUERY_PROVING_PERF_INDEX = 22;
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
@@ -79,7 +79,7 @@ public class Command {
     }
 
     public static Command buildQuerySystemBusy() {
-        return new Command().setCmd(QUERY_SYSTEM_BUSY);
+        return new Command().setCmd(QUERY_PROVING_PERF_INDEX);
     }
     public static Command buildQueryAccounts(String userId) {
         return new Command()
