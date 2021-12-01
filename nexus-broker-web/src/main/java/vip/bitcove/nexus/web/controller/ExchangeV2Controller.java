@@ -142,6 +142,7 @@ public class ExchangeV2Controller extends BaseController {
         return ResponsePayload.ok(galoisSystem.getExchangeFee(s.getBase(), s.getQuote()));
     }
 
+    @GetMapping("core/ppi")
     public ResponsePayload<CoreProvingPerfIndex> getPPI() {
         CoreProvingPerfIndex ppi = galoisSystem.getPPI();
         return ResponsePayload.ok(ppi);
