@@ -8,5 +8,5 @@ import lombok.experimental.Accessors;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Accessors(chain = true)
 public class CoreProvingPerfIndex {
-    private Long  current_proved_event;
+    private Long  current_event_id;
 }
