@@ -145,6 +145,17 @@ public class ExchangeV2Controller extends BaseController {
     @GetMapping("core/ppi")
     public ResponsePayload<CoreProvingPerfIndex> getPPI() {
         CoreProvingPerfIndex ppi = galoisSystem.getPPI();
+        try {
+            if(ppi.getProving_perf_index() <2000) {
+                ppi.setPpi_level(1);
+            }else if(ppi.getProving_perf_index()<4000){
+                ppi.setPpi_level(2);
+            }else {
+                ppi.setPpi_level(3);
+            }
+        }catch (Exception e) {
+            ppi = new CoreProvingPerfIndex().setPpi_level(3).setProving_perf_index(0L);
+        }
         return ResponsePayload.ok(ppi);
     }
 
