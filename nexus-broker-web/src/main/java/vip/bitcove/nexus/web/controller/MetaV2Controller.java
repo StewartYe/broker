@@ -62,6 +62,7 @@ public class MetaV2Controller extends BaseController {
     public ResponsePayload<String> submitSignature(@RequestBody SignPO po) {
         String nonce = credentials.consume(po.getNonce())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
+        nonce = String.format("<Bytes>%s</Bytes>", nonce);
         if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
