@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.component;
 
+import com.google.common.primitives.Bytes;
 import org.assertj.core.api.Assertions;
 import org.junit.Test;
 import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.sign.ExpansionMode;

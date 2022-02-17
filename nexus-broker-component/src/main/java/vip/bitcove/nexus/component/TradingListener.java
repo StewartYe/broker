@@ -67,7 +67,7 @@ public class TradingListener {
             @SneakyThrows
             @Override
             public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
-                executor.getQueue().put(r);
+               // executor.getQueue().put(r);
             }
         });
         executor.initialize();
@@ -81,8 +81,13 @@ public class TradingListener {
             var s = onfly.putIfAbsent(e.key(), e);
             if (s == null) {
                 executor.execute(() -> {
-                    handle(e);
-                    onfly.remove(e.key());
+                    try {
+                        handle(e);
+                    }catch (Exception e1) {
+                        log.error("trading listener handle error", e1);
+                    }finally {
+                        onfly.remove(e.key());
+                    }
                 });
             }
         }
@@ -115,8 +120,6 @@ public class TradingListener {
     private void handle(Symbol symbol) {
 
         Long lastCR = getRecentCrId(symbol);
-
-
         log.debug("current clearing id of {}: {}", symbol.name(), lastCR);
         while (true) {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
