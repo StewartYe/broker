@@ -1,0 +1,129 @@
+package vip.bitcove.nexus.web.service;
+
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.*;
+import vip.bitcove.nexus.component.*;
+import vip.bitcove.nexus.core.dto.*;
+import vip.bitcove.nexus.core.exception.CodeFormattedException;
+import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.web.cache.NewestTradesCacheImpl;
+import vip.bitcove.nexus.web.component.Blowfish;
+import vip.bitcove.nexus.web.data.PredefineHeaders;
+import vip.bitcove.nexus.web.data.ResponsePayload;
+import vip.bitcove.nexus.web.data.po.SubmitOrderPO;
+import vip.bitcove.nexus.web.data.po.maker.DeleteOrderPO;
+import vip.bitcove.nexus.web.data.vo.OrderVO;
+import vip.bitcove.nexus.web.data.vo.TradeVO;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
+
+@Component
+public class ExchangeService {
+
+    @Autowired
+    private Orders orders;
+
+    @Autowired
+    private Accounts accounts;
+
+    @Autowired
+    private ClearingService clearingService;
+
+    @Autowired
+    private MetaWatchdog watchdog;
+
+    @Autowired
+    NewestTradesCacheImpl newestTradesCache;
+
+    @Autowired
+    private Blowfish blowfish;
+
+    public ResponsePayload<String> place(SubmitOrderPO po, String userPubkey) {
+        po.check();
+        Symbol symbol = watchdog.symbol(po.getSymbol())
+                .filter(Symbol::getOpenning)
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        OrderType type = OrderType.from(po.getType())
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
+        var needCheck = type == OrderType.ASK_LIMIT ? symbol.getBase() : symbol.getQuote();
+        var freezed = type == OrderType.ASK_LIMIT ? po.getAmount() : po.getPrice().multiply(po.getAmount());
+        try {
+            boolean ge = accounts.retrieve(userPubkey, needCheck)
+                    .thenApply(b -> b.getAvailable().compareTo(freezed) >= 0)
+                    .get();
+            if (!ge) {
+                throw new CodeFormattedException(ErrorMsg.BALANCE_LACKING);
+            }
+        } catch (InterruptedException | ExecutionException ignore) {
+        }
+        Command command = Command.buildOrder(
+                type,
+                userPubkey,
+                symbol,
+                po.getPrice(),
+                po.getAmount(),
+                po.getSignature(),
+                po.getNonce()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
+        Pair<PersistentOrder, Sequence> pair = orders.place(command);
+        Long orderId = pair.getFirst().getId();
+        return ResponsePayload.ok(blowfish.encryptLong(orderId));
+    }
+
+    public ResponsePayload<Void> cancel(DeleteOrderPO po,
+                                        String userPubkey,
+                                        HttpServletRequest request) {
+        String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
+        String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
+        Symbol s = watchdog.symbol(po.getSymbol())
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        Command command = Command.buildCancelOrder(blowfish.decryptToLong(po.getOrderId()), userPubkey, s,signature, Integer.valueOf(nonce));
+        orders.cancel(command);
+        return ResponsePayload.ok(null);
+    }
+
+    public ResponsePayload<OrderVO> get( String symbol,
+                                         String orderId,
+                                         String userPubkey) {
+        Symbol s = watchdog.symbol(symbol)
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        PersistentOrder order = orders.find(s, blowfish.decryptToLong(orderId))
+                .filter(o -> Objects.equals(o.getUserId(), userPubkey))
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.PERMIT_DENY));
+        var vo = OrderVO.valueOf(order,s);
+        var detail = clearingService.queryByOrderId(s, order.getId());
+        vo.setOrderId(blowfish.encryptLong(order.getId()));
+        vo.setTrades(detail.stream().filter(t->t.getStatus() == OrderStatus.FILLED.getCode() || t.getStatus() == OrderStatus.PARTIAL_FILLED.getCode() ).map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
+        return ResponsePayload.ok(vo);
+    }
+
+    public ResponsePayload<List<OrderVO>> query(String symbol,
+                                                 long from,
+                                                 int size,
+                                                 boolean pending,
+                                                 String userPubkey) {
+        if(size > 100) {
+            return ResponsePayload.fail("the page size can't be greater than 100",400);
+        }
+        from = from == 0 ? Long.MAX_VALUE : from;
+        Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        List<PersistentOrder> orders;
+        if (pending) {
+            orders = this.orders.findActive(s, userPubkey, from, size);
+        } else {
+            orders = this.orders.findAll(s, userPubkey, from, size);
+        }
+        var r = orders.stream()
+                .map(o -> OrderVO.valueOf(o, s).setOrderId(blowfish.encryptLong(o.getId())))
+                .collect(Collectors.toList());
+        return ResponsePayload.ok(r);
+    }
+
+}

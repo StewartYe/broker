@@ -1,0 +1,21 @@
+package vip.bitcove.nexus.dao.repository;
+
+import org.apache.ibatis.annotations.*;
+import vip.bitcove.nexus.core.dto.Maker;
+import vip.bitcove.nexus.core.dto.Stick;
+
+import java.util.List;
+
+@Mapper
+public interface MakerRepository {
+
+    @ResultType(Maker.class)
+    @Select("select * from t_maker")
+    List<Maker> findAll();
+
+    @ResultType(Maker.class)
+    @Select("select * from t_maker where f_address=#{address}")
+    Maker findByAddress(@Param("address") String address);
+
+
+}
