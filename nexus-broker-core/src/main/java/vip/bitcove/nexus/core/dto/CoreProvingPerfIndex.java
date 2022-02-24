@@ -8,6 +8,6 @@ import lombok.experimental.Accessors;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Accessors(chain = true)
 public class CoreProvingPerfIndex {
-    private Long  proving_perf_index;
+    private Long proving_perf_index;
     private Integer ppi_level;
 }

@@ -1,7 +1,6 @@
 package vip.bitcove.nexus.dao.repository;
 
 import org.apache.ibatis.annotations.*;
-import vip.bitcove.nexus.core.dto.PersistentOrder;
 import vip.bitcove.nexus.core.dto.Sequence;
 
 import java.util.List;

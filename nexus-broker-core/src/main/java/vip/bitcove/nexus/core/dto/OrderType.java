@@ -21,8 +21,10 @@ public enum OrderType implements CodedEnum {
 
     public static Optional<OrderType> from(int code) {
         switch (code) {
-            case 0: return Optional.of(ASK_LIMIT);
-            case 1: return Optional.of(BID_LIMIT);
+            case 0:
+                return Optional.of(ASK_LIMIT);
+            case 1:
+                return Optional.of(BID_LIMIT);
         }
         return Optional.empty();
     }

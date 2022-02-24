@@ -1,6 +1,5 @@
 package vip.bitcove.nexus.component;
 
-import com.mysql.cj.log.Log;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +9,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.core.dto.ClearingResult;
 import vip.bitcove.nexus.core.dto.Symbol;
-import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
@@ -57,6 +55,7 @@ public class TradingListener {
 
         Long lastCR;
     }
+
     @PostConstruct
     public void initExecutor() {
         executor = new ThreadPoolTaskExecutor();
@@ -67,7 +66,7 @@ public class TradingListener {
             @SneakyThrows
             @Override
             public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
-               // executor.getQueue().put(r);
+                // executor.getQueue().put(r);
             }
         });
         executor.initialize();
@@ -83,9 +82,9 @@ public class TradingListener {
                 executor.execute(() -> {
                     try {
                         handle(e);
-                    }catch (Exception e1) {
+                    } catch (Exception e1) {
                         log.error("trading listener handle error", e1);
-                    }finally {
+                    } finally {
                         onfly.remove(e.key());
                     }
                 });
@@ -111,12 +110,13 @@ public class TradingListener {
     private Long getRecentCrId(Symbol symbol) {
 
         Long lastCR = lastHandledCrMap.get(symbol.key());
-        if(lastCR == null) {
+        if (lastCR == null) {
             lastCR = markets.getRecentId(symbol.key()).orElse(0L);
         }
         return lastCR;
 
     }
+
     private void handle(Symbol symbol) {
 
         Long lastCR = getRecentCrId(symbol);
@@ -124,7 +124,7 @@ public class TradingListener {
         while (true) {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
-            if(crs.size() == 0) {
+            if (crs.size() == 0) {
                 return;
             }
             for (var cr : crs) {
@@ -138,14 +138,14 @@ public class TradingListener {
                 }
             }
             messageBroker.onTrades(crs, symbol);
-            newestTradesCache.offer(crs,symbol);
+            newestTradesCache.offer(crs, symbol);
 
             if (crs.size() < clearingResultPageSize) {
-                lastCR =  crs.get(crs.size() - 1).getId();
+                lastCR = crs.get(crs.size() - 1).getId();
                 lastHandledCrMap.put(symbol.key(), lastCR);
                 return;
             }
-            lastCR =  crs.get(crs.size() - 1).getId();
+            lastCR = crs.get(crs.size() - 1).getId();
         }
     }
 }

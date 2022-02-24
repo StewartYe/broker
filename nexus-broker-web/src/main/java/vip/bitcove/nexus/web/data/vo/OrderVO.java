@@ -8,7 +8,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
-import org.springframework.beans.BeanUtils;
 import vip.bitcove.nexus.core.dto.PersistentOrder;
 import vip.bitcove.nexus.core.dto.Symbol;
 
@@ -60,7 +59,7 @@ public class OrderVO {
 
     @ApiModelProperty(value = "成交均价", name = "avg_price")
     @JsonProperty("avg_price")
-    private String avgPrice ;
+    private String avgPrice;
 
     @ApiModelProperty("成交详情")
     private List<TradeVO> trades;
@@ -70,17 +69,17 @@ public class OrderVO {
 
         OrderVO vo = new OrderVO();
 
-        vo.setOrderType( order.getOrderType())
+        vo.setOrderType(order.getOrderType())
                 .setAmount(order.getAmount().setScale(symbol.getBaseScale()).toPlainString())
                 .setMatchedBaseAmount(order.getMatchedBaseAmount().setScale(symbol.getBaseScale()).toPlainString())
-                .setMatchedQuoteAmount(order.getMatchedQuoteAmount().setScale(symbol.getQuoteScale()+symbol.getQuoteScale()).toPlainString())
-                .setPrice( order.getPrice().setScale(symbol.getQuoteScale()).toPlainString())
+                .setMatchedQuoteAmount(order.getMatchedQuoteAmount().setScale(symbol.getQuoteScale() + symbol.getQuoteScale()).toPlainString())
+                .setPrice(order.getPrice().setScale(symbol.getQuoteScale()).toPlainString())
                 .setStatus(order.getStatus())
                 .setCreateTimestamp(order.getTimestamp().getTime() / 1000)
                 .setSymbol(order.getSymbol());
         if (order.getMatchedBaseAmount().compareTo(BigDecimal.ZERO) != 0) {
             vo.setAvgPrice(order.getMatchedQuoteAmount().divide(order.getMatchedBaseAmount(), symbol.getBaseScale(), RoundingMode.HALF_DOWN).abs().toPlainString());
-        }else {
+        } else {
             vo.setAvgPrice(BigDecimal.ONE.setScale(symbol.getQuoteScale()).toPlainString());
         }
         return vo;

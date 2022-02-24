@@ -9,9 +9,6 @@ import lombok.experimental.Accessors;
 import vip.bitcove.nexus.core.dto.ClearingResult;
 import vip.bitcove.nexus.core.dto.Symbol;
 
-import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
-
 @Data
 @JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
 @Accessors(chain = true)
@@ -46,7 +43,7 @@ public class TradeVO {
         amount = cr.getBaseDelta().abs().setScale(symbol.getBaseScale()).toPlainString();
         quoteFee = cr.getQuoteCharge().toPlainString();
         baseFee = cr.getBaseCharge().toPlainString();
-        timestamp = cr.getTimestamp().getTime()/1000;
+        timestamp = cr.getTimestamp().getTime() / 1000;
     }
 
     public String key() {

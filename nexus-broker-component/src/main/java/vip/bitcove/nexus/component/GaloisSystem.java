@@ -17,13 +17,13 @@ public class GaloisSystem {
     @SneakyThrows
     public CoreExchangeFee getExchangeFee(int base, int quote) {
         return channel.request(Command.buildQueryExchangeFee(base, quote))
-                .thenApply(e-> e.decode(CoreExchangeFee.class)).get();
+                .thenApply(e -> e.decode(CoreExchangeFee.class)).get();
     }
 
     @SneakyThrows
     public CoreProvingPerfIndex getPPI() {
         return channel.request(Command.buildQuerySystemBusy())
-                .thenApply(e-> e.decode(CoreProvingPerfIndex.class)).get();
+                .thenApply(e -> e.decode(CoreProvingPerfIndex.class)).get();
     }
 
 }

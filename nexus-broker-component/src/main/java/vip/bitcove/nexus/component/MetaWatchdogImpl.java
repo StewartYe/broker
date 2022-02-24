@@ -55,13 +55,14 @@ public class MetaWatchdogImpl implements MetaWatchdog {
         log.debug("refresh currencies {}", currencies.values());
 
     }
+
     private void refreshSymbols() {
 
         List<Symbol> symbolList = symbolRepos.findAll();
-        for(Symbol symbol:symbolList ) {
-            if(symbol.getOpenning()) {
-                symbols.put(symbol.name(),symbol);
-            }else {
+        for (Symbol symbol : symbolList) {
+            if (symbol.getOpenning()) {
+                symbols.put(symbol.name(), symbol);
+            } else {
                 symbols.remove(symbol.name());
             }
         }
@@ -69,12 +70,12 @@ public class MetaWatchdogImpl implements MetaWatchdog {
     }
 
     @Override
-    public Optional<Symbol> symbol(int base , int quote) {
+    public Optional<Symbol> symbol(int base, int quote) {
         try {
             lock.readLock().lock();
 
-            for(Symbol symbol: symbols.values()){
-                if(symbol.getQuote() == quote && symbol.getBase() == base) {
+            for (Symbol symbol : symbols.values()) {
+                if (symbol.getQuote() == quote && symbol.getBase() == base) {
                     return Optional.of(symbol);
                 }
             }
@@ -131,8 +132,8 @@ public class MetaWatchdogImpl implements MetaWatchdog {
     public Optional<Currency> currency(int currencyId) {
         try {
             lock.readLock().lock();
-            for(Currency currency: currencies.values()) {
-                if(currency.getId().equals(currencyId)) {
+            for (Currency currency : currencies.values()) {
+                if (currency.getId().equals(currencyId)) {
                     return Optional.of(currency);
                 }
             }

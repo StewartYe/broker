@@ -1,12 +1,9 @@
 package vip.bitcove.nexus.web.data.po.maker;
 
-import com.google.common.base.Strings;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
-import vip.bitcove.nexus.core.exception.CodeFormattedException;
-import vip.bitcove.nexus.core.exception.ErrorMsg;
 import vip.bitcove.nexus.web.data.po.SubmitOrderPO;
 
 import java.math.BigDecimal;
@@ -28,7 +25,7 @@ public class MakerSubmitOrderPO {
     @ApiModelProperty(value = "基础币数量", example = "122.2")
     BigDecimal amount;
 
-    public SubmitOrderPO toSubmitOrderPO(){
+    public SubmitOrderPO toSubmitOrderPO() {
         return new SubmitOrderPO()
                 .setAmount(amount)
                 .setNonce(0)

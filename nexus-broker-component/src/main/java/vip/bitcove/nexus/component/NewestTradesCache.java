@@ -1,12 +1,9 @@
 package vip.bitcove.nexus.component;
 
-import lombok.extern.slf4j.Slf4j;
-import vip.bitcove.nexus.core.dto.*;
+import vip.bitcove.nexus.core.dto.ClearingResult;
+import vip.bitcove.nexus.core.dto.Symbol;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 public interface NewestTradesCache {
 

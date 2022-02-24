@@ -6,8 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.springframework.data.util.Pair;
-import vip.bitcove.nexus.web.component.WsMessageDeserializer;
 import vip.bitcove.nexus.core.dto.Scale;
+import vip.bitcove.nexus.web.component.WsMessageDeserializer;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)

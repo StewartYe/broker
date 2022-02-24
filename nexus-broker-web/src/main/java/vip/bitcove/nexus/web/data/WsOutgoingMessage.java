@@ -7,9 +7,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import vip.bitcove.nexus.core.dto.Depth;
-import vip.bitcove.nexus.web.data.vo.TradeVO;
 import vip.bitcove.nexus.core.dto.Stick;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
+import vip.bitcove.nexus.web.data.vo.TradeVO;
 
 import java.util.List;
 
@@ -46,9 +46,10 @@ public class WsOutgoingMessage<T> {
     }
 
     public static WsOutgoingMessage<Depth> newDepthMessage(Depth depth) {
-        return  new WsOutgoingMessage<>(6, depth);
+        return new WsOutgoingMessage<>(6, depth);
     }
+
     public static WsOutgoingMessage<String> newPongMessage() {
-        return new WsOutgoingMessage<>(0,"pong");
+        return new WsOutgoingMessage<>(0, "pong");
     }
 }

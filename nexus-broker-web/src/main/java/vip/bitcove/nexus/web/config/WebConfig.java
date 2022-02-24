@@ -13,10 +13,10 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-        .allowCredentials(true)
-        .allowedHeaders("*")
-        .allowedMethods("*")
-        .allowedOrigins("*");
+                .allowCredentials(true)
+                .allowedHeaders("*")
+                .allowedMethods("*")
+                .allowedOrigins("*");
 
     }
 

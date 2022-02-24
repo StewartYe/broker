@@ -8,8 +8,7 @@ public enum PredefineHeaders {
     Signature("X-SR25519-Signature"),
     Nonce("X-Nonce"),
     Sha1Signature("X-Signature"),
-    Timestamp("X-Timestamp")
-    ;
+    Timestamp("X-Timestamp");
 
     private final String header;
 

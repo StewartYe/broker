@@ -41,6 +41,7 @@ public class InterceptorConfig implements WebMvcConfigurer {
     public MakerAccessInterceptor makerAccessInterceptor() {
         return new MakerAccessInterceptor();
     }
+
     @Bean
     public BaseInterceptor localeInterceptor() {
         return new BaseInterceptor();

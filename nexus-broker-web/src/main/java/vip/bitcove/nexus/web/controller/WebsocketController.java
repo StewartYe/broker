@@ -56,7 +56,7 @@ public class WebsocketController {
             WsIncomingMessage.Ping.class, (s, o) -> {
                 s.write(WsOutgoingMessage.newPongMessage());
             }
-            );
+    );
 
     @OnOpen
     public void onOpen(Session session) {
@@ -82,9 +82,9 @@ public class WebsocketController {
         handlers.get(typeAndData.getFirst()).accept(s, typeAndData.getSecond());
     }
 
-    private boolean handlePingMessage(String message,WsSession session) {
+    private boolean handlePingMessage(String message, WsSession session) {
 
-        if("ping".equals(message)) {
+        if ("ping".equals(message)) {
             session.write(WsOutgoingMessage.newPongMessage());
             return true;
         }

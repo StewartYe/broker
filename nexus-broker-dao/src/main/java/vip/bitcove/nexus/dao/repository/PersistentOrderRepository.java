@@ -28,5 +28,5 @@ public interface PersistentOrderRepository {
     PersistentOrder retrieve(@Param("base") int base, @Param("quote") int quote, @Param("id") long id);
 
     @Delete("delete from t_order_${base}_${quote} where f_id=#{id}")
-    int  delete(@Param("base") int base, @Param("quote") int quote, @Param("id") long id);
+    int delete(@Param("base") int base, @Param("quote") int quote, @Param("id") long id);
 }

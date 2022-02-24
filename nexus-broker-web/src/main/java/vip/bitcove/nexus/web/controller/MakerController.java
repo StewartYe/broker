@@ -4,10 +4,13 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import vip.bitcove.nexus.core.dto.Depth;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.maker.DeleteOrderPO;
 import vip.bitcove.nexus.web.data.po.maker.MakerSubmitOrderPO;
+import vip.bitcove.nexus.web.data.vo.AccountVO;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
+import vip.bitcove.nexus.web.data.vo.StickVo;
 import vip.bitcove.nexus.web.service.ExchangeService;
 
 import javax.servlet.http.HttpServletRequest;
@@ -15,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("maker")
-public class MakerController extends BaseController{
+public class MakerController extends BaseController {
 
     @Autowired
     private ExchangeService exchangeService;
@@ -24,7 +27,7 @@ public class MakerController extends BaseController{
     @PostMapping("/order")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponsePayload<String> place(@RequestBody MakerSubmitOrderPO po) {
-       return exchangeService.place(po.toSubmitOrderPO(),tryGetUser(true).getPubkey());
+        return exchangeService.place(po.toSubmitOrderPO(), tryGetUser(true).getPubkey());
     }
 
     @ApiOperation("撤单")
@@ -53,6 +56,23 @@ public class MakerController extends BaseController{
                                                 @PathVariable(value = "pending") boolean pending) {
         String pubkey = tryGetUser(true).getPubkey();
         return exchangeService.query(symbol, from, size, pending, pubkey);
+    }
+
+    @GetMapping("/balances")
+    @ApiOperation("列出用户所有的交易账户信息")
+    public ResponsePayload<List<AccountVO>> queryExAccountList() {
+        return exchangeService.queryExAccountList(tryGetUser(true).getPubkey());
+    }
+
+    @GetMapping("/kline/{symbol}/{scale}")
+    public ResponsePayload<List<StickVo>> getMarketInfo(@PathVariable("symbol") String symbol,
+                                                        @PathVariable("scale") String scale) {
+        return exchangeService.kline(symbol, scale);
+    }
+
+    @GetMapping("/depth/{symbol}")
+    public ResponsePayload<Depth> depth(@PathVariable("symbol") String symbol) {
+        return exchangeService.depth(symbol);
     }
 
 

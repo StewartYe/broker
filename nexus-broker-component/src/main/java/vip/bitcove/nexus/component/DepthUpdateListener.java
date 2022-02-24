@@ -21,8 +21,6 @@ import java.util.concurrent.ThreadPoolExecutor;
 @Component
 public class DepthUpdateListener {
 
-    private final static String DEPTH_PREFIX = "V2_DEPTH_L32_%s";
-
     @Autowired
     ClearingService clearingService;
 
@@ -78,15 +76,15 @@ public class DepthUpdateListener {
     private void handle(Symbol symbol) {
 
         try {
-            String s = redis.opsForValue().get(String.format(DEPTH_PREFIX, symbol.key()));
-            if(!ObjectUtils.isEmpty(s)) {
+            String s = redis.opsForValue().get(String.format(Constants.DEPTH_PREFIX, symbol.key()));
+            if (!ObjectUtils.isEmpty(s)) {
                 Depth depth = JSONObject.parseObject(s, Depth.class);
-                log.info("推送深度" +s);
+                log.info("推送深度" + s);
                 messageBroker.onDepthUpdate(depth);
             }
 
-        }catch (Exception e) {
-            log.error("推送深度错误:",e);
+        } catch (Exception e) {
+            log.error("推送深度错误:", e);
         }
 
     }

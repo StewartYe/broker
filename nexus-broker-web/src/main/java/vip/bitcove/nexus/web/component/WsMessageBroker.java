@@ -37,8 +37,8 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         var session = authorizedSessions.get(order.getUserId());
         if (session != null) {
 
-            Symbol symbol = watchdog.symbol(order.getBase(),order.getQuote()).orElseThrow();
-            OrderVO vo = OrderVO.valueOf(order,symbol);
+            Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
+            OrderVO vo = OrderVO.valueOf(order, symbol);
             vo.setOrderId(blowfish.encryptLong(order.getId()));
             vo.setSymbol(symbol.name());
             session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
@@ -60,12 +60,12 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     }
 
     @Override
-    public void onTrades(List<ClearingResult> crs,Symbol symbol) {
+    public void onTrades(List<ClearingResult> crs, Symbol symbol) {
         if (!crs.isEmpty()) {
             Topic topic = Topic.tradeTopic(crs.get(0).key());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
-            var trades = crs.stream().filter(t->t.getRole() == Role.MAKER.getCode()).map(c ->new TradeVO(c, symbol)).collect(Collectors.toList());
-            if(!trades.isEmpty()){
+            var trades = crs.stream().filter(t -> t.getRole() == Role.MAKER.getCode()).map(c -> new TradeVO(c, symbol)).collect(Collectors.toList());
+            if (!trades.isEmpty()) {
                 set.forEach(s -> s.write(WsOutgoingMessage.newTradesMessage(trades)));
             }
         }

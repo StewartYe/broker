@@ -55,9 +55,9 @@ public enum ErrorMsg {
     RISK_LEVEL_ERROR(47, "风险承受能力不足", "Insufficient risk bearing capacity", "風險承受能力不足"),
     SYSTEM_BALANCE_LACKING(48, "系统余额不足", "System insufficient balance", "系統餘額不足"),
     LIMIT_ERROR(49, "认购配额不足", "subscribe limit error", "認購配額不足"),
-    PRICE_EXCEED_INCREASE_DECREASE(50, "价格超过涨跌幅","price exceed increase or decrease","價格超過漲跌幅"),
-    NOT_HAVE_DEPOSIT_IN_30DAYS(51, "最近30天无充值","have no deposit in 30 days", "最近30天无充值"),
-    TODAY_SIGNED(52,"今日已签到", "had siginined today", "今日已签到"),
+    PRICE_EXCEED_INCREASE_DECREASE(50, "价格超过涨跌幅", "price exceed increase or decrease", "價格超過漲跌幅"),
+    NOT_HAVE_DEPOSIT_IN_30DAYS(51, "最近30天无充值", "have no deposit in 30 days", "最近30天无充值"),
+    TODAY_SIGNED(52, "今日已签到", "had siginined today", "今日已签到"),
     SYSTEM_BUSY(53, "系统繁忙，稍后再试", "System busy", "系统繁忙，稍后再试"),
     SUBSCRIBE_MIN_AMOUNT_ERROR(54, "最小认购量错误", "Quantity error", "最小認購量錯誤"),
     ;

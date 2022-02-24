@@ -19,8 +19,10 @@ public enum Direction implements CodedEnum {
 
     public static Direction from(int code) {
         switch (code) {
-            case 0: return FALL;
-            case 1: return RISE;
+            case 0:
+                return FALL;
+            case 1:
+                return RISE;
         }
         throw new IllegalArgumentException();
     }

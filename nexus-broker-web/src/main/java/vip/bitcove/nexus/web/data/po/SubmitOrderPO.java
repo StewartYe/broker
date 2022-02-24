@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
-import vip.bitcove.nexus.web.component.Sr25519;
 
 import java.math.BigDecimal;
 

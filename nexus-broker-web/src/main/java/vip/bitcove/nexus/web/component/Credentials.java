@@ -4,7 +4,7 @@ import java.util.Optional;
 
 public interface Credentials {
 
-    String initToken(String pubkey) ;
+    String initToken(String pubkey);
 
     Optional<String> verify(String token);
 

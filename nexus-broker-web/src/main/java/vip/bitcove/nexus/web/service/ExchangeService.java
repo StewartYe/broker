@@ -1,11 +1,11 @@
 package vip.bitcove.nexus.web.service;
 
-import io.swagger.annotations.ApiOperation;
+import com.alibaba.fastjson.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.util.Pair;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.util.ObjectUtils;
 import vip.bitcove.nexus.component.*;
 import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
@@ -16,10 +16,10 @@ import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.SubmitOrderPO;
 import vip.bitcove.nexus.web.data.po.maker.DeleteOrderPO;
-import vip.bitcove.nexus.web.data.vo.OrderVO;
-import vip.bitcove.nexus.web.data.vo.TradeVO;
+import vip.bitcove.nexus.web.data.vo.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 
 @Component
 public class ExchangeService {
-
     @Autowired
     private Orders orders;
 
@@ -45,6 +44,37 @@ public class ExchangeService {
 
     @Autowired
     private Blowfish blowfish;
+
+    @Autowired
+    Markets markets;
+
+    @Autowired
+    private RedisTemplate<String, String> redis;
+
+    public ResponsePayload<List<AccountVO>> queryExAccountList(String pubkey) {
+        var currencies = watchdog.currencies();
+        var balances = accounts.retrieveAll(pubkey);
+        return ResponsePayload.ok(currencies.stream()
+                .map(c -> AccountVO.from(balances.getOrDefault(c.getId(), new CoreBalance()), c))
+                .collect(Collectors.toList()));
+    }
+
+    public ResponsePayload<List<MarketVO>> getMarketInfo() {
+
+        var sticks = markets.getDailyIndex();
+        List<MarketVO> vos = new LinkedList<>();
+        sticks.values().forEach(i -> {
+
+            Symbol symbol = watchdog.symbol(i.getBase(), i.getQuote())
+                    .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+            MarketVO vo = MarketVO.valueOf(i, symbol);
+            vo.setSymbol(symbol.name());
+            vos.add(vo);
+        });
+
+        return ResponsePayload.ok(vos);
+    }
+
 
     public ResponsePayload<String> place(SubmitOrderPO po, String userPubkey) {
         po.check();
@@ -82,35 +112,36 @@ public class ExchangeService {
                                         HttpServletRequest request) {
         String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
         String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
+        nonce = nonce == null ? "0" : nonce;
         Symbol s = watchdog.symbol(po.getSymbol())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
-        Command command = Command.buildCancelOrder(blowfish.decryptToLong(po.getOrderId()), userPubkey, s,signature, Integer.valueOf(nonce));
+        Command command = Command.buildCancelOrder(blowfish.decryptToLong(po.getOrderId()), userPubkey, s, signature, Integer.valueOf(nonce));
         orders.cancel(command);
         return ResponsePayload.ok(null);
     }
 
-    public ResponsePayload<OrderVO> get( String symbol,
-                                         String orderId,
-                                         String userPubkey) {
+    public ResponsePayload<OrderVO> get(String symbol,
+                                        String orderId,
+                                        String userPubkey) {
         Symbol s = watchdog.symbol(symbol)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         PersistentOrder order = orders.find(s, blowfish.decryptToLong(orderId))
                 .filter(o -> Objects.equals(o.getUserId(), userPubkey))
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.PERMIT_DENY));
-        var vo = OrderVO.valueOf(order,s);
+        var vo = OrderVO.valueOf(order, s);
         var detail = clearingService.queryByOrderId(s, order.getId());
         vo.setOrderId(blowfish.encryptLong(order.getId()));
-        vo.setTrades(detail.stream().filter(t->t.getStatus() == OrderStatus.FILLED.getCode() || t.getStatus() == OrderStatus.PARTIAL_FILLED.getCode() ).map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
+        vo.setTrades(detail.stream().filter(t -> t.getStatus() == OrderStatus.FILLED.getCode() || t.getStatus() == OrderStatus.PARTIAL_FILLED.getCode()).map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
         return ResponsePayload.ok(vo);
     }
 
     public ResponsePayload<List<OrderVO>> query(String symbol,
-                                                 long from,
-                                                 int size,
-                                                 boolean pending,
-                                                 String userPubkey) {
-        if(size > 100) {
-            return ResponsePayload.fail("the page size can't be greater than 100",400);
+                                                long from,
+                                                int size,
+                                                boolean pending,
+                                                String userPubkey) {
+        if (size > 100) {
+            return ResponsePayload.fail("the page size can't be greater than 100", 400);
         }
         from = from == 0 ? Long.MAX_VALUE : from;
         Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
@@ -124,6 +155,23 @@ public class ExchangeService {
                 .map(o -> OrderVO.valueOf(o, s).setOrderId(blowfish.encryptLong(o.getId())))
                 .collect(Collectors.toList());
         return ResponsePayload.ok(r);
+    }
+
+    public ResponsePayload<Depth> depth(String symbol) {
+        Symbol symbolObject = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        String s = redis.opsForValue().get(String.format(Constants.DEPTH_PREFIX, symbolObject.key()));
+        Depth depth = new Depth();
+        if (!ObjectUtils.isEmpty(s)) {
+            depth = JSONObject.parseObject(s, Depth.class);
+        }
+        return ResponsePayload.ok(depth);
+    }
+
+    public ResponsePayload<List<StickVo>> kline(String sym, String scale) {
+        var symbol = watchdog.symbol(sym).orElseThrow(IllegalArgumentException::new);
+        var history = markets.getSticks(symbol.key(), Scale.valueOf(scale.toUpperCase()));
+        var vos = history.stream().map(h -> StickVo.from(h)).collect(Collectors.toList());
+        return ResponsePayload.ok(vos);
     }
 
 }

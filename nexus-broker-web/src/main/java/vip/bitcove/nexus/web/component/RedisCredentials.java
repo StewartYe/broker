@@ -7,10 +7,8 @@ import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 
-import javax.annotation.PostConstruct;
 import java.time.Duration;
 import java.util.Optional;
-import java.util.Random;
 
 @Component
 public class RedisCredentials implements Credentials {
@@ -44,7 +42,7 @@ public class RedisCredentials implements Credentials {
     public String nonce() {
         for (int i = 0; i < 3; i++) {
             String n = RandomString.make(8);
-            if(redis.opsForValue().setIfAbsent(KeyFormatter.nonceKey(n), n, Duration.ofSeconds(60))) {
+            if (redis.opsForValue().setIfAbsent(KeyFormatter.nonceKey(n), n, Duration.ofSeconds(60))) {
                 return n;
             }
         }

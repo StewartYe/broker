@@ -81,6 +81,7 @@ public class Command {
     public static Command buildQuerySystemBusy() {
         return new Command().setCmd(QUERY_PROVING_PERF_INDEX);
     }
+
     public static Command buildQueryAccounts(String userId) {
         return new Command()
                 .setCmd(QUERY_ACCOUNTS)
@@ -105,7 +106,7 @@ public class Command {
         boolean validate = amount.scale() <= symbol.getBaseScale() &&
                 amount.compareTo(symbol.getMinAmount()) >= 0 &&
                 price.scale() <= symbol.getQuoteScale() &&
-                amount.multiply(price).scale() <= (symbol.getQuoteScale()+ symbol.getBaseScale());
+                amount.multiply(price).scale() <= (symbol.getQuoteScale() + symbol.getBaseScale());
         if (!validate) {
             return Optional.empty();
         }
@@ -120,7 +121,7 @@ public class Command {
                 .setPrice(price.stripTrailingZeros().toPlainString()));
     }
 
-    public static Command buildCancelOrder(Long orderId, String userId, Symbol symbol,String signature, int nonce) {
+    public static Command buildCancelOrder(Long orderId, String userId, Symbol symbol, String signature, int nonce) {
         return new Command()
                 .setCmd(CANCEL)
                 .setOrderId(orderId)

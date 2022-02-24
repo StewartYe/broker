@@ -1,26 +1,16 @@
 package vip.bitcove.nexus.component;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.FilterType;
-import org.springframework.test.annotation.Rollback;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import vip.bitcove.nexus.core.dto.OrderStatus;
 import vip.bitcove.nexus.core.dto.PersistentOrder;
 import vip.bitcove.nexus.dao.repository.PersistentOrderRepository;
 import vip.bitcove.nexus.web.component.Blowfish;
-import vip.bitcove.nexus.web.config.ExChannelConfig;
 import vip.bitcove.nexus.web.controller.ExchangeV2Controller;
 
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
-
-import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 //@RunWith(SpringJUnit4ClassRunner.class)
 //@ComponentScan(excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ExChannelConfig.class))
@@ -39,12 +29,12 @@ public class OrderTest {
     @Autowired
     private ExchangeV2Controller controller;
 
-//    @Test
+    //    @Test
 //    @Rollback
     public void testCancelAllOrder() {
     }
 
-//    @Test
+    //    @Test
 //    @Rollback
     public void testBatchCancelOrder() {
         PersistentOrder order = new PersistentOrder()

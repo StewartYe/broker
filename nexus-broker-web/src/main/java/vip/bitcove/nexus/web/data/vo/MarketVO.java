@@ -12,10 +12,8 @@ import vip.bitcove.nexus.core.dto.Stick;
 import vip.bitcove.nexus.core.dto.Symbol;
 
 import javax.persistence.Column;
-import javax.persistence.Id;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
 
 @ApiModel("市场信息返回对象")
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -63,11 +61,11 @@ public class MarketVO {
     }
 
     private static String getRate(Stick stick) {
-        if(BigDecimal.ZERO.compareTo(stick.getOpen()) == 0 ){
+        if (BigDecimal.ZERO.compareTo(stick.getOpen()) == 0) {
             return BigDecimal.ZERO.setScale(2).toPlainString();
         }
 
-        return stick.getClose().divide(stick.getOpen(),4,RoundingMode.CEILING).subtract(BigDecimal.ONE).multiply(BigDecimal.valueOf(100L)).setScale(2).toPlainString();
+        return stick.getClose().divide(stick.getOpen(), 4, RoundingMode.CEILING).subtract(BigDecimal.ONE).multiply(BigDecimal.valueOf(100L)).setScale(2).toPlainString();
 
     }
 }

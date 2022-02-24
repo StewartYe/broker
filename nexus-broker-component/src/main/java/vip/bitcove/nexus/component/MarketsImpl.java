@@ -2,13 +2,10 @@ package vip.bitcove.nexus.component;
 
 import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.queue.CircularFifoQueue;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
-import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.utils.HexUtils;
 import vip.bitcove.nexus.core.dto.*;
-import vip.bitcove.nexus.core.utils.Base58;
 import vip.bitcove.nexus.dao.repository.StickRepository;
 
 import javax.annotation.PostConstruct;
@@ -72,8 +69,8 @@ public class MarketsImpl implements Markets {
 
     @Override
     public List<Stick> getSticks(String symbol, Scale scale) {
-        List<Stick> allStick =  indices.get(symbol).getSticks(scale);
-        if(allStick.size() <= scale.getPushCount()) {
+        List<Stick> allStick = indices.get(symbol).getSticks(scale);
+        if (allStick.size() <= scale.getPushCount()) {
             return allStick;
         }
         return allStick.subList(allStick.size() - scale.getPushCount(), allStick.size());

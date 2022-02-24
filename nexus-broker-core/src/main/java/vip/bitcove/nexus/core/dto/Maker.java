@@ -3,10 +3,7 @@ package vip.bitcove.nexus.core.dto;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Date;
 
 @Data
@@ -16,10 +13,11 @@ import java.util.Date;
 public class Maker {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "f_address")
     public String address;
 
-    @Column()
+    @Column(name = "f_secret_key")
     public String appSecret;
 
     @Column(name = "f_timestamp")

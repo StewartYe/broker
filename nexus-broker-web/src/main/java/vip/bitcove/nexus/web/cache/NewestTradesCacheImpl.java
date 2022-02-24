@@ -32,13 +32,14 @@ public class NewestTradesCacheImpl implements NewestTradesCache {
     public List<TradeVO> getVos(String s) {
         return new ArrayList<>(map.getOrDefault(s, new CircularFifoQueue<>(1)));
     }
+
     @Override
     public void offer(List<ClearingResult> clearingResult, Symbol symbol) {
 
-        clearingResult.stream().filter(c-> c.getRole() == Role.MAKER.getCode())
-                .filter(c->c.getBaseDelta().compareTo(BigDecimal.ZERO)!=0).forEach(c->{
+        clearingResult.stream().filter(c -> c.getRole() == Role.MAKER.getCode())
+                .filter(c -> c.getBaseDelta().compareTo(BigDecimal.ZERO) != 0).forEach(c -> {
             CircularFifoQueue<TradeVO> queue = map.get(symbol.name());
-            if(queue == null) {
+            if (queue == null) {
                 queue = new CircularFifoQueue<>(100);
                 map.put(symbol.name(), queue);
             }
@@ -51,12 +52,12 @@ public class NewestTradesCacheImpl implements NewestTradesCache {
     private void init() {
         List<Symbol> symbolList = symbolRepository.findAll();
 
-        symbolList.forEach(s->{
+        symbolList.forEach(s -> {
             CircularFifoQueue<TradeVO> queue = new CircularFifoQueue<>(100);
             map.put(s.name(), queue);
             List<ClearingResult> results = clearingResultRepository.findLastTrades(s.getBase(), s.getQuote());
             Collections.reverse(results);
-            results.forEach(r->{
+            results.forEach(r -> {
                 TradeVO vo = new TradeVO(r, s);
                 map.get(s.name()).offer(vo);
             });

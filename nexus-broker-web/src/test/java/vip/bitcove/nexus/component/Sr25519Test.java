@@ -1,20 +1,13 @@
 package vip.bitcove.nexus.component;
 
-import com.google.common.primitives.Bytes;
-import org.assertj.core.api.Assertions;
 import org.junit.Test;
-import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.sign.ExpansionMode;
-import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.sign.KeyPair;
-import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.sign.SigningContext;
-import vip.bitcove.nexus.component.crypto.schnorrkel.debuggor.utils.HexUtils;
-import vip.bitcove.nexus.core.utils.Base58;
 import vip.bitcove.nexus.web.component.Sr25519;
 
 public class Sr25519Test {
 
     @Test
     public void testVerifyingIdentity() throws Exception {
-       // var key = KeyPair.generateKeyPair();
+        // var key = KeyPair.generateKeyPair();
 /*        var key = KeyPair.fromSecretSeed("hint toe senior invite lawn medal enrich other tiny pass reopen top".getBytes(), ExpansionMode.Ed25519);
         System.out.println(new String(key.getPrivateKey().getSeed()));
         var ctx = SigningContext.createSigningContext("substrate".getBytes());
@@ -39,7 +32,7 @@ public class Sr25519Test {
                 "0x56780b557aba5f5674155bf43765efdf70b9465f04de1d52ad63798ee6f90c0f98c158ee0b076778acc55d5c95d5605b00c978c73e861cdf9b4959532e6a9281",
                 "0x78c87c71fb577313a6631db331d91871173563cf2ad8433b21bd43eaf594ee178ef1ef16c1063a443bddb26d4e50fa8059ef2543144dcb6eae283d4a814a5c8d",
                 "0x0e7fbba14e3f2a9ce2ddc406f4a4e8dc006cb9a68e4f47d638d21b5fe582f229e25f05cba255e056f97165947192b51e7946c65039545f1a6dd7c0af6d989e88"};
-        for(String s: ss) {
+        for (String s : ss) {
             System.out.println(Sr25519.verifyIdentity(s, pubkey, nonce));
         }
     }

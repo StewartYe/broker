@@ -1,6 +1,5 @@
 package vip.bitcove.nexus.core.dto;
 
-import lombok.Data;
 import lombok.Getter;
 
 @Getter

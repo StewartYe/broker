@@ -3,7 +3,6 @@ package vip.bitcove.nexus.core.exception;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
-import vip.bitcove.nexus.core.exception.ErrorMsg;
 
 @EqualsAndHashCode(callSuper = true)
 @Data

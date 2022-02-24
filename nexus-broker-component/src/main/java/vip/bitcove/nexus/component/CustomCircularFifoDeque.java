@@ -7,16 +7,23 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.*;
+
 public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
         implements Queue<E>, BoundedCollection<E>, Serializable {
 
-    /** Serialization version. */
+    /**
+     * Serialization version.
+     */
     private static final long serialVersionUID = -8423413834657610406L;
 
-    /** Underlying storage array. */
+    /**
+     * Underlying storage array.
+     */
     private transient E[] elements;
 
-    /** Array index of first (oldest) queue element. */
+    /**
+     * Array index of first (oldest) queue element.
+     */
     private transient int start = 0;
 
     /**
@@ -28,10 +35,14 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
      */
     private transient int end = 0;
 
-    /** Flag to indicate if the queue is currently full. */
+    /**
+     * Flag to indicate if the queue is currently full.
+     */
     private transient boolean full = false;
 
-    /** Capacity of the queue. */
+    /**
+     * Capacity of the queue.
+     */
     private final int maxElements;
 
     /**
@@ -44,8 +55,8 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
     /**
      * Constructor that creates a queue with the specified size.
      *
-     * @param size  the size of the queue (cannot be changed)
-     * @throws IllegalArgumentException  if the size is &lt; 1
+     * @param size the size of the queue (cannot be changed)
+     * @throws IllegalArgumentException if the size is &lt; 1
      */
     @SuppressWarnings("unchecked")
     public CustomCircularFifoDeque(final int size) {
@@ -60,7 +71,7 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
      * Constructor that creates a queue from the specified collection.
      * The collection size also sets the queue size.
      *
-     * @param coll  the collection to copy into the queue, may not be null
+     * @param coll the collection to copy into the queue, may not be null
      * @throws NullPointerException if the collection is null
      */
     public CustomCircularFifoDeque(final Collection<? extends E> coll) {
@@ -69,10 +80,11 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
     }
 
     //-----------------------------------------------------------------------
+
     /**
      * Write the queue out using a custom routine.
      *
-     * @param out  the output stream
+     * @param out the output stream
      * @throws IOException if an I/O error occurs while writing to the output stream
      */
     private void writeObject(final ObjectOutputStream out) throws IOException {
@@ -86,8 +98,8 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
     /**
      * Read the queue in using a custom routine.
      *
-     * @param in  the input stream
-     * @throws IOException if an I/O error occurs while writing to the output stream
+     * @param in the input stream
+     * @throws IOException            if an I/O error occurs while writing to the output stream
      * @throws ClassNotFoundException if the class of a serialized object can not be found
      */
     @SuppressWarnings("unchecked")
@@ -108,6 +120,7 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
     }
 
     //-----------------------------------------------------------------------
+
     /**
      * Returns the number of elements stored in the queue.
      *
@@ -187,9 +200,9 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
      * Adds the given element to this queue. If the queue is full, the least recently added
      * element is discarded so that a new element can be inserted.
      *
-     * @param element  the element to add
+     * @param element the element to add
      * @return true, always
-     * @throws NullPointerException  if the given element is null
+     * @throws NullPointerException if the given element is null
      */
     @Override
     public boolean add(final E element) {
@@ -239,9 +252,9 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
      * Adds the given element to this queue. If the queue is full, the least recently added
      * element is discarded so that a new element can be inserted.
      *
-     * @param element  the element to add
+     * @param element the element to add
      * @return true, always
-     * @throws NullPointerException  if the given element is null
+     * @throws NullPointerException if the given element is null
      */
     @Override
     public boolean offer(final E element) {
@@ -278,10 +291,10 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
             return null;
         }
 
-        if(end == 0) {
-            return elements[maxElements-1];
-        }else {
-            return elements[end-1];
+        if (end == 0) {
+            return elements[maxElements - 1];
+        } else {
+            return elements[end - 1];
         }
     }
 
@@ -304,10 +317,11 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
     }
 
     //-----------------------------------------------------------------------
+
     /**
      * Increments the internal index.
      *
-     * @param index  the index to increment
+     * @param index the index to increment
      * @return the updated index
      */
     private int increment(int index) {
@@ -321,7 +335,7 @@ public class CustomCircularFifoDeque<E> extends AbstractCollection<E>
     /**
      * Decrements the internal index.
      *
-     * @param index  the index to decrement
+     * @param index the index to decrement
      * @return the updated index
      */
     private int decrement(int index) {

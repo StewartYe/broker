@@ -19,9 +19,12 @@ public enum SequenceStatus implements CodedEnum {
 
     public static SequenceStatus from(int code) {
         switch (code) {
-            case 0: return PENDING;
-            case 1: return ACCEPT;
-            case 2: return REJECT;
+            case 0:
+                return PENDING;
+            case 1:
+                return ACCEPT;
+            case 2:
+                return REJECT;
         }
         throw new IllegalArgumentException();
     }

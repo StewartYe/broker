@@ -19,8 +19,10 @@ public enum AskOrBid implements CodedEnum {
 
     public static AskOrBid from(int code) {
         switch (code) {
-            case 0: return ASK;
-            case 1: return BID;
+            case 0:
+                return ASK;
+            case 1:
+                return BID;
         }
         throw new IllegalArgumentException();
     }

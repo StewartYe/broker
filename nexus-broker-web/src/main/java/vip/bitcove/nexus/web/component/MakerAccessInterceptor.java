@@ -15,8 +15,10 @@ import vip.bitcove.nexus.web.data.UserContext;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 
 @Slf4j
 public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
@@ -26,10 +28,10 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper)request;
+        RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
         Maker maker = makerRepository.findByAddress(address);
-        if(maker == null) {
+        if (maker == null) {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
         String timestamp = request.getHeader(PredefineHeaders.Timestamp.getHeader());
@@ -39,26 +41,25 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
         signElements.add(maker.appSecret);
         signElements.add(timestamp);
         signElements.add(uri);
-        String body =  wrapper.getBody();
-        if(!StringUtils.isEmpty(body)){
-            HashMap<String, String> map = JSONObject.parseObject(body, HashMap.class);
+        String body = wrapper.getBody();
+        if (!StringUtils.isEmpty(body)) {
+            HashMap<String, Object> map = JSONObject.parseObject(body, HashMap.class);
             List<String> keys = new ArrayList<>(map.keySet());
             Collections.sort(keys);
-            keys.forEach(k->{
-                String value = map.getOrDefault(k, "");
+            keys.forEach(k -> {
+                String value = map.getOrDefault(k, "").toString();
                 signElements.add(value);
             });
         }
-        String plainText = String.join(",",signElements);
+        String plainText = String.join(",", signElements);
         String sign = DigestUtils.sha1DigestAsHex(plainText);
-        if(sign.equalsIgnoreCase(signature)) {
+        if (sign.equalsIgnoreCase(signature)) {
             ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(address);
             return true;
-        }else {
+        } else {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
     }
-
 
 
     public String[] includePaths() {

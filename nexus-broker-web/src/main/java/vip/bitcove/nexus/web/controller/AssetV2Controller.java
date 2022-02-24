@@ -6,14 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import vip.bitcove.nexus.component.Accounts;
-import vip.bitcove.nexus.component.MetaWatchdog;
-import vip.bitcove.nexus.core.dto.CoreBalance;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.vo.AccountVO;
+import vip.bitcove.nexus.web.service.ExchangeService;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -21,18 +18,11 @@ import java.util.stream.Collectors;
 public class AssetV2Controller extends BaseController {
 
     @Autowired
-    private Accounts accounts;
-
-    @Autowired
-    private MetaWatchdog watchdog;
+    private ExchangeService exchangeService;
 
     @GetMapping("/balances")
     @ApiOperation("列出用户所有的交易账户信息")
     public ResponsePayload<List<AccountVO>> queryExAccountList() {
-        var currencies = watchdog.currencies();
-        var balances = accounts.retrieveAll(tryGetUser(true).getPubkey());
-        return ResponsePayload.ok(currencies.stream()
-                .map(c -> AccountVO.from(balances.getOrDefault(c.getId(), new CoreBalance()), c))
-                .collect(Collectors.toList()));
+        return exchangeService.queryExAccountList(tryGetUser(true).getPubkey());
     }
 }
