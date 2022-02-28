@@ -28,10 +28,10 @@ public class MakerSubmitOrderPO {
     public SubmitOrderPO toSubmitOrderPO() {
         return new SubmitOrderPO()
                 .setAmount(amount)
-                .setNonce(0)
+                .setNonce(40020)
                 .setPrice(price)
                 .setSymbol(symbol)
-                .setSignature("1")
+                .setSignature("169d796416023558ef5c2580ef38c1c4f43f3c06f76ceab2412e6fc5d486a36eb0a9cb808dd4eb72f6264b4113c1a722479be205edc84d6ac5403d33d09b0087")
                 .setType(type);
     }
 }
