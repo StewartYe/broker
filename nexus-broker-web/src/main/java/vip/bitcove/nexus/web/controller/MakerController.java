@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.Depth;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.maker.DeleteOrderPO;
@@ -11,10 +12,12 @@ import vip.bitcove.nexus.web.data.po.maker.MakerSubmitOrderPO;
 import vip.bitcove.nexus.web.data.vo.AccountVO;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
 import vip.bitcove.nexus.web.data.vo.StickVo;
+import vip.bitcove.nexus.web.data.vo.SymbolVO;
 import vip.bitcove.nexus.web.service.ExchangeService;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("maker")
@@ -22,6 +25,9 @@ public class MakerController extends BaseController {
 
     @Autowired
     private ExchangeService exchangeService;
+
+    @Autowired
+    private MetaWatchdog watchdog;
 
     @ApiOperation("挂单接口")
     @PostMapping("/order")
@@ -73,6 +79,12 @@ public class MakerController extends BaseController {
     @GetMapping("/depth/{symbol}")
     public ResponsePayload<Depth> depth(@PathVariable("symbol") String symbol) {
         return exchangeService.depth(symbol);
+    }
+
+    @GetMapping("/symbols")
+    public ResponsePayload<List<SymbolVO>> findSymbolList() {
+        return ResponsePayload.ok(watchdog.symbols().stream()
+                .map(SymbolVO::from).collect(Collectors.toList()));
     }
 
 
