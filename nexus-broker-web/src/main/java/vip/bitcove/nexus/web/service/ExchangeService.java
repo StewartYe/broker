@@ -6,6 +6,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 import vip.bitcove.nexus.component.*;
 import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
@@ -111,6 +112,9 @@ public class ExchangeService {
                                         String userPubkey,
                                         HttpServletRequest request) {
         String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
+        if(StringUtils.isEmpty(signature)){
+            signature = "169d796416023558ef5c2580ef38c1c4f43f3c06f76ceab2412e6fc5d486a36eb0a9cb808dd4eb72f6264b4113c1a722479be205edc84d6ac5403d33d09b0087";
+        }
         String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
         nonce = nonce == null ? "0" : nonce;
         Symbol s = watchdog.symbol(po.getSymbol())
