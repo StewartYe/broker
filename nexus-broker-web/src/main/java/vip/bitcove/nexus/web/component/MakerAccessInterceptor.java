@@ -27,7 +27,7 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
     private MakerRepository makerRepository;
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
         String uri = request.getRequestURI();
         if(uri.contains("kline") || uri.contains("symbols") || uri.contains("depth")) {
@@ -56,7 +56,7 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
             });
         }
         String plainText = String.join(",", signElements);
-        String sign = DigestUtils.sha1DigestAsHex(plainText);
+        String sign = HMAC.hmacSha1Encrypt(plainText, maker.appSecret);
         if (sign.equalsIgnoreCase(signature)) {
             ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(address);
             return true;
