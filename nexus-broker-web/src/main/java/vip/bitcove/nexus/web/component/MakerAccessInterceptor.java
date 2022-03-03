@@ -28,6 +28,11 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+
+        String uri = request.getRequestURI();
+        if(uri.contains("kline") || uri.contains("symbols") || uri.contains("depth")) {
+            return true;
+        }
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
         Maker maker = makerRepository.findByAddress(address);
@@ -36,7 +41,6 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
         }
         String timestamp = request.getHeader(PredefineHeaders.Timestamp.getHeader());
         String signature = request.getHeader(PredefineHeaders.Sha1Signature.getHeader());
-        String uri = request.getRequestURI();
         List<String> signElements = new ArrayList<>();
         signElements.add(maker.appSecret);
         signElements.add(timestamp);
