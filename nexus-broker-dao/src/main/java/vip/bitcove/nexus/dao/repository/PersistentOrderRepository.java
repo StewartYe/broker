@@ -12,7 +12,7 @@ public interface PersistentOrderRepository {
     @Insert("insert into t_order_${o.base}_${o.quote}(f_user_id,f_order_type,f_amount,f_price) values(#{o.userId},#{o.orderType},#{o.amount},#{o.price})")
     int create(@Param("o") PersistentOrder o);
 
-    @Update("update t_order_${o.base}_${o.quote} set f_version=f_version+1,f_status=#{o.status},f_matched_quote_amount=#{o.matchedQuoteAmount},f_matched_base_amount=#{o.matchedBaseAmount},f_last_cr=#{o.lastCr} where f_id=#{o.id} and f_version=#{o.version} and f_last_cr<#{o.lastCr}")
+    @Update("update t_order_${o.base}_${o.quote} set f_version=f_version+1,f_status=#{o.status},f_matched_quote_amount=#{o.matchedQuoteAmount},f_matched_base_amount=#{o.matchedBaseAmount},f_last_cr=#{o.lastCr}, f_base_fee=#{o.baseFee}, f_quote_fee=#{o.quoteFee} where f_id=#{o.id} and f_version=#{o.version} and f_last_cr<#{o.lastCr}")
     int update(@Param("o") PersistentOrder o);
 
     @ResultType(PersistentOrder.class)
