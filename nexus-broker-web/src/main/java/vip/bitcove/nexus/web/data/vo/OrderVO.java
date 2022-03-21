@@ -8,6 +8,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import vip.bitcove.nexus.core.dto.OrderType;
 import vip.bitcove.nexus.core.dto.PersistentOrder;
 import vip.bitcove.nexus.core.dto.Symbol;
 
@@ -64,6 +65,13 @@ public class OrderVO {
     @ApiModelProperty("成交详情")
     private List<TradeVO> trades;
 
+    @ApiModelProperty("手续费")
+    private String fee;
+
+    @ApiModelProperty("手续费单位")
+    private String feeUnit;
+
+
     public static OrderVO valueOf(PersistentOrder order, Symbol symbol) {
 
 
@@ -77,6 +85,14 @@ public class OrderVO {
                 .setStatus(order.getStatus())
                 .setCreateTimestamp(order.getTimestamp().getTime() / 1000)
                 .setSymbol(order.getSymbol());
+        if( order.getOrderType() == OrderType.ASK_LIMIT.askOrBid()) {
+            vo.setFee( order.getQuoteFee().toEngineeringString());
+            vo.setFeeUnit(symbol.getQuoteName());
+        } else {
+            vo.setFee(order.getBaseFee().toEngineeringString());
+            vo.setFeeUnit(symbol.getBaseName());
+        }
+
         if (order.getMatchedBaseAmount().compareTo(BigDecimal.ZERO) != 0) {
             vo.setAvgPrice(order.getMatchedQuoteAmount().divide(order.getMatchedBaseAmount(), symbol.getBaseScale(), RoundingMode.HALF_DOWN).abs().toPlainString());
         } else {
