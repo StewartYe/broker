@@ -149,8 +149,14 @@ public class ExchangeService {
             if( cr.getRole() == Role.MAKER.getCode()){
                 results.add(cr);
             }else {
-                var makers = clearingService.queryByEventId(symbol,cr.getEventId());
-                results.addAll(makers);
+                if(cr.getStatus() == OrderStatus.FILLED.getCode()
+                        || cr.getStatus() == OrderStatus.CONDITIONAL_CANCELED.getCode()
+                        || cr.getStatus() == OrderStatus.PARTIAL_FILLED.getCode()){
+                    var makers = clearingService.queryByEventId(symbol,cr.getEventId());
+                    makers.remove(makers.size() - 1);
+                    results.addAll(makers);
+                }
+
             }
         }
         return results;

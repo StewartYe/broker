@@ -20,7 +20,7 @@ public interface ClearingResultRepository {
     List<ClearingResult> findByOrderId(@Param("base") int base, @Param("quote") int quote, @Param("order_id") Long orderId);
 
     @ResultType(ClearingResult.class)
-    @Select("select * from t_clearing_result_${base}_${quote} where f_event_id=#{event_id}")
+    @Select("select * from t_clearing_result_${base}_${quote} where f_event_id=#{event_id} order by f_id")
     List<ClearingResult> findByEventId(@Param("base") int base, @Param("quote") int quote, @Param("event_id") Long eventId);
 
     @ResultType(ClearingResult.class)
