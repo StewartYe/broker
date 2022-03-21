@@ -1,6 +1,7 @@
 package vip.bitcove.nexus.web.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.google.common.collect.Lists;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.util.Pair;
@@ -20,9 +21,7 @@ import vip.bitcove.nexus.web.data.po.maker.DeleteOrderPO;
 import vip.bitcove.nexus.web.data.vo.*;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
@@ -133,12 +132,28 @@ public class ExchangeService {
                 .filter(o -> Objects.equals(o.getUserId(), userPubkey))
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.PERMIT_DENY));
         var vo = OrderVO.valueOf(order, s);
-        var detail = clearingService.queryByOrderId(s, order.getId());
+        var detail = getTrades(orderId, s);
         vo.setOrderId(blowfish.encryptLong(order.getId()));
         vo.setTrades(detail.stream().filter(t -> t.getStatus() == OrderStatus.FILLED.getCode()
                                             || t.getStatus() == OrderStatus.CONDITIONAL_CANCELED.getCode()
                                             || t.getStatus() == OrderStatus.PARTIAL_FILLED.getCode()).map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
         return ResponsePayload.ok(vo);
+    }
+
+    public List<ClearingResult> getTrades(String orderIdStr, Symbol symbol) {
+        Long orderId = blowfish.decryptToLong(orderIdStr);
+        List<ClearingResult> results = new ArrayList<>();
+        var detail = clearingService.queryByOrderId(symbol, orderId);
+
+        for(ClearingResult cr: detail) {
+            if( cr.getRole() == Role.MAKER.getCode()){
+                results.add(cr);
+            }else {
+                var makers = clearingService.queryByEventId(symbol,cr.getEventId());
+                results.addAll(makers);
+            }
+        }
+        return results;
     }
 
     public ResponsePayload<List<OrderVO>> query(String symbol,

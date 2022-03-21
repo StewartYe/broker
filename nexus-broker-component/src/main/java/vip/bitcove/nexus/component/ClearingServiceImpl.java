@@ -31,4 +31,11 @@ public class ClearingServiceImpl implements ClearingService {
         crs.forEach(cr -> cr.setBase(symbol.getBase()).setQuote(symbol.getQuote()));
         return crs;
     }
+
+    @Override
+    public List<ClearingResult> queryByEventId(Symbol symbol, Long eventId) {
+        var crs = repo.findByEventId(symbol.getBase(), symbol.getQuote(), eventId);
+        crs.forEach(cr -> cr.setBase(symbol.getBase()).setQuote(symbol.getQuote()));
+        return crs;
+    }
 }

@@ -109,7 +109,10 @@ public class OrdersImpl implements Orders {
                 .setMatchedBaseAmount(order.getMatchedBaseAmount().add(cr.getBaseDelta().abs()))
                 .setMatchedQuoteAmount(order.getMatchedQuoteAmount().add(cr.getQuoteDelta().abs()))
                 .setStatus(cr.getStatus())
-                .setLastCr(cr.getId()));
+                .setLastCr(cr.getId())
+                .setBaseFee(order.getBaseFee().add(cr.getBaseCharge()))
+                .setQuoteFee(order.getQuoteFee().add(cr.getQuoteCharge()))
+                );
 
         return Optional.of(order.setBase(cr.getBase()).setQuote(cr.getQuote()));
     }
