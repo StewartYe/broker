@@ -33,6 +33,9 @@ public class TradeVO {
     @JsonProperty("base_fee")
     private String baseFee;
 
+    @JsonProperty("quote_amount")
+    private String quoteAmount;
+
     private Long timestamp;
 
     public TradeVO(ClearingResult cr, Symbol symbol) {
@@ -41,6 +44,7 @@ public class TradeVO {
         askOrBid = cr.getAskOrBid();
         price = cr.getPrice().setScale(symbol.getQuoteScale()).toPlainString();
         amount = cr.getBaseDelta().abs().setScale(symbol.getBaseScale()).toPlainString();
+        quoteAmount = cr.getQuoteDelta().abs().setScale(symbol.getQuoteScale()).toPlainString();
         quoteFee = cr.getQuoteCharge().toPlainString();
         baseFee = cr.getBaseCharge().toPlainString();
         timestamp = cr.getTimestamp().getTime() / 1000;
