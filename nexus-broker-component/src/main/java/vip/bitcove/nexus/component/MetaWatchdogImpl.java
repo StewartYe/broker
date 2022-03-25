@@ -140,7 +140,7 @@ public class MetaWatchdogImpl implements MetaWatchdog {
         }
     }
 
-    @Scheduled(initialDelay = 5000, fixedDelay = 100000)
+    @Scheduled(initialDelay = 1, fixedDelay = 100000)
     public void refresh() {
         load();
     }

@@ -64,9 +64,6 @@ public class WsIncomingMessage {
             if (msg.getCmd() == 2) {
                 return Pair.of(Auth.class, new Auth(msg.credential));
             }
-            if (msg.getCmd() == 3) {
-                return Pair.of(Ping.class, new Ping());
-            }
 
             throw new RuntimeException("Invalid websocket cmd");
         } catch (Exception e) {

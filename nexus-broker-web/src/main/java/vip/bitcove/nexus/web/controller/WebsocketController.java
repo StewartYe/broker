@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.core.dto.Symbol;
 import vip.bitcove.nexus.core.dto.Topic;
 import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.SingletonWebsocketConfigurator;
@@ -40,7 +41,20 @@ public class WebsocketController {
     private final ImmutableMap<Class<?>, BiConsumer<WsSession, Object>> handlers = ImmutableMap.of(
             WsIncomingMessage.Marketing.class, (s, o) -> {
                 var msg = (WsIncomingMessage.Marketing) o;
-                var symbol = watchdog.symbol(msg.getSymbol()).orElseThrow(IllegalArgumentException::new);
+                Symbol symbol = null;
+                for(int i = 0; i <5; i++) {
+                    var ss =  watchdog.symbol(msg.getSymbol());
+                    if(ss.isPresent()) {
+                        symbol = ss.get();
+                        break;
+                    }
+                    try {
+                        Thread.sleep(200);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                }
+
                 var history = markets.getSticks(symbol.key(), msg.getScale());
                 broker.onInit(s.getSession().getId(), history);
                 broker.subscribe(s.getSession().getId(),
