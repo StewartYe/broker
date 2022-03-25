@@ -56,7 +56,9 @@ public class MetaWatchdogImpl implements MetaWatchdog {
         List<Symbol> symbolList = symbolRepos.findAll();
         for (Symbol symbol : symbolList) {
             if (symbol.getOpenning()) {
-                symbols.put(symbol.name(), symbol);
+                if( !symbols.containsKey(symbol.name())){
+                    symbols.put(symbol.name(), symbol);
+                }
             } else {
                 symbols.remove(symbol.name());
             }
