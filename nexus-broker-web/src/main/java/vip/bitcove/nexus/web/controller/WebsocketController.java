@@ -78,18 +78,7 @@ public class WebsocketController {
         if (s == null) {
             return;
         }
-
         handlers.get(typeAndData.getFirst()).accept(s, typeAndData.getSecond());
-    }
-
-    private boolean handlePingMessage(String message, WsSession session) {
-
-        if ("ping".equals(message)) {
-            session.write(WsOutgoingMessage.newPongMessage());
-            return true;
-        }
-
-        return false;
     }
 
     @OnError
