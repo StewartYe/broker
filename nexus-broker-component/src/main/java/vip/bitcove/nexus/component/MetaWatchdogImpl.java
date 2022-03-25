@@ -39,13 +39,8 @@ public class MetaWatchdogImpl implements MetaWatchdog {
     }
 
     private void load() {
-        try {
-            lock.writeLock().lock();
-            refreshCurrencies();
-            refreshSymbols();
-        } finally {
-            lock.writeLock().unlock();
-        }
+        refreshCurrencies();
+        refreshSymbols();
     }
 
     private void refreshCurrencies() {
@@ -143,7 +138,7 @@ public class MetaWatchdogImpl implements MetaWatchdog {
         }
     }
 
-    @Scheduled(initialDelay = 5000, fixedDelay = 10000)
+    @Scheduled(initialDelay = 5000, fixedDelay = 100000)
     public void refresh() {
         load();
     }
