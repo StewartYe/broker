@@ -19,8 +19,8 @@ public class RedisCredentials implements Credentials {
     @Override
     public String initToken(String pubkey) {
         String token = RandomString.make(16);
-        redis.opsForValue().set(KeyFormatter.userAccessKey(token), pubkey, Duration.ofMinutes(60));
-        redis.opsForValue().set(KeyFormatter.userAccessKey(pubkey), token, Duration.ofMinutes(60));
+        redis.opsForValue().set(KeyFormatter.userAccessKey(token), pubkey, Duration.ofMinutes(60*24));
+        redis.opsForValue().set(KeyFormatter.userAccessKey(pubkey), token, Duration.ofMinutes(60*24));
         return token;
     }
 
