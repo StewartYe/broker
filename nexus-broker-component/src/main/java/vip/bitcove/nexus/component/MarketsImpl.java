@@ -100,7 +100,11 @@ public class MarketsImpl implements Markets {
 
     @Override
     public Optional<Long> getRecentId(String symbol) {
-        return Optional.ofNullable(indices.get(symbol).sticks.get(Scale.MINUTE).peekLast()).map(Stick::getLastCr);
+        try {
+            return Optional.ofNullable(indices.get(symbol).sticks.get(Scale.MINUTE).peekLast()).map(Stick::getLastCr);
+        }catch (Exception e) {
+            return Optional.of(0L);
+        }
     }
 
     static class SymbolIndex implements Function<ClearingResult, Pair<List<Stick>, List<Stick>>> {
