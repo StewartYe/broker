@@ -63,7 +63,6 @@ public class WebsocketController {
     public void onOpen(Session session) {
         var s = session.getQueryString();
         boolean debug = !Strings.isNullOrEmpty(s) && s.contains("debug");
-        debug = true;
         broker.join(session.getId(), new WsSession(session, debug));
     }
 
