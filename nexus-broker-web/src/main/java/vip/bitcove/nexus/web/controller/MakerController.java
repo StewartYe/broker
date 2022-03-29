@@ -41,7 +41,7 @@ public class MakerController extends BaseController {
     }
 
     @ApiOperation("批量挂单接口")
-    @PostMapping("/order-batch")
+    @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponsePayload<List<String>> batchPlace(@RequestBody List<MakerSubmitOrderPO> po) {
         List<String> res = new LinkedList<>();
