@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.web.component;
 
+import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -34,9 +35,10 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
 
     @Override
     public void onOrderUpdate(PersistentOrder order) {
+        log.info("订单更新:::" + JSONObject.toJSONString(order));
         var session = authorizedSessions.get(order.getUserId());
         if (session != null) {
-
+            log.info("订单更新_找到session:::" + JSONObject.toJSONString(order));
             Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
             OrderVO vo = OrderVO.valueOf(order, symbol);
             vo.setOrderId(blowfish.encryptLong(order.getId()));
