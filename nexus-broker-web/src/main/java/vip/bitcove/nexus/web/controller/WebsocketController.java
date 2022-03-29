@@ -9,6 +9,7 @@ import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.Topic;
 import vip.bitcove.nexus.web.component.Credentials;
+import vip.bitcove.nexus.web.component.SingletonWebsocketConfigurator;
 import vip.bitcove.nexus.web.component.WsMessageBroker;
 import vip.bitcove.nexus.web.component.WsSession;
 import vip.bitcove.nexus.web.data.WsIncomingMessage;
@@ -20,7 +21,7 @@ import java.io.IOException;
 import java.util.function.BiConsumer;
 
 @Slf4j
-@ServerEndpoint(value = "/v2/ws")
+@ServerEndpoint(value = "/v2/ws", configurator = SingletonWebsocketConfigurator.class)
 @Controller
 public class WebsocketController {
 
