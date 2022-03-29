@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.util.function.BiConsumer;
 
 @Slf4j
-@ServerEndpoint(value = "/v2/ws", configurator = SingletonWebsocketConfigurator.class)
+@ServerEndpoint(value = "/v2/ws")
 @Controller
 public class WebsocketController {
 
