@@ -72,7 +72,7 @@ public class MakerController extends BaseController {
     }
 
     @ApiOperation("批量撤单")
-    @DeleteMapping("/order/{symbol}/{orderIds}")
+    @DeleteMapping("/orders/{symbol}/{orderIds}")
     public ResponsePayload<Void> batchCancel(@PathVariable("symbol") String symbol,
                                         @PathVariable("orderIds") String orderId,
                                         HttpServletRequest request) {
