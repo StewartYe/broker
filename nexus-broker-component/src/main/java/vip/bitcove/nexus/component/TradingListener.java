@@ -8,6 +8,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.core.dto.ClearingResult;
+import vip.bitcove.nexus.core.dto.Currency;
 import vip.bitcove.nexus.core.dto.Symbol;
 
 import javax.annotation.PostConstruct;
@@ -124,28 +125,27 @@ public class TradingListener {
         while (true) {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
-            if (crs.size() == 0) {
-                return;
-            }
-            for (var cr : crs) {
-                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
-                var delta = markets.applyOnTrade(cr);
-                for (var stick : delta.getFirst()) {
-                    messageBroker.onStickClose(stick);
+            if(crs.size() > 0) {
+                for (var cr : crs) {
+                    orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
+                    var delta = markets.applyOnTrade(cr);
+                    for (var stick : delta.getFirst()) {
+                        messageBroker.onStickClose(stick);
+                    }
+                    for (var stick : delta.getSecond()) {
+                        messageBroker.onStickOpen(stick);
+                    }
                 }
-                for (var stick : delta.getSecond()) {
-                    messageBroker.onStickOpen(stick);
-                }
-            }
-            messageBroker.onTrades(crs, symbol);
-            newestTradesCache.offer(crs, symbol);
-
-            if (crs.size() < clearingResultPageSize) {
+                messageBroker.onTrades(crs, symbol);
+                newestTradesCache.offer(crs, symbol);
                 lastCR = crs.get(crs.size() - 1).getId();
-                lastHandledCrMap.put(symbol.key(), lastCR);
-                return;
+            }else {
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
             }
-            lastCR = crs.get(crs.size() - 1).getId();
         }
     }
 }

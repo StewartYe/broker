@@ -7,10 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
-import vip.bitcove.nexus.core.dto.Symbol;
 import vip.bitcove.nexus.core.dto.Topic;
 import vip.bitcove.nexus.web.component.Credentials;
-import vip.bitcove.nexus.web.component.SingletonWebsocketConfigurator;
 import vip.bitcove.nexus.web.component.WsMessageBroker;
 import vip.bitcove.nexus.web.component.WsSession;
 import vip.bitcove.nexus.web.data.WsIncomingMessage;
@@ -22,7 +20,7 @@ import java.io.IOException;
 import java.util.function.BiConsumer;
 
 @Slf4j
-@ServerEndpoint(value = "/v2/ws", configurator = SingletonWebsocketConfigurator.class)
+@ServerEndpoint(value = "/v2/ws")
 @Controller
 public class WebsocketController {
 
@@ -84,12 +82,11 @@ public class WebsocketController {
 
     @OnError
     public void onError(Session session, Throwable error) {
-        log.debug("错误", error);
-        /*try {
+        try {
             log.debug("错误", error);
-           // session.close(new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, error.getMessage()));
+            session.close(new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, error.getMessage()));
         } catch (IOException e) {
             log.debug("", e);
-        }*/
+        }
     }
 }
