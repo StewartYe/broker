@@ -84,11 +84,12 @@ public class WebsocketController {
 
     @OnError
     public void onError(Session session, Throwable error) {
-        try {
-            log.debug("", error);
-            session.close(new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, error.getMessage()));
+        log.debug("错误", error);
+        /*try {
+            log.debug("错误", error);
+           // session.close(new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, error.getMessage()));
         } catch (IOException e) {
             log.debug("", e);
-        }
+        }*/
     }
 }
