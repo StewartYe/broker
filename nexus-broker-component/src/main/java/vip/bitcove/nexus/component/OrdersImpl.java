@@ -93,6 +93,13 @@ public class OrdersImpl implements Orders {
     }
 
     @Override
+    public List<PersistentOrder> findActiveOrdersBySymbol(Symbol symbol, String userId) {
+        var r = orderRepository.findActiveOrders(symbol.getBase(), symbol.getQuote(), userId);
+        r.forEach(k -> k.setBase(symbol.getBase()).setQuote(symbol.getQuote()).setSymbol(symbol.name()));
+        return r;
+    }
+
+    @Override
     public CompletableFuture<CoreOrder> retrieve(Command command) {
         return exChannel.request(command).thenApply(e -> e.decode(CoreOrder.class));
     }

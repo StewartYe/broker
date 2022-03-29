@@ -53,7 +53,8 @@ public class ExchangeV2Controller extends BaseController {
     @PostMapping("/order")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponsePayload<String> place(@RequestBody SubmitOrderPO po) {
-        return exchangeService.place(po, tryGetUser(true).getPubkey());
+        var id = exchangeService.place(po, tryGetUser(true).getPubkey());
+        return ResponsePayload.ok(id);
     }
 
     @ApiOperation("撤单")
@@ -61,6 +62,17 @@ public class ExchangeV2Controller extends BaseController {
     public ResponsePayload<Void> cancel(@PathVariable("symbol") String symbol,
                                         @PathVariable("orderId") String orderId,
                                         HttpServletRequest request) {
+        return exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
+                tryGetUser(true).getPubkey(),
+                request);
+    }
+
+    @ApiOperation("撤单")
+    @DeleteMapping("/order/{symbol}}")
+    public ResponsePayload<Void> onePressCancel(@PathVariable("symbol") String symbol,
+                                        @PathVariable("orderId") String orderId,
+                                        HttpServletRequest request) {
+
         return exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
                 tryGetUser(true).getPubkey(),
                 request);

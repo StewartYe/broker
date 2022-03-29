@@ -20,6 +20,10 @@ public interface PersistentOrderRepository {
     List<PersistentOrder> findActiveOrders(@Param("base") int base, @Param("quote") int quote, @Param("userId") String userId, @Param("from") long from, @Param("count") int count);
 
     @ResultType(PersistentOrder.class)
+    @Select("select * from t_order_${base}_${quote} where f_user_id=#{userId} and f_status in (0,3)")
+    List<PersistentOrder> findActiveOrders(@Param("base") int base, @Param("quote") int quote, @Param("userId") String userId);
+
+    @ResultType(PersistentOrder.class)
     @Select("select * from t_order_${base}_${quote} where f_user_id=#{userId} and f_id<#{from} order by f_id desc limit #{count}")
     List<PersistentOrder> findOrders(@Param("base") int base, @Param("quote") int quote, @Param("userId") String userId, @Param("from") long from, @Param("count") int count);
 

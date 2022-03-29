@@ -20,5 +20,7 @@ public interface Orders extends Function<ClearingResult, Optional<PersistentOrde
 
     List<PersistentOrder> findActive(Symbol symbol, String userId, long from, int count);
 
+    public List<PersistentOrder> findActiveOrdersBySymbol(Symbol symbol, String userId);
+
     CompletableFuture<CoreOrder> retrieve(Command command);
 }

@@ -2,6 +2,7 @@ package vip.bitcove.nexus.web.service;
 
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.util.Pair;
@@ -26,7 +27,10 @@ import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 @Component
+@Slf4j
 public class ExchangeService {
+
+    private final static String DEFAULT_SIGNATURE = "169d796416023558ef5c2580ef38c1c4f43f3c06f76ceab2412e6fc5d486a36eb0a9cb808dd4eb72f6264b4113c1a722479be205edc84d6ac5403d33d09b0087";
     @Autowired
     private Orders orders;
 
@@ -76,7 +80,7 @@ public class ExchangeService {
     }
 
 
-    public ResponsePayload<String> place(SubmitOrderPO po, String userPubkey) {
+    public String place(SubmitOrderPO po, String userPubkey) {
         po.check();
         Symbol symbol = watchdog.symbol(po.getSymbol())
                 .filter(Symbol::getOpenning)
@@ -104,23 +108,57 @@ public class ExchangeService {
                 po.getNonce()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
         Pair<PersistentOrder, Sequence> pair = orders.place(command);
         Long orderId = pair.getFirst().getId();
-        return ResponsePayload.ok(blowfish.encryptLong(orderId));
+        return blowfish.encryptLong(orderId);
     }
+
+
 
     public ResponsePayload<Void> cancel(DeleteOrderPO po,
                                         String userPubkey,
                                         HttpServletRequest request) {
         String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
         if(StringUtils.isEmpty(signature)){
-            signature = "169d796416023558ef5c2580ef38c1c4f43f3c06f76ceab2412e6fc5d486a36eb0a9cb808dd4eb72f6264b4113c1a722479be205edc84d6ac5403d33d09b0087";
+            signature = DEFAULT_SIGNATURE;
         }
         String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
         nonce = nonce == null ? "0" : nonce;
         Symbol s = watchdog.symbol(po.getSymbol())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
-        Command command = Command.buildCancelOrder(blowfish.decryptToLong(po.getOrderId()), userPubkey, s, signature, Integer.valueOf(nonce));
-        orders.cancel(command);
+        cancel(blowfish.decryptToLong(po.getOrderId()), userPubkey, s, signature, nonce);
         return ResponsePayload.ok(null);
+    }
+
+    public ResponsePayload<Void> cancel(String[] ids,
+                                        String symbol,
+                                        String userPubkey,
+                                        HttpServletRequest request) {
+        String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
+        if(StringUtils.isEmpty(signature)){
+            signature = DEFAULT_SIGNATURE;
+        }
+        String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
+        nonce = nonce == null ? "0" : nonce;
+        Symbol s = watchdog.symbol(symbol)
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        for(String id: ids) {
+            try {
+                cancel(blowfish.decryptToLong(id), userPubkey, s, signature, nonce);
+            }catch (Exception e) {
+                log.error("批量撤单失败", e);
+            }
+        }
+        return ResponsePayload.ok(null);
+    }
+
+    public void cancel(Long orderId,
+                       String userPubkey,
+                       Symbol symbol,
+                        String signature,
+                       String nonce
+                        ) {
+
+        Command command = Command.buildCancelOrder(orderId, userPubkey, symbol, signature, Integer.valueOf(nonce));
+        orders.cancel(command);
     }
 
     public ResponsePayload<OrderVO> get(String symbol,
@@ -160,6 +198,23 @@ public class ExchangeService {
             }
         }
         return results;
+    }
+
+
+    public void onPressCancel(String symbol, String userId) {
+
+        Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        var orders = this.orders.findActiveOrdersBySymbol(s, userId);
+        orders.forEach(o -> {
+            try {
+                cancel(o.getId(), userId, s, DEFAULT_SIGNATURE, "0");
+            }catch (Exception e) {
+                log.error("批量撤单错误", e);
+            }
+
+
+        });
+
     }
 
     public ResponsePayload<List<OrderVO>> query(String symbol,
