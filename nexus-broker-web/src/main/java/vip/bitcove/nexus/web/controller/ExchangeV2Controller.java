@@ -35,12 +35,6 @@ public class ExchangeV2Controller extends BaseController {
     ExchangeService exchangeService;
 
     @Autowired
-    private Orders orders;
-
-    @Autowired
-    private Accounts accounts;
-
-    @Autowired
     private GaloisSystem galoisSystem;
 
     @Autowired
@@ -67,15 +61,13 @@ public class ExchangeV2Controller extends BaseController {
                 request);
     }
 
-    @ApiOperation("撤单")
+    @ApiOperation("一键撤单")
     @DeleteMapping("/order/{symbol}}")
     public ResponsePayload<Void> onePressCancel(@PathVariable("symbol") String symbol,
-                                        @PathVariable("orderId") String orderId,
                                         HttpServletRequest request) {
-
-        return exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
-                tryGetUser(true).getPubkey(),
-                request);
+        exchangeService.onPressCancel(symbol,
+                tryGetUser(true).getPubkey());
+        return ResponsePayload.ok(null);
     }
 
     @ApiOperation("查询交易委托")

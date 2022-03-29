@@ -94,7 +94,7 @@ public class OrdersImpl implements Orders {
 
     @Override
     public List<PersistentOrder> findActiveOrdersBySymbol(Symbol symbol, String userId) {
-        var r = orderRepository.findActiveOrders(symbol.getBase(), symbol.getQuote(), userId);
+        var r = orderRepository.findActiveOrdersNoPage(symbol.getBase(), symbol.getQuote(), userId);
         r.forEach(k -> k.setBase(symbol.getBase()).setQuote(symbol.getQuote()).setSymbol(symbol.name()));
         return r;
     }

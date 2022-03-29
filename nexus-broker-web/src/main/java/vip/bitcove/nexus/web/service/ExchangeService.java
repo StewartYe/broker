@@ -111,8 +111,6 @@ public class ExchangeService {
         return blowfish.encryptLong(orderId);
     }
 
-
-
     public ResponsePayload<Void> cancel(DeleteOrderPO po,
                                         String userPubkey,
                                         HttpServletRequest request) {
