@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("maker")
+@RequestMapping({"maker", "api"})
 @Slf4j
 public class MakerController extends BaseController {
 
@@ -39,6 +39,8 @@ public class MakerController extends BaseController {
         var id = exchangeService.place(po.toSubmitOrderPO(), tryGetUser(true).getPubkey());
         return ResponsePayload.ok(id);
     }
+
+
 
     @ApiOperation("批量挂单接口")
     @PostMapping("/orders")

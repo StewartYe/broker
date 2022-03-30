@@ -127,6 +127,7 @@ public class TradingListener {
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
             if(crs.size() > 0) {
                 for (var cr : crs) {
+                    log.info("推送 symbol:{}, id:{}", symbol.key(), cr.getId());
                     orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
                     var delta = markets.applyOnTrade(cr);
                     for (var stick : delta.getFirst()) {
@@ -135,6 +136,7 @@ public class TradingListener {
                     for (var stick : delta.getSecond()) {
                         messageBroker.onStickOpen(stick);
                     }
+
                 }
                 messageBroker.onTrades(crs, symbol);
                 newestTradesCache.offer(crs, symbol);
