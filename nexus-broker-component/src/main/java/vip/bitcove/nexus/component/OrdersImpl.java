@@ -106,21 +106,17 @@ public class OrdersImpl implements Orders {
 
     @Override
     public Optional<PersistentOrder> apply(ClearingResult cr) {
-        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId())
-                .setBase(cr.getBase())
-                .setQuote(cr.getQuote());
-        if (order == null || order.getLastCr() >= cr.getId()) {
-            return Optional.empty();
-        }
-        orderRepository.update(order
-                .setMatchedBaseAmount(order.getMatchedBaseAmount().add(cr.getBaseDelta().abs()))
+        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
+        var oldLastCr = order.getLastCr();
+        order.setMatchedBaseAmount(order.getMatchedBaseAmount().add(cr.getBaseDelta().abs()))
                 .setMatchedQuoteAmount(order.getMatchedQuoteAmount().add(cr.getQuoteDelta().abs()))
                 .setStatus(cr.getStatus())
                 .setLastCr(cr.getId())
-                .setBaseFee(order.getBaseFee().add(cr.getBaseCharge()))
-                .setQuoteFee(order.getQuoteFee().add(cr.getQuoteCharge()))
-                );
-
-        return Optional.of(order.setBase(cr.getBase()).setQuote(cr.getQuote()));
+                .setBase(cr.getBase())
+                .setQuote(cr.getQuote());
+        if ( oldLastCr < cr.getId()) {
+            orderRepository.update(order);
+        }
+        return Optional.of(order);
     }
 }
