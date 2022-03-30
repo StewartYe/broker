@@ -25,6 +25,10 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
     @Autowired
     private MakerRepository makerRepository;
 
+    @Autowired
+    private Credentials credentials;
+
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
@@ -36,6 +40,13 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
                 || uri.contains("token")) {
             return true;
         }
+        if( uri.contains("api")) {
+            String token = request.getHeader(PredefineHeaders.Token.getHeader());
+            var user = credentials.verify(token);
+            user.ifPresent(pubkey -> ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(pubkey));
+            return true;
+        }
+
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
         Maker maker = makerRepository.findByAddress(address);
@@ -70,6 +81,6 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
 
 
     public String[] includePaths() {
-        return new String[]{"/maker/**"};
+        return new String[]{"/api/**","/maker/**"};
     }
 }
