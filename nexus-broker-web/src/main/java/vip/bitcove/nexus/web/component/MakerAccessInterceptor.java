@@ -14,10 +14,7 @@ import vip.bitcove.nexus.web.data.UserContext;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 @Slf4j
 public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
@@ -40,23 +37,26 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
                 || uri.contains("token")) {
             return true;
         }
-        if( uri.contains("api")) {
-            String token = request.getHeader(PredefineHeaders.Token.getHeader());
-            var user = credentials.verify(token);
-            user.ifPresent(pubkey -> ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(pubkey));
-            return true;
-        }
-
+        String token = null;
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
-        Maker maker = makerRepository.findByAddress(address);
-        if (maker == null) {
-            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+        if( uri.contains("api")) {
+            var t = credentials.verify(address);
+            if (t.isEmpty()) {
+                throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+            }
+            token = t.get();
+        }else {
+            Maker maker = makerRepository.findByAddress(address);
+            if (maker == null) {
+                throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+            }
+            token = maker.appSecret;
         }
         String timestamp = request.getHeader(PredefineHeaders.Timestamp.getHeader());
         String signature = request.getHeader(PredefineHeaders.Sha1Signature.getHeader());
         List<String> signElements = new ArrayList<>();
-        signElements.add(maker.appSecret);
+        signElements.add(token);
         signElements.add(timestamp);
         signElements.add(uri);
         String body = wrapper.getBody();
@@ -70,7 +70,7 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
             });
         }
         String plainText = String.join(",", signElements);
-        String sign = HMAC.hmacSha1Encrypt(plainText, maker.appSecret);
+        String sign = HMAC.hmacSha1Encrypt(plainText, token);
         if (sign.equalsIgnoreCase(signature)) {
             ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(address);
             return true;

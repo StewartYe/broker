@@ -25,6 +25,7 @@ public class RedisCredentials implements Credentials {
     }
 
 
+
     @Override
     public Optional<String> verify(String token) {
         return Optional.ofNullable(redis.opsForValue().get(KeyFormatter.userAccessKey(token)));
