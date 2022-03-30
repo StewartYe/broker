@@ -103,13 +103,6 @@ public class Command {
                                                BigDecimal amount,
                                                String signature,
                                                int nonce) {
-        boolean validate = amount.scale() <= symbol.getBaseScale() &&
-                amount.compareTo(symbol.getMinAmount()) >= 0 &&
-                price.scale() <= symbol.getQuoteScale() &&
-                amount.multiply(price).scale() <= (symbol.getQuoteScale() + symbol.getBaseScale());
-        if (!validate) {
-            return Optional.empty();
-        }
         return Optional.of(new Command()
                 .setCmd(cmd.getCode())
                 .setSignature(signature)
