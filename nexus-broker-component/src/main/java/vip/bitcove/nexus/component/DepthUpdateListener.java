@@ -79,7 +79,6 @@ public class DepthUpdateListener {
             String s = redis.opsForValue().get(String.format(Constants.DEPTH_PREFIX, symbol.key()));
             if (!ObjectUtils.isEmpty(s)) {
                 Depth depth = JSONObject.parseObject(s, Depth.class);
-                log.info("推送深度" + s);
                 messageBroker.onDepthUpdate(depth);
             }
 
