@@ -81,10 +81,11 @@ public class ExchangeService {
 
 
     public String place(SubmitOrderPO po, String userPubkey) {
-        po.check();
+
         Symbol symbol = watchdog.symbol(po.getSymbol())
                 .filter(Symbol::getOpenning)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        po.check(symbol);
         OrderType type = OrderType.from(po.getType())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.ORDER_TYPE_ERROR));
         var needCheck = type == OrderType.ASK_LIMIT ? symbol.getBase() : symbol.getQuote();

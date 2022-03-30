@@ -5,10 +5,12 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import vip.bitcove.nexus.core.dto.Symbol;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Data
 @Accessors(chain = true)
@@ -33,7 +35,8 @@ public class SubmitOrderPO {
     @ApiModelProperty(value = "nonce", example = "1234")
     int nonce;
 
-    public void check() {
+    public void check(Symbol s) {
+
         if (Strings.isNullOrEmpty(symbol)) {
             throw new CodeFormattedException(ErrorMsg.DATA_IMPERFECT);
         }
@@ -43,7 +46,15 @@ public class SubmitOrderPO {
         if (price.compareTo(BigDecimal.ZERO) <= 0 || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new CodeFormattedException(ErrorMsg.DATA_IMPERFECT);
         }
-        // TODO check signature
+
+        if( amount.scale() > s.getBaseScale() || price.scale() > s.getQuoteScale() || amount.multiply(price).scale() > (s.getQuoteScale() + s.getBaseScale())) {
+            throw new CodeFormattedException(ErrorMsg.SCALE_ERROR);
+        }
+
+        if( amount.compareTo(s.getMinAmount()) < 0 ) {
+            throw  new CodeFormattedException(ErrorMsg.MIN_AMOUNT_ERROR);
+        }
+
     }
 
     private void checkSignature() {
