@@ -7,7 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.Depth;
+import vip.bitcove.nexus.core.exception.CodeFormattedException;
+import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.web.component.Credentials;
+import vip.bitcove.nexus.web.component.Sr25519;
 import vip.bitcove.nexus.web.data.ResponsePayload;
+import vip.bitcove.nexus.web.data.po.SignPO;
 import vip.bitcove.nexus.web.data.po.maker.DeleteOrderPO;
 import vip.bitcove.nexus.web.data.po.maker.MakerSubmitOrderPO;
 import vip.bitcove.nexus.web.data.vo.AccountVO;
@@ -30,6 +35,9 @@ public class MakerController extends BaseController {
     private ExchangeService exchangeService;
 
     @Autowired
+    Credentials credentials;
+
+    @Autowired
     private MetaWatchdog watchdog;
 
     @ApiOperation("挂单接口")
@@ -39,8 +47,6 @@ public class MakerController extends BaseController {
         var id = exchangeService.place(po.toSubmitOrderPO(), tryGetUser(true).getPubkey());
         return ResponsePayload.ok(id);
     }
-
-
 
     @ApiOperation("批量挂单接口")
     @PostMapping("/orders")
@@ -60,9 +66,6 @@ public class MakerController extends BaseController {
         return ResponsePayload.ok(res);
     }
 
-
-
-
     @ApiOperation("撤单")
     @DeleteMapping("/order/{symbol}/{orderId}")
     public ResponsePayload<Void> cancel(@PathVariable("symbol") String symbol,
@@ -73,6 +76,21 @@ public class MakerController extends BaseController {
                 request);
     }
 
+    @PostMapping("/nonce")
+    public ResponsePayload<String> genNonce() {
+        return ResponsePayload.ok(credentials.nonce());
+    }
+
+    @PostMapping("/token")
+    public ResponsePayload<String> submitSignature(@RequestBody SignPO po) {
+        String nonce = credentials.consume(po.getNonce())
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
+        if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
+            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+        }
+        return ResponsePayload.ok(credentials.initToken(po.getPubkey()));
+    }
+
     @ApiOperation("批量撤单")
     @DeleteMapping("/orders/{symbol}/{orderIds}")
     public ResponsePayload<Void> batchCancel(@PathVariable("symbol") String symbol,
@@ -80,12 +98,9 @@ public class MakerController extends BaseController {
                                         HttpServletRequest request) {
         String[] ids = orderId.split("|");
         String pubkey = tryGetUser(true).getPubkey();
-
         exchangeService.cancel(ids,symbol,pubkey,request);
-
         return ResponsePayload.ok(null);
     }
-
 
     @ApiOperation("查询交易委托")
     @GetMapping("/order/{symbol}/{orderId}")
@@ -127,6 +142,4 @@ public class MakerController extends BaseController {
         return ResponsePayload.ok(watchdog.symbols().stream()
                 .map(SymbolVO::from).collect(Collectors.toList()));
     }
-
-
 }

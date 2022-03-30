@@ -79,6 +79,16 @@ public class ExchangeService {
         return ResponsePayload.ok(vos);
     }
 
+    public MarketVO getMarketInfo(Symbol symbol) {
+        var sticks = markets.getDailyIndex();
+        List<MarketVO> vos = new LinkedList<>();
+        sticks.values().forEach(i -> {
+            if(symbol.getBase() == i.getBase() && symbol.getQuote() == i.getQuote()){
+                MarketVO.valueOf(i, symbol);
+            }
+        });
+        return null;
+    }
 
     public String place(SubmitOrderPO po, String userPubkey) {
 
@@ -141,7 +151,7 @@ public class ExchangeService {
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         for(String id: ids) {
             try {
-                cancel(blowfish.decryptToLong(id), userPubkey, s, signature, nonce);
+                cancel(blowfish.decryptToLong(id.trim()), userPubkey, s, signature, nonce);
             }catch (Exception e) {
                 log.error("批量撤单失败", e);
             }

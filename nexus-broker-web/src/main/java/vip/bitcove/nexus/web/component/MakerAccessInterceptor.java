@@ -3,7 +3,6 @@ package vip.bitcove.nexus.web.component;
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.script.DigestUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 import vip.bitcove.nexus.core.dto.Maker;
@@ -30,7 +29,11 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
         String uri = request.getRequestURI();
-        if(uri.contains("kline") || uri.contains("symbols") || uri.contains("depth")) {
+        if(uri.contains("kline")
+                || uri.contains("symbols")
+                || uri.contains("depth")
+                || uri.contains("nonce")
+                || uri.contains("token")) {
             return true;
         }
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;

@@ -1,6 +1,5 @@
 package vip.bitcove.nexus.component;
 
-import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +7,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.core.dto.ClearingResult;
-import vip.bitcove.nexus.core.dto.Currency;
 import vip.bitcove.nexus.core.dto.Symbol;
 
 import javax.annotation.PostConstruct;
@@ -36,7 +34,6 @@ public class TradingListener {
     @Autowired
     Orders orders;
 
-
     @Autowired
     MessageBroker<?> messageBroker;
 
@@ -46,16 +43,7 @@ public class TradingListener {
 
     private final ConcurrentHashMap<String, Long> lastHandledCrMap = new ConcurrentHashMap<>();
 
-
     private final ConcurrentHashMap<String, Symbol> onfly = new ConcurrentHashMap<>();
-
-
-    @AllArgsConstructor
-    private static class SymbolLastCR {
-        Symbol symbol;
-
-        Long lastCR;
-    }
 
     @PostConstruct
     public void initExecutor() {
@@ -77,7 +65,6 @@ public class TradingListener {
     @Scheduled(initialDelay = 100, fixedDelay = 1000)
     public void handle() {
         for (var e : watchdog.symbols()) {
-
             var s = onfly.putIfAbsent(e.key(), e);
             if (s == null) {
                 executor.execute(() -> {
@@ -107,19 +94,15 @@ public class TradingListener {
         }
     }
 
-
     private Long getRecentCrId(Symbol symbol) {
-
         Long lastCR = lastHandledCrMap.get(symbol.key());
         if (lastCR == null) {
             lastCR = markets.getRecentId(symbol.key()).orElse(0L);
         }
         return lastCR;
-
     }
 
     private void handle(Symbol symbol) {
-
         Long lastCR = getRecentCrId(symbol);
         log.debug("current clearing id of {}: {}", symbol.name(), lastCR);
         while (true) {
@@ -127,7 +110,7 @@ public class TradingListener {
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
             if(crs.size() > 0) {
                 for (var cr : crs) {
-                    log.info("推送 symbol:{}, id:{}", symbol.key(), cr.getId());
+                    log.debug("推送 symbol:{}, id:{}", symbol.key(), cr.getId());
                     orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
                     var delta = markets.applyOnTrade(cr);
                     for (var stick : delta.getFirst()) {

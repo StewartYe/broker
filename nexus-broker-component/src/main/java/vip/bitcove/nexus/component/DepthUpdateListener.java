@@ -62,7 +62,6 @@ public class DepthUpdateListener {
     @Scheduled(initialDelay = 100, fixedDelay = 2000)
     public void handle() {
         for (var e : watchdog.symbols()) {
-
             var s = onfly.putIfAbsent(e.key(), e);
             if (s == null) {
                 executor.execute(() -> {
@@ -74,7 +73,6 @@ public class DepthUpdateListener {
     }
 
     private void handle(Symbol symbol) {
-
         try {
             String s = redis.opsForValue().get(String.format(Constants.DEPTH_PREFIX, symbol.key()));
             if (!ObjectUtils.isEmpty(s)) {
