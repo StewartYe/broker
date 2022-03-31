@@ -65,7 +65,7 @@ public class DepthUpdateListener {
         executor.initialize();
     }
 
-    @Scheduled(initialDelay = 100, fixedDelay = 2000)
+    @Scheduled(initialDelay = 100, fixedDelay = 1000)
     public void handle() {
         for (var e : watchdog.symbols()) {
             var s = onfly.putIfAbsent(e.key(), e);
