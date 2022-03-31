@@ -10,9 +10,15 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import vip.bitcove.nexus.core.dto.Depth;
+import vip.bitcove.nexus.core.dto.DepthAndMarket;
+import vip.bitcove.nexus.core.dto.Market;
 import vip.bitcove.nexus.core.dto.Symbol;
+import vip.bitcove.nexus.core.exception.CodeFormattedException;
+import vip.bitcove.nexus.core.exception.ErrorMsg;
 
 import javax.annotation.PostConstruct;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -75,15 +81,29 @@ public class DepthUpdateListener {
     private void handle(Symbol symbol) {
         try {
             String s = redis.opsForValue().get(String.format(Constants.DEPTH_PREFIX, symbol.key()));
+            Depth depth = null;
+            Market market = getMarket(symbol);
             if (!ObjectUtils.isEmpty(s)) {
-                Depth depth = JSONObject.parseObject(s, Depth.class);
-                messageBroker.onDepthUpdate(depth);
+                depth = JSONObject.parseObject(s, Depth.class);
             }
-
+            var dm = new DepthAndMarket(depth == null?new Depth(): depth,
+                                    market == null? new Market(): market);
+            messageBroker.onDepthAndMarketUpdate(dm);
         } catch (Exception e) {
             log.error("推送深度错误:", e);
         }
 
+    }
+
+    private Market getMarket(Symbol symbol) {
+
+        var stick = markets.getDailyIndex().get(symbol.key());
+        if(stick == null){
+            return null;
+        }
+        Market m = Market.valueOf(stick, symbol);
+        m.setSymbol(symbol.name());
+        return m;
     }
 
 }

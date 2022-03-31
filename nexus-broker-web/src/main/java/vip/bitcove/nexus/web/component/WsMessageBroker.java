@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.component.MessageBroker;
 import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.*;
-import vip.bitcove.nexus.web.data.DepthAndMarket;
 import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
@@ -75,10 +74,10 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     }
 
     @Override
-    public void onDepthUpdate(Depth depth) {
-        Topic topic = Topic.depthTopic(depth.key(), depth.getDepth());
+    public void onDepthAndMarketUpdate(DepthAndMarket dm) {
+        Topic topic = Topic.depthTopic(dm.getDepth().key(), dm.getDepth().getDepth());
         var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
-        set.forEach(s -> s.write(WsOutgoingMessage.newDepthMessage(depth)));
+        set.forEach(s -> s.write(WsOutgoingMessage.newDepthAndMarketMessage(dm)));
     }
 
 

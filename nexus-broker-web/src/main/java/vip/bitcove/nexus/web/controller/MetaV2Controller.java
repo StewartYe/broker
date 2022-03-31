@@ -13,7 +13,7 @@ import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.SignPO;
 import vip.bitcove.nexus.web.data.vo.CurrencyVO;
-import vip.bitcove.nexus.web.data.vo.MarketVO;
+import vip.bitcove.nexus.core.dto.Market;
 import vip.bitcove.nexus.web.data.vo.SymbolVO;
 import vip.bitcove.nexus.web.service.ExchangeService;
 
@@ -76,7 +76,7 @@ public class MetaV2Controller extends BaseController {
     }
 
     @GetMapping("/market")
-    public ResponsePayload<List<MarketVO>> getMarketInfo() {
+    public ResponsePayload<List<Market>> getMarketInfo() {
         return exchangeService.getMarketInfo();
     }
 

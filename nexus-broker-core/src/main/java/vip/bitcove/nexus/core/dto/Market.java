@@ -1,38 +1,34 @@
-package vip.bitcove.nexus.web.data.vo;
+package vip.bitcove.nexus.core.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+
 import lombok.Data;
 import lombok.experimental.Accessors;
-import vip.bitcove.nexus.core.dto.Stick;
-import vip.bitcove.nexus.core.dto.Symbol;
 
 import javax.persistence.Column;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-@ApiModel("市场信息返回对象")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
 @JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
 @Accessors(chain = true)
-public class MarketVO {
+public class Market {
 
-    @ApiModelProperty(value = "当前价格", name = "current_price")
+   // @ApiModelProperty(value = "当前价格", name = "current_price")
     @JsonProperty("currency_price")
     private String currentPrice;
 
-    @ApiModelProperty("交易对")
+    //@ApiModelProperty("交易对")
     private String symbol;
 
-    @ApiModelProperty(value = "涨跌幅", name = "rate")
+   // @ApiModelProperty(value = "涨跌幅", name = "rate")
     private String rate;
 
-    @ApiModelProperty("24h成交量")
+  //  @ApiModelProperty("24h成交量")
     private String amount;
 
     @Column(name = "24h成交额")
@@ -48,8 +44,8 @@ public class MarketVO {
     private String high;
 
 
-    public static MarketVO valueOf(Stick stick, Symbol symbol) {
-        MarketVO vo = new MarketVO();
+    public static Market valueOf(Stick stick, Symbol symbol) {
+        Market vo = new Market();
         vo.setHigh(stick.getHigh().setScale(symbol.getQuoteScale()).toPlainString())
                 .setCurrentPrice(stick.getClose().setScale(symbol.getQuoteScale()).toPlainString())
                 .setAmount(stick.getAmount().setScale(symbol.getBaseScale()).toPlainString())

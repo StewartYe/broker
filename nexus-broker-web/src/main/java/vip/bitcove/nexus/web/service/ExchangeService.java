@@ -1,7 +1,6 @@
 package vip.bitcove.nexus.web.service;
 
 import com.alibaba.fastjson.JSONObject;
-import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -63,15 +62,14 @@ public class ExchangeService {
                 .collect(Collectors.toList()));
     }
 
-    public ResponsePayload<List<MarketVO>> getMarketInfo() {
+    public ResponsePayload<List<Market>> getMarketInfo() {
 
         var sticks = markets.getDailyIndex();
-        List<MarketVO> vos = new LinkedList<>();
+        List<Market> vos = new LinkedList<>();
         sticks.values().forEach(i -> {
-
             Symbol symbol = watchdog.symbol(i.getBase(), i.getQuote())
                     .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
-            MarketVO vo = MarketVO.valueOf(i, symbol);
+            Market vo = Market.valueOf(i, symbol);
             vo.setSymbol(symbol.name());
             vos.add(vo);
         });
@@ -79,12 +77,12 @@ public class ExchangeService {
         return ResponsePayload.ok(vos);
     }
 
-    public MarketVO getMarketInfo(Symbol symbol) {
+    public Market getMarketInfo(Symbol symbol) {
         var sticks = markets.getDailyIndex();
-        List<MarketVO> vos = new LinkedList<>();
+        List<Market> vos = new LinkedList<>();
         sticks.values().forEach(i -> {
             if(symbol.getBase() == i.getBase() && symbol.getQuote() == i.getQuote()){
-                MarketVO.valueOf(i, symbol);
+                Market.valueOf(i, symbol);
             }
         });
         return null;

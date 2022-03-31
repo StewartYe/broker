@@ -1,10 +1,8 @@
-package vip.bitcove.nexus.web.data;
+package vip.bitcove.nexus.core.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.experimental.Accessors;
-import vip.bitcove.nexus.core.dto.Depth;
-import vip.bitcove.nexus.web.data.vo.MarketVO;
 
 @AllArgsConstructor
 @Data
@@ -12,5 +10,5 @@ import vip.bitcove.nexus.web.data.vo.MarketVO;
 public class DepthAndMarket {
 
     Depth depth;
-    MarketVO market;
+    Market market;
 }

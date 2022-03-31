@@ -91,6 +91,6 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
 
     public abstract void onTrades(List<ClearingResult> trades, Symbol symbol);
 
-    public abstract void onDepthUpdate(Depth depth);
+    public abstract void onDepthAndMarketUpdate(DepthAndMarket depth);
 
 }
