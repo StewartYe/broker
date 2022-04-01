@@ -35,49 +35,76 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
 
     @Override
     public void onOrderUpdate(PersistentOrder order) {
-        log.info("订单更新:::" + JSONObject.toJSONString(order));
-        var session = authorizedSessions.get(order.getUserId());
-        if (session != null) {
-            log.info("订单更新_找到session:::" + JSONObject.toJSONString(order));
-            Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
-            OrderVO vo = OrderVO.valueOf(order, symbol);
-            vo.setOrderId(blowfish.encryptLong(order.getId()));
-            vo.setSymbol(symbol.name());
-            session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
+        try {
+            var session = authorizedSessions.get(order.getUserId());
+            if (session != null) {
+                Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
+                OrderVO vo = OrderVO.valueOf(order, symbol);
+                vo.setOrderId(blowfish.encryptLong(order.getId()));
+                vo.setSymbol(symbol.name());
+                session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
+            }
+        }catch (Exception e) {
+            log.error("推送订单更新错误", e);
         }
+
     }
 
     @Override
     public void onStickOpen(Stick stick) {
-        Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
-        var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
-        set.forEach(s -> s.write(WsOutgoingMessage.newStickOpenMessage(stick)));
-    }
+        try {
 
-    @Override
-    public void onStickClose(Stick stick) {
-        Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
-        var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
-        set.forEach(s -> s.write(WsOutgoingMessage.newStickCloseMessage(stick)));
-    }
-
-    @Override
-    public void onTrades(List<ClearingResult> crs, Symbol symbol) {
-        if (!crs.isEmpty()) {
-            Topic topic = Topic.tradeTopic(crs.get(0).key());
+            Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
-            var trades = crs.stream().filter(t -> t.getRole() == Role.MAKER.getCode()).map(c -> new TradeVO(c, symbol)).collect(Collectors.toList());
-            if (!trades.isEmpty()) {
-                set.forEach(s -> s.write(WsOutgoingMessage.newTradesMessage(trades)));
-            }
+            set.forEach(s -> s.write(WsOutgoingMessage.newStickOpenMessage(stick)));
+        }catch (Exception e){
+            log.error("推送开启stick错误", e);
         }
     }
 
     @Override
+    public void onStickClose(Stick stick) {
+        try {
+            Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
+            var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
+            set.forEach(s -> s.write(WsOutgoingMessage.newStickCloseMessage(stick)));
+        }catch (Exception e) {
+            log.error("推送关闭stick错误",e);
+        }
+
+    }
+
+    @Override
+    public void onTrades(List<ClearingResult> crs, Symbol symbol) {
+        try {
+            if (!crs.isEmpty()) {
+                Topic topic = Topic.tradeTopic(crs.get(0).key());
+                var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
+                var trades = crs.stream().filter(t -> t.getRole() == Role.MAKER.getCode()).map(c -> new TradeVO(c, symbol)).collect(Collectors.toList());
+                if (!trades.isEmpty()) {
+                    set.forEach(s -> s.write(WsOutgoingMessage.newTradesMessage(trades)));
+                }
+            }
+        }catch ( Exception e) {
+            log.error("推送实时成交错误",e);
+        }
+
+    }
+
+    @Override
     public void onDepthAndMarketUpdate(DepthAndMarket dm) {
+
         Topic topic = Topic.depthTopic(dm.getDepth().key(), dm.getDepth().getDepth());
         var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
-        set.forEach(s -> s.write(WsOutgoingMessage.newDepthAndMarketMessage(dm)));
+        set.forEach(s ->
+        {
+            try {
+
+                s.write(WsOutgoingMessage.newDepthAndMarketMessage(dm));
+            }catch (Exception e) {
+                log.error("推送盘口错误", e);
+            }
+        });
     }
 
 
