@@ -46,8 +46,8 @@ public class TradeVO {
         amount = cr.getBaseDelta().abs().setScale(symbol.getBaseScale()).toPlainString();
         quoteAmount = cr.getQuoteDelta().abs().toPlainString();
 
-        quoteFee = cr.getQuoteCharge().toPlainString();
-        baseFee = cr.getBaseCharge().toPlainString();
+        quoteFee = cr.getQuoteCharge().stripTrailingZeros().toPlainString();
+        baseFee = cr.getBaseCharge().stripTrailingZeros().toPlainString();
         timestamp = cr.getTimestamp().getTime() / 1000;
     }
 
