@@ -62,7 +62,7 @@ public class TradingListener {
     }
 
 
-    @Scheduled(initialDelay = 100, fixedDelay = 1000)
+    @Scheduled(initialDelay = 3000, fixedDelay = 100)
     public void handle() {
         for (var e : watchdog.symbols()) {
             var s = onfly.putIfAbsent(e.key(), e);
@@ -108,29 +108,28 @@ public class TradingListener {
         while (true) {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
-            if(crs.size() > 0) {
-                for (var cr : crs) {
-                    log.debug("推送 symbol:{}, id:{}", symbol.key(), cr.getId());
-                    orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
-                    var delta = markets.applyOnTrade(cr);
-                    for (var stick : delta.getFirst()) {
-                        messageBroker.onStickClose(stick);
-                    }
-                    for (var stick : delta.getSecond()) {
-                        messageBroker.onStickOpen(stick);
-                    }
-
+            if (crs.size() == 0) {
+                return;
+            }
+            for (var cr : crs) {
+                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
+                var delta = markets.applyOnTrade(cr);
+                for (var stick : delta.getFirst()) {
+                    messageBroker.onStickClose(stick);
                 }
-                messageBroker.onTrades(crs, symbol);
-                newestTradesCache.offer(crs, symbol);
-                lastCR = crs.get(crs.size() - 1).getId();
-            }else {
-                try {
-                    Thread.sleep(500);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
+                for (var stick : delta.getSecond()) {
+                    messageBroker.onStickOpen(stick);
                 }
             }
+            messageBroker.onTrades(crs, symbol);
+            newestTradesCache.offer(crs, symbol);
+
+            if (crs.size() < clearingResultPageSize) {
+                lastCR = crs.get(crs.size() - 1).getId();
+                lastHandledCrMap.put(symbol.key(), lastCR);
+                return;
+            }
+            lastCR = crs.get(crs.size() - 1).getId();
         }
     }
 }
