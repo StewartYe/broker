@@ -34,4 +34,12 @@ public class MakerSubmitOrderPO {
                 .setSignature("169d796416023558ef5c2580ef38c1c4f43f3c06f76ceab2412e6fc5d486a36eb0a9cb808dd4eb72f6264b4113c1a722479be205edc84d6ac5403d33d09b0087")
                 .setType(type);
     }
+
+    @Override
+    public String toString(){
+        return this.amount.stripTrailingZeros().toPlainString() + "," +
+                this.price.stripTrailingZeros().toPlainString() + "," +
+                this.symbol +","+
+                this.type.toString();
+    }
 }

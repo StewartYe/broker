@@ -2,6 +2,7 @@ package vip.bitcove.nexus.web.controller;
 
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -48,6 +49,17 @@ public class MakerController extends BaseController {
         return ResponsePayload.ok(id);
     }
 
+    @ApiOperation("批量撤单")
+    @DeleteMapping("/orders/{symbol}/{orderIds}")
+    public ResponsePayload<Void> batchCancel(@PathVariable("symbol") String symbol,
+                                             @PathVariable("orderIds") String orderId,
+                                             HttpServletRequest request) {
+        String[] ids = orderId.split("|");
+        String pubkey = tryGetUser(true).getPubkey();
+        exchangeService.cancel(ids,symbol,pubkey,request);
+        return ResponsePayload.ok(null);
+    }
+
     @ApiOperation("批量挂单接口")
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
@@ -91,16 +103,6 @@ public class MakerController extends BaseController {
         return ResponsePayload.ok(credentials.initToken(po.getPubkey()));
     }
 
-    @ApiOperation("批量撤单")
-    @DeleteMapping("/orders/{symbol}/{orderIds}")
-    public ResponsePayload<Void> batchCancel(@PathVariable("symbol") String symbol,
-                                        @PathVariable("orderIds") String orderId,
-                                        HttpServletRequest request) {
-        String[] ids = orderId.split("|");
-        String pubkey = tryGetUser(true).getPubkey();
-        exchangeService.cancel(ids,symbol,pubkey,request);
-        return ResponsePayload.ok(null);
-    }
 
     @ApiOperation("查询交易委托")
     @GetMapping("/order/{symbol}/{orderId}")

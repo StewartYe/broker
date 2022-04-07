@@ -11,9 +11,12 @@ import vip.bitcove.nexus.core.exception.ErrorMsg;
 import vip.bitcove.nexus.dao.repository.MakerRepository;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.UserContext;
+import vip.bitcove.nexus.web.data.po.maker.MakerSubmitOrderPO;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.*;
 
 @Slf4j
@@ -61,13 +64,18 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
         signElements.add(uri);
         String body = wrapper.getBody();
         if (!StringUtils.isEmpty(body)) {
-            HashMap<String, Object> map = JSONObject.parseObject(body, HashMap.class);
-            List<String> keys = new ArrayList<>(map.keySet());
-            Collections.sort(keys);
-            keys.forEach(k -> {
-                String value = map.getOrDefault(k, "").toString();
-                signElements.add(value);
-            });
+            if(body.startsWith("[") && body.endsWith("]")){
+                List<MakerSubmitOrderPO> pos = JSONObject.parseArray(body, MakerSubmitOrderPO.class);
+                pos.forEach(p-> signElements.add(p.toString()));
+            }else {
+                HashMap<String, Object> map = JSONObject.parseObject(body, HashMap.class);
+                List<String> keys = new ArrayList<>(map.keySet());
+                Collections.sort(keys);
+                keys.forEach(k -> {
+                    String value = map.getOrDefault(k, "").toString();
+                    signElements.add(value);
+                });
+            }
         }
         String plainText = String.join(",", signElements);
         String sign = HMAC.hmacSha1Encrypt(plainText, token);
@@ -78,7 +86,6 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
     }
-
 
     public String[] includePaths() {
         return new String[]{"/api/**","/maker/**"};
