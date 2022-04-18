@@ -122,6 +122,8 @@ public class OrdersImpl implements Orders {
             if(records == 0){
                 return apply(cr);
             }
+        }else {
+            order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
         }
 
         return Optional.of(order);
