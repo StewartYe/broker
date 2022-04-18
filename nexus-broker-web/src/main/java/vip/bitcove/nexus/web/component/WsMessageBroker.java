@@ -79,7 +79,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         try {
             if (!crs.isEmpty()) {
                 Topic topic = Topic.tradeTopic(crs.get(0).key());
-                var set = Collections.unmodifiableSet(topics.getOrDefault(topic.getTopic(), Collections.emptySet()));
+                var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
                 var trades = crs.stream().filter(t -> t.getRole() == Role.MAKER.getCode()).map(c -> new TradeVO(c, symbol)).collect(Collectors.toList());
                 if (!trades.isEmpty()) {
                     set.forEach(s -> s.write(WsOutgoingMessage.newTradesMessage(trades)));
@@ -95,7 +95,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     public void onDepthAndMarketUpdate(DepthAndMarket dm) {
 
         Topic topic = Topic.depthTopic(dm.getDepth().key(), dm.getDepth().getDepth());
-        var set = Collections.unmodifiableSet(topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet()));
+        var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
         set.forEach(s ->
         {
             try {
