@@ -17,6 +17,7 @@ import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 
 import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
+import java.io.EOFException;
 import java.io.IOException;
 import java.util.function.BiConsumer;
 
@@ -84,7 +85,9 @@ public class WebsocketController {
     @OnError
     public void onError(Session session, Throwable error) {
         try {
-            log.error("错误", error);
+            if(!(error instanceof EOFException)){
+                log.error("错误", error);
+            }
             broker.quite(session.getId());
             session.close(new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, error.getMessage()));
         } catch (IOException e) {
