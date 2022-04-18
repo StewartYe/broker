@@ -106,7 +106,7 @@ public class OrdersImpl implements Orders {
 
     @Override
     public Optional<PersistentOrder> apply(ClearingResult cr) {
-        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
+        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId()).setBase(cr.getBase()).setQuote(cr.getQuote());
         var oldLastCr = order.getLastCr();
         int records = 0;
         if ( oldLastCr < cr.getId()) {
@@ -114,13 +114,11 @@ public class OrdersImpl implements Orders {
                     .setMatchedQuoteAmount(order.getMatchedQuoteAmount().add(cr.getQuoteDelta().abs()))
                     .setStatus(cr.getStatus())
                     .setLastCr(cr.getId())
-                    .setBase(cr.getBase())
-                    .setQuote(cr.getQuote())
                     .setBaseFee(order.getBaseFee().add(cr.getBaseCharge()))
                     .setQuoteFee(order.getQuoteFee().add(cr.getQuoteCharge()));
             records = orderRepository.update(order);
             if(records == 0) {
-                order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
+                return apply(cr);
             }
         }
 
