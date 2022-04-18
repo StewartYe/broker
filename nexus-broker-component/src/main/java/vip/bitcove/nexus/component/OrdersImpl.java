@@ -108,16 +108,16 @@ public class OrdersImpl implements Orders {
     public Optional<PersistentOrder> apply(ClearingResult cr) {
         var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
         var oldLastCr = order.getLastCr();
-        order.setMatchedBaseAmount(order.getMatchedBaseAmount().add(cr.getBaseDelta().abs()))
-                .setMatchedQuoteAmount(order.getMatchedQuoteAmount().add(cr.getQuoteDelta().abs()))
-                .setStatus(cr.getStatus())
-                .setLastCr(cr.getId())
-                .setBase(cr.getBase())
-                .setQuote(cr.getQuote())
-                .setBaseFee(order.getBaseFee().add(cr.getBaseCharge()))
-                .setQuoteFee(order.getQuoteFee().add(cr.getQuoteCharge()));
         int records = 0;
         if ( oldLastCr < cr.getId()) {
+            order.setMatchedBaseAmount(order.getMatchedBaseAmount().add(cr.getBaseDelta().abs()))
+                    .setMatchedQuoteAmount(order.getMatchedQuoteAmount().add(cr.getQuoteDelta().abs()))
+                    .setStatus(cr.getStatus())
+                    .setLastCr(cr.getId())
+                    .setBase(cr.getBase())
+                    .setQuote(cr.getQuote())
+                    .setBaseFee(order.getBaseFee().add(cr.getBaseCharge()))
+                    .setQuoteFee(order.getQuoteFee().add(cr.getQuoteCharge()));
             records = orderRepository.update(order);
             if(records == 0){
                 return apply(cr);
