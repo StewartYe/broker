@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 @Slf4j
 public abstract class MessageBroker<S extends WrappedSession<?>> {
@@ -67,7 +68,7 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
             for (var topic : overrides) {
                 topics.compute(topic, (t, set) -> {
                     if (set == null) {
-                        var init = new HashSet<S>();
+                        var init = new CopyOnWriteArraySet<S>();
                         init.add(session);
                         return init;
                     } else {
