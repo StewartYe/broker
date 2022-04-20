@@ -30,13 +30,10 @@ public class FailedSequenceListener {
 
     private SysCurrentState sysCurrentState;
 
-    private final int pageSize = 1000;
+    private final int pageSize = 10;
 
-    @Scheduled(initialDelay = 100, fixedDelay = 1000)
+    @Scheduled(initialDelay = 100000, fixedDelay = 30000)
     private void handle() {
-
-
-        while (true) {
 
             Long lastSeqId = getLastFailedSequenceId();
             List<Sequence> sequences = sequenceRepository.findFailed(lastSeqId, pageSize);
@@ -45,14 +42,6 @@ public class FailedSequenceListener {
                 handleOrderReject(sequences);
                 updateLastFailedSequenceId(sequences.get(sequences.size() - 1).getId());
             }
-
-            if (sequences.size() < pageSize) {
-                return;
-            }
-
-        }
-
-
     }
 
     private void updateLastFailedSequenceId(Long lastFailedSequenceId) {
