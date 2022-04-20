@@ -32,7 +32,7 @@ public class FailedSequenceListener {
 
     private final int pageSize = 10;
 
-    @Scheduled(initialDelay = 100000, fixedDelay = 30000)
+    @Scheduled(initialDelay = 1000, fixedDelay = 30000)
     private void handle() {
 
             Long lastSeqId = getLastFailedSequenceId();
@@ -51,13 +51,9 @@ public class FailedSequenceListener {
     }
 
     private Long getLastFailedSequenceId() {
-
-        if (sysCurrentState == null) {
-            SysCurrentState currentState = sysCurrentStateRepository.findByKey("last_failed_sequence_id");
-            if (currentState == null) {
-                throw new RuntimeException("当前系统状态数据未初始化");
-            }
-            sysCurrentState = currentState;
+        SysCurrentState currentState = sysCurrentStateRepository.findByKey("last_failed_sequence_id");
+        if (currentState == null) {
+            throw new RuntimeException("当前系统状态数据未初始化");
         }
         return Long.valueOf(sysCurrentState.getValue());
     }
