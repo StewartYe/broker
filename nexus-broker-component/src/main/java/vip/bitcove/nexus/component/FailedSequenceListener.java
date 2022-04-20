@@ -30,7 +30,7 @@ public class FailedSequenceListener {
 
     private SysCurrentState sysCurrentState;
 
-    private final int pageSize = 10;
+    private final int pageSize = 1000;
 
     @Scheduled(initialDelay = 1000, fixedDelay = 30000)
     private void handle() {
@@ -51,8 +51,9 @@ public class FailedSequenceListener {
     }
 
     private Long getLastFailedSequenceId() {
-        SysCurrentState currentState = sysCurrentStateRepository.findByKey("last_failed_sequence_id");
-        if (currentState == null) {
+
+        sysCurrentState = sysCurrentStateRepository.findByKey("last_failed_sequence_id");
+        if (sysCurrentState == null) {
             throw new RuntimeException("当前系统状态数据未初始化");
         }
         return Long.valueOf(sysCurrentState.getValue());
