@@ -14,7 +14,7 @@ public interface SequenceRepository {
 
 
     @ResultType(Sequence.class)
-    @Select("select * from t_sequence where f_id>#{lastId}  limit #{count}")
+    @Select("select * from t_sequence where f_id>#{lastId} and f_status=2 limit #{count}")
     List<Sequence> findFailed(@Param("lastId") Long lastId, @Param("count") int count);
 
 }
