@@ -32,7 +32,7 @@ public class FailedSequenceListener {
 
     private final int pageSize = 1000;
 
-    @Scheduled(initialDelay = 1000, fixedDelay = 30000)
+    @Scheduled(initialDelay = 1000, fixedDelay = 10000)
     private void handle() {
 
             Long lastSeqId = getLastFailedSequenceId();
