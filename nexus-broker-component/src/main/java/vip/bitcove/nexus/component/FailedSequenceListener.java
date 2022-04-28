@@ -39,8 +39,10 @@ public class FailedSequenceListener {
             List<Sequence> sequences = sequenceRepository.findFailed(lastSeqId, pageSize);
 
             if (!sequences.isEmpty()) {
-                handleOrderReject(sequences);
-                updateLastFailedSequenceId(sequences.get(sequences.size() - 1).getId());
+                var handleSuccess = handleOrderReject(sequences);
+                if(handleSuccess){
+                    updateLastFailedSequenceId(sequences.get(sequences.size() - 1).getId());
+                }
             }
     }
 
@@ -59,24 +61,23 @@ public class FailedSequenceListener {
         return Long.valueOf(sysCurrentState.getValue());
     }
 
-    private void handleOrderReject(List<Sequence> sequences) {
+    private boolean handleOrderReject(List<Sequence> sequences) {
         try {
-
             sequences.stream().filter(s -> s.getStatus().equals(SequenceStatus.REJECT.getCode())).forEach(sequence -> {
                 Command command = Command.fromJson(sequence.getCmd());
                 if (command.getCmd() == Command.ASK_LIMIT || command.getCmd() == Command.BID_LIMIT) {
-
                     //挂单失败处理
                     PersistentOrder order = new PersistentOrder().setUserId(command.getUserId())
                             .setId(command.getOrderId())
                             .setStatus(OrderStatus.REJECT.getCode());
-
                     persistentOrderRepository.delete(command.getBase(), command.getQuote(), command.getOrderId());
                     messageBroker.onOrderUpdate(order);
                 }
             });
+            return true;
         } catch (Exception e) {
             log.error("处理订单拒绝发生异常", e);
+            return false;
         }
     }
 }
