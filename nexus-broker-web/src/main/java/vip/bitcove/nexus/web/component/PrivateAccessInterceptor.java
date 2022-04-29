@@ -1,7 +1,10 @@
 package vip.bitcove.nexus.web.component;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.ObjectUtils;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import vip.bitcove.nexus.dao.repository.ExchangerRepository;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.UserContext;
 
@@ -13,6 +16,9 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
 
     private final Credentials credentials;
 
+    @Autowired
+    private ExchangerRepository exchangerRepository;
+
     public PrivateAccessInterceptor(Credentials credentials) {
         this.credentials = credentials;
     }
@@ -20,9 +26,17 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String token = request.getHeader(PredefineHeaders.Token.getHeader());
         var user = credentials.verify(token);
-        user.ifPresent(pubkey -> ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(pubkey));
+        if( user.isPresent()) {
+            ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(user.get());
+        }else  {
+            if(!ObjectUtils.isEmpty(token)) {
+                exchangerRepository.findByAddress()
+            }
+        }
         return true;
     }
+
+
 
     public String[] includePaths() {
         return new String[]{"/v2/balances", "/v2/order/**", "/v2/orders/**"};
