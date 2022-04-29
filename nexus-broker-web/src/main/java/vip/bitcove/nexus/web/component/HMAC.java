@@ -15,20 +15,19 @@ public class HMAC {
      * HmacSHA512
      * </pre>
      */
-    private static final String KEY_MAC = "HmacMD5";
- 
-    private static final String KEY_MAC_SHA1 = "HmacSHA1";
+
+    private static final String KEY_MAC_SHA256 = "HmacSHA256";
  
     private static final String CHARSET_UTF8 = "UTF-8";
  
     /*
         使用 HmacSha1 加密
      */
-    public static String hmacSha1Encrypt(String encryptText, String encryptKey) throws Exception {
+    public static String hmacSha256Encrypt(String encryptText, String encryptKey) throws Exception {
         byte[] text = encryptText.getBytes(CHARSET_UTF8);
         byte[] keyData = encryptKey.getBytes(CHARSET_UTF8);
  
-        SecretKeySpec secretKey = new SecretKeySpec(keyData, KEY_MAC_SHA1);
+        SecretKeySpec secretKey = new SecretKeySpec(keyData, KEY_MAC_SHA256);
         Mac mac = Mac.getInstance(secretKey.getAlgorithm());
         mac.init(secretKey);
         return byte2hex(mac.doFinal(text));

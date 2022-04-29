@@ -78,7 +78,7 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
             }
         }
         String plainText = String.join(",", signElements);
-        String sign = HMAC.hmacSha1Encrypt(plainText, token);
+        String sign = HMAC.hmacSha256Encrypt(plainText, token);
         if (sign.equalsIgnoreCase(signature)) {
             ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(address);
             return true;
