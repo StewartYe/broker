@@ -61,7 +61,7 @@ public class MetaV2Controller extends BaseController {
         cld.add(Calendar.MONTH, 1);
         exchaner.setExpireAt(cld.getTime());
         exchangerRepository.save(exchaner);
-        return null;
+        return ResponsePayload.ok(exchaner.getAppSecret());
     }
 
     @GetMapping("/symbols")
