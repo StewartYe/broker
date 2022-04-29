@@ -13,7 +13,6 @@ import java.util.Date;
 public class Exchanger {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "f_address")
     public String address;
 
