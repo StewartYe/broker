@@ -30,13 +30,14 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
             ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(user.get());
         }else  {
             if(!ObjectUtils.isEmpty(token)) {
-                exchangerRepository.findByAddress()
+                var exchanger = exchangerRepository.findBySecretKey(token);
+                if(exchanger != null) {
+                    ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(exchanger.address);
+                }
             }
         }
         return true;
     }
-
-
 
     public String[] includePaths() {
         return new String[]{"/v2/balances", "/v2/order/**", "/v2/orders/**"};

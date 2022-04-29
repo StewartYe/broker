@@ -1,11 +1,15 @@
 package vip.bitcove.nexus.web.controller;
 
+import net.bytebuddy.utility.RandomString;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.core.dto.Exchanger;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
+import vip.bitcove.nexus.dao.repository.ExchangerRepository;
+import vip.bitcove.nexus.dao.repository.MakerRepository;
 import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.Sr25519;
@@ -18,6 +22,8 @@ import vip.bitcove.nexus.web.data.vo.SymbolVO;
 import vip.bitcove.nexus.web.service.ExchangeService;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,7 +44,25 @@ public class MetaV2Controller extends BaseController {
     Markets markets;
 
     @Autowired
+    ExchangerRepository exchangerRepository;
+
+    @Autowired
     ExchangeService exchangeService;
+
+    @PostMapping("/ex_secret")
+    public ResponsePayload<String> gen_secret_key() {
+        var exchaner = exchangerRepository.findByAddress(tryGetUser(true).getPubkey());
+        if( exchaner ==  null) {
+            exchaner = new Exchanger().setAddress(tryGetUser(true).getPubkey());
+        }
+        exchaner.setAppSecret(RandomString.make(16));
+        Calendar cld= Calendar.getInstance();
+        cld.setTime(new Date());
+        cld.add(Calendar.MONTH, 1);
+        exchaner.setExpireAt(cld.getTime());
+        exchangerRepository.save(exchaner);
+        return null;
+    }
 
     @GetMapping("/symbols")
     public ResponsePayload<List<SymbolVO>> findSymbolList() {

@@ -4,18 +4,19 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.ResultType;
 import org.apache.ibatis.annotations.Select;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
 import vip.bitcove.nexus.core.dto.Exchanger;
 import vip.bitcove.nexus.core.dto.Maker;
 
-@Mapper
-public interface ExchangerRepository {
+@Repository
+public interface ExchangerRepository extends JpaRepository<Exchanger, String> {
 
-    @ResultType(Exchanger.class)
-    @Select("select * from t_exchanger where f_address=#{address}")
-    Exchanger findByAddress(@Param("address") String address);
+    @Query(value = "select * from t_exchanger where f_address=?1", nativeQuery = true)
+    Exchanger findByAddress(String address);
 
 
-    @ResultType(Maker.class)
-    @Select("select * from t_exchange where f_secret_key=#{secret}")
-    Exchanger findBySecretKey(@Param("secret") String secret);
+    @Query(value = "select * from t_exchange where f_secret_key=?1", nativeQuery = true)
+    Exchanger findBySecretKey(String secret);
 }
