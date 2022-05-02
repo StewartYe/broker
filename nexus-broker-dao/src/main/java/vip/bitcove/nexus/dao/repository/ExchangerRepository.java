@@ -17,6 +17,6 @@ public interface ExchangerRepository extends JpaRepository<Exchanger, String> {
     Exchanger findByAddress(String address);
 
 
-    @Query(value = "select * from t_exchange where f_secret_key=?1", nativeQuery = true)
+    @Query(value = "select * from t_exchanger where f_secret_key=?1", nativeQuery = true)
     Exchanger findBySecretKey(String secret);
 }
