@@ -7,7 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.core.dto.Exchanger;
 import vip.bitcove.nexus.core.dto.Topic;
+import vip.bitcove.nexus.dao.repository.ExchangerRepository;
 import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.SingletonWebsocketConfigurator;
 import vip.bitcove.nexus.web.component.WsMessageBroker;
@@ -26,6 +28,8 @@ import java.util.function.BiConsumer;
 @Controller
 public class WebsocketController {
 
+    @Autowired
+    ExchangerRepository exchangerRepository;
     @Autowired
     WsMessageBroker broker;
 
@@ -51,8 +55,18 @@ public class WebsocketController {
             },
             WsIncomingMessage.Auth.class, (s, o) -> {
                 var msg = (WsIncomingMessage.Auth) o;
-                var pubkey = credentials.verify(msg.getCredential()).orElseThrow();
-                broker.authorize(s.getSession().getId(), pubkey);
+                var pubkey = credentials.verify(msg.getCredential());
+                if(  pubkey.isPresent()) {
+                    broker.authorize(s.getSession().getId(), pubkey.get());
+                }else {
+                    Exchanger e = exchangerRepository.findBySecretKey(msg.getCredential());
+                    if(e != null) {
+                        broker.authorize(s.getSession().getId(), e.address);
+                    }else {
+                        throw new RuntimeException("websocket login error");
+                    }
+                }
+
             },
             WsIncomingMessage.Ping.class, (s, o) -> {
                 s.write(WsOutgoingMessage.newPongMessage());

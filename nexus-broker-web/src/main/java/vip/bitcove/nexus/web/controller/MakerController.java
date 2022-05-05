@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping({"maker", "api"})
+@RequestMapping({"maker", "api", "v3"})
 @Slf4j
 public class MakerController extends BaseController {
 

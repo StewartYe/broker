@@ -218,8 +218,6 @@ public class ExchangeService {
             }catch (Exception e) {
                 log.error("批量撤单错误", e);
             }
-
-
         });
 
     }
