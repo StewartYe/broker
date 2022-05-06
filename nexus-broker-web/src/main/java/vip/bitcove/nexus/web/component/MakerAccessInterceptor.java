@@ -43,7 +43,7 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
         String token = null;
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
-        if( uri.contains("api")) {
+        if( uri.contains("api")|| uri.contains("v3")) {
             var t = credentials.verify(address);
             if (t.isEmpty()) {
                 throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
@@ -88,6 +88,6 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
     }
 
     public String[] includePaths() {
-        return new String[]{"/api/**","/maker/**"};
+        return new String[]{"/v3/**", "/api/**","/maker/**"};
     }
 }
