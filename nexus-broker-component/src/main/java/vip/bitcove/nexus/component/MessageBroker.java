@@ -54,7 +54,7 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
             session.attach(pubkey);
            // authorizedSessions.put(pubkey, session);
             authorizedSessions.compute(pubkey, (p, set) -> {
-                if(session == null) {
+                if(set == null) {
                     var init = new CopyOnWriteArraySet<S>();
                     init.add(session);
                     return init;
