@@ -21,6 +21,7 @@ import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
 import java.io.EOFException;
 import java.io.IOException;
+import java.util.Date;
 import java.util.function.BiConsumer;
 
 @Slf4j
@@ -60,7 +61,7 @@ public class WebsocketController {
                     broker.authorize(s.getSession().getId(), pubkey.get());
                 }else {
                     Exchanger e = exchangerRepository.findBySecretKey(msg.getCredential());
-                    if(e != null) {
+                    if(e != null && e.expireAt.after(new Date())) {
                         broker.authorize(s.getSession().getId(), e.address);
                     }else {
                         throw new RuntimeException("websocket login error");

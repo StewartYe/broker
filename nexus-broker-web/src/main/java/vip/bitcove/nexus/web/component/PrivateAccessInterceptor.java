@@ -10,6 +10,7 @@ import vip.bitcove.nexus.web.data.UserContext;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
 
 @Slf4j
 public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
@@ -31,7 +32,7 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
         }else  {
             if(!ObjectUtils.isEmpty(token)) {
                 var exchanger = exchangerRepository.findBySecretKey(token);
-                if(exchanger != null) {
+                if(exchanger != null && exchanger.expireAt.after(new Date())) {
                     ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(exchanger.address);
                 }
             }
