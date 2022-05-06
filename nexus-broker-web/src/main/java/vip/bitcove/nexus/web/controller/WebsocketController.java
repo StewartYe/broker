@@ -100,7 +100,6 @@ public class WebsocketController {
     @OnError
     public void onError(Session session, Throwable error) {
         try {
-            log.error("错误", error);
             broker.quite(session.getId());
             session.close(new CloseReason(CloseReason.CloseCodes.UNEXPECTED_CONDITION, error.getMessage()));
         } catch (IOException e) {
