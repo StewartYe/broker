@@ -126,9 +126,9 @@ public class MakerController extends BaseController {
     @GetMapping("/orders/{symbol}")
     @ApiOperation("分页委托")
     public ResponsePayload<List<OrderVO>> query1(@PathVariable("symbol") String symbol,
-                                                @RequestParam(value = "page") long from,
-                                                @RequestParam(value = "size") int size,
-                                                @RequestParam(value = "pending") boolean pending) {
+                                                @RequestParam("size") int size,
+                                                 @RequestParam("page") long from,
+                                                 @RequestParam("pending") boolean pending) {
         String pubkey = tryGetUser(true).getPubkey();
         return exchangeService.query(symbol, from, size, pending, pubkey);
     }
