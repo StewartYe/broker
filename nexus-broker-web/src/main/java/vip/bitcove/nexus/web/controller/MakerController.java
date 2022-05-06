@@ -23,6 +23,7 @@ import vip.bitcove.nexus.web.data.vo.SymbolVO;
 import vip.bitcove.nexus.web.service.ExchangeService;
 
 import javax.servlet.http.HttpServletRequest;
+import java.lang.annotation.Repeatable;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -118,6 +119,16 @@ public class MakerController extends BaseController {
                                                 @PathVariable(value = "page") long from,
                                                 @PathVariable(value = "size") int size,
                                                 @PathVariable(value = "pending") boolean pending) {
+        String pubkey = tryGetUser(true).getPubkey();
+        return exchangeService.query(symbol, from, size, pending, pubkey);
+    }
+
+    @GetMapping("/orders/{symbol}")
+    @ApiOperation("分页委托")
+    public ResponsePayload<List<OrderVO>> query1(@PathVariable("symbol") String symbol,
+                                                @RequestParam(value = "page") long from,
+                                                @RequestParam(value = "size") int size,
+                                                @RequestParam(value = "pending") boolean pending) {
         String pubkey = tryGetUser(true).getPubkey();
         return exchangeService.query(symbol, from, size, pending, pubkey);
     }
