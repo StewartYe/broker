@@ -16,7 +16,7 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
     protected final ConcurrentHashMap<String, S> sessions = new ConcurrentHashMap<>();
 
     // userId -> WrappedSession
-    protected final ConcurrentHashMap<String, S> authorizedSessions = new ConcurrentHashMap<>();
+    protected final ConcurrentHashMap<String, Set<S>> authorizedSessions = new ConcurrentHashMap<>();
 
     protected final ConcurrentHashMap<String, Set<S>> topics = new ConcurrentHashMap<>();
 
@@ -29,7 +29,10 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
         var wrapped = sessions.remove(sessionId);
         if (wrapped != null) {
             if (wrapped.getIdentity() != null) {
-                authorizedSessions.remove(wrapped.getIdentity());
+                authorizedSessions.computeIfPresent(wrapped.getIdentity(),(p,set) ->{
+                    set.remove(wrapped);
+                    return set;
+                });
             }
             for (var topic : wrapped.getInterests()) {
                 topics.computeIfPresent(topic, (t, sessions) -> {
@@ -49,7 +52,17 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
         var session = sessions.get(sessionId);
         if (session != null) {
             session.attach(pubkey);
-            authorizedSessions.put(pubkey, session);
+           // authorizedSessions.put(pubkey, session);
+            authorizedSessions.compute(pubkey, (p, set) -> {
+                if(session == null) {
+                    var init = new CopyOnWriteArraySet<S>();
+                    init.add(session);
+                    return init;
+                }else {
+                    set.add(session);
+                    return set;
+                }
+            });
             log.debug("{} authorized as {}", session.getSession(), pubkey);
         }
     }

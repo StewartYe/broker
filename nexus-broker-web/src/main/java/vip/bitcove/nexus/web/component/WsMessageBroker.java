@@ -36,13 +36,15 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     @Override
     public void onOrderUpdate(PersistentOrder order) {
         try {
-            var session = authorizedSessions.get(order.getUserId());
-            if (session != null) {
-                Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
-                OrderVO vo = OrderVO.valueOf(order, symbol);
-                vo.setOrderId(blowfish.encryptLong(order.getId()));
-                vo.setSymbol(symbol.name());
-                session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
+            var sessions = authorizedSessions.get(order.getUserId());
+            if (sessions != null) {
+                sessions.forEach(session ->{
+                    Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
+                    OrderVO vo = OrderVO.valueOf(order, symbol);
+                    vo.setOrderId(blowfish.encryptLong(order.getId()));
+                    vo.setSymbol(symbol.name());
+                    session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
+                });
             }
         }catch (Exception e) {
             log.error("推送订单更新错误", e);
