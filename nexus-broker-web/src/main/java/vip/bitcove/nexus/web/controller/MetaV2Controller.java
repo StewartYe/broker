@@ -50,10 +50,17 @@ public class MetaV2Controller extends BaseController {
     ExchangeService exchangeService;
 
     @PostMapping("/ex_secret")
-    public ResponsePayload<String> gen_secret_key() {
-        var exchaner = exchangerRepository.findByAddress(tryGetUser(true).getPubkey());
+    public ResponsePayload<String> gen_secret_key(@RequestBody SignPO po) {
+
+        String nonce = credentials.consume(po.getNonce())
+                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
+        nonce = String.format("<Bytes>%s</Bytes>", nonce);
+        if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
+            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+        }
+        var exchaner = exchangerRepository.findByAddress(po.getPubkey());
         if( exchaner ==  null) {
-            exchaner = new Exchanger().setAddress(tryGetUser(true).getPubkey());
+            exchaner = new Exchanger().setAddress(po.getPubkey());
         }
         exchaner.setAppSecret(RandomString.make(16));
         Calendar cld= Calendar.getInstance();
