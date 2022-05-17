@@ -43,6 +43,7 @@ public class ExchangeV2Controller extends BaseController {
     @Autowired
     NewestTradesCacheImpl newestTradesCache;
 
+
     @ApiOperation("挂单接口")
     @PostMapping("/order")
     @ResponseStatus(HttpStatus.CREATED)
@@ -50,6 +51,7 @@ public class ExchangeV2Controller extends BaseController {
         var id = exchangeService.place(po, tryGetUser(true).getPubkey());
         return ResponsePayload.ok(id);
     }
+
 
     @ApiOperation("撤单")
     @DeleteMapping("/order/{symbol}/{orderId}")

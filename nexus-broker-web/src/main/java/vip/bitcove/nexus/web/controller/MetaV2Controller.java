@@ -49,8 +49,15 @@ public class MetaV2Controller extends BaseController {
     @Autowired
     ExchangeService exchangeService;
 
+    @GetMapping("/ex_secret")
+    public ResponsePayload<Exchanger> getSecretKey() {
+        var u = tryGetUser(true);
+        var exc = exchangerRepository.findByAddress(u.getPubkey());
+        return ResponsePayload.ok(exc);
+    }
+
     @PostMapping("/ex_secret")
-    public ResponsePayload<String> gen_secret_key(@RequestBody SignPO po) {
+    public ResponsePayload<String> generateSecretKey(@RequestBody SignPO po) {
 
         String nonce = credentials.consume(po.getNonce())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
