@@ -71,7 +71,7 @@ public class FailedSequenceListener {
                             .setId(command.getOrderId())
                             .setStatus(OrderStatus.REJECT.getCode());
                     persistentOrderRepository.delete(command.getBase(), command.getQuote(), command.getOrderId());
-                    messageBroker.onOrderUpdate(order);
+                    messageBroker.onOrderUpdate(order, null);
                 }
             });
             return true;

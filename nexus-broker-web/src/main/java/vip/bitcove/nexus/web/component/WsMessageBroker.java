@@ -11,6 +11,7 @@ import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,13 +35,17 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     }
 
     @Override
-    public void onOrderUpdate(PersistentOrder order) {
+    public void onOrderUpdate(PersistentOrder order, ClearingResult cr) {
         try {
             var sessions = authorizedSessions.get(order.getUserId());
             if (sessions != null) {
                 sessions.forEach(session ->{
                     Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
                     OrderVO vo = OrderVO.valueOf(order, symbol);
+                    if( cr != null) {
+                        TradeVO tradeVO = new TradeVO(cr, symbol);
+                        vo.setTrades(Arrays.asList(tradeVO));
+                    }
                     vo.setOrderId(blowfish.encryptLong(order.getId()));
                     vo.setSymbol(symbol.name());
                     session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));

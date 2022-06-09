@@ -112,7 +112,7 @@ public class TradingListener {
                 return;
             }
             for (var cr : crs) {
-                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order));
+                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order, cr));
                 var delta = markets.applyOnTrade(cr);
                 for (var stick : delta.getFirst()) {
                     messageBroker.onStickClose(stick);
