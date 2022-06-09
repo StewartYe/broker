@@ -14,6 +14,7 @@ import vip.bitcove.nexus.core.dto.Symbol;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.List;
 
 @ApiModel("订单返回对象")
@@ -63,7 +64,7 @@ public class OrderVO {
     private String avgPrice;
 
     @ApiModelProperty("成交详情")
-    private List<TradeVO> trades;
+    private List<TradeVO> trades = new ArrayList<>();
 
     @ApiModelProperty("手续费")
     private String fee;
