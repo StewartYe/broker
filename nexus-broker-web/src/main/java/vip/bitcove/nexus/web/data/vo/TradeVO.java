@@ -38,12 +38,15 @@ public class TradeVO {
 
     private Long timestamp;
 
-    public TradeVO(ClearingResult cr, Symbol symbol) {
+    private String symbol;
+
+    public TradeVO(ClearingResult cr, Symbol s) {
         base = cr.getBase();
         quote = cr.getQuote();
+        symbol = s.name();
         askOrBid = cr.getAskOrBid();
-        price = cr.getPrice().setScale(symbol.getQuoteScale()).toPlainString();
-        amount = cr.getBaseDelta().abs().setScale(symbol.getBaseScale()).toPlainString();
+        price = cr.getPrice().setScale(s.getQuoteScale()).toPlainString();
+        amount = cr.getBaseDelta().abs().setScale(s.getBaseScale()).toPlainString();
         quoteAmount = cr.getQuoteDelta().abs().toPlainString();
         timestamp = cr.getTimestamp().getTime() / 1000;
     }

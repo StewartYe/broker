@@ -2,10 +2,12 @@ package vip.bitcove.nexus.web.component;
 
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.component.MessageBroker;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.component.WrappedSession;
 import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
@@ -26,12 +28,15 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     @Autowired
     private MetaWatchdog watchdog;
 
+
+
     @Override
     public void onInit(String sessionId, List<Stick> sticks) {
         var session = sessions.get(sessionId);
         if (session != null) {
             session.write(WsOutgoingMessage.newInitMessage(sticks));
         }
+
     }
 
     @Override
@@ -111,4 +116,5 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             }
         });
     }
+
 }

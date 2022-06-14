@@ -29,10 +29,16 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
     private Credentials credentials;
 
 
+    public static void main(String[] args) throws Exception {
+        String s = "ORxupw6tmP9Nnmtl,1655199124,/v3/orders/wETHUSDT?page=1&size=10&pending=true";
+        String s1 = HMAC.hmacSha256Encrypt(s, "ORxupw6tmP9Nnmtl");
+        System.out.println(s1);
+    }
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 
         String uri = request.getRequestURI();
+        System.out.println(uri);
         if(uri.contains("kline")
                 || uri.contains("symbols")
                 || uri.contains("depth")
