@@ -95,7 +95,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         }catch ( Exception e) {
             log.error("推送实时成交错误",e);
         }
-
     }
 
     @Override
@@ -112,6 +111,4 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             }
         });
     }
-
-
 }
