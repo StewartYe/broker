@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.socket.PingMessage;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.Exchanger;
@@ -42,6 +43,8 @@ public class WebsocketController {
 
     @Autowired
     Markets markets;
+
+
 
     private final ImmutableMap<Class<?>, BiConsumer<WsSession, Object>> handlers = ImmutableMap.of(
             WsIncomingMessage.Marketing.class, (s, o) -> {
@@ -96,6 +99,7 @@ public class WebsocketController {
         }
         handlers.get(typeAndData.getFirst()).accept(s, typeAndData.getSecond());
     }
+
 
     @OnError
     public void onError(Session session, Throwable error) {

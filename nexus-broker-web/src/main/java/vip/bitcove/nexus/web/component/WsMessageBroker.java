@@ -4,6 +4,8 @@ import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.component.MessageBroker;
 import vip.bitcove.nexus.component.MetaWatchdog;
@@ -13,12 +15,16 @@ import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Slf4j
+@EnableScheduling
 @Component
 public class WsMessageBroker extends MessageBroker<WsSession> {
 
@@ -28,7 +34,16 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     @Autowired
     private MetaWatchdog watchdog;
 
-
+    @Scheduled(initialDelay = 500, fixedDelay = 5000)
+    public void ping() {
+        sessions.values().forEach(s ->{
+            try {
+                s.getSession().getBasicRemote().sendPing(ByteBuffer.wrap("A".getBytes(StandardCharsets.UTF_8)));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
 
     @Override
     public void onInit(String sessionId, List<Stick> sticks) {
@@ -101,6 +116,8 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             log.error("推送实时成交错误",e);
         }
     }
+
+
 
     @Override
     public void onDepthAndMarketUpdate(DepthAndMarket dm) {
