@@ -40,7 +40,13 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             try {
                 s.getSession().getBasicRemote().sendPing(ByteBuffer.wrap("A".getBytes(StandardCharsets.UTF_8)));
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                try {
+                    s.getSession().close();
+                } catch (IOException ex) {
+
+                }
+
+
             }
         });
     }
