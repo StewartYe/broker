@@ -58,9 +58,14 @@ public class ExchangeV2Controller extends BaseController {
     public ResponsePayload<Void> cancel(@PathVariable("symbol") String symbol,
                                         @PathVariable("orderId") String orderId,
                                         HttpServletRequest request) {
-        return exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
+        ResponsePayload<String> t =  exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
                 tryGetUser(true).getPubkey(),
                 request);
+        if (t.getCode() == 200 ){
+            return ResponsePayload.ok(null);
+        }else {
+            return ResponsePayload.fail(t.getError(), t.getCode());
+        }
     }
 
     @ApiOperation("一键撤单")

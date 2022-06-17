@@ -120,7 +120,7 @@ public class ExchangeService {
         return blowfish.encryptLong(orderId);
     }
 
-    public ResponsePayload<Void> cancel(DeleteOrderPO po,
+    public ResponsePayload<String> cancel(DeleteOrderPO po,
                                         String userPubkey,
                                         HttpServletRequest request) {
         String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
@@ -132,10 +132,10 @@ public class ExchangeService {
         Symbol s = watchdog.symbol(po.getSymbol())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         cancel(blowfish.decryptToLong(po.getOrderId()), userPubkey, s, signature, nonce);
-        return ResponsePayload.ok(null);
+        return ResponsePayload.ok("OK");
     }
 
-    public ResponsePayload<Void> cancel(String[] ids,
+    public ResponsePayload<String> cancel(String[] ids,
                                         String symbol,
                                         String userPubkey,
                                         HttpServletRequest request) {
@@ -154,7 +154,7 @@ public class ExchangeService {
                 log.error("批量撤单失败", e);
             }
         }
-        return ResponsePayload.ok(null);
+        return ResponsePayload.ok("OK");
     }
 
     public void cancel(Long orderId,

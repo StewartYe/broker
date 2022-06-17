@@ -81,7 +81,7 @@ public class MakerController extends BaseController {
 
     @ApiOperation("撤单")
     @DeleteMapping("/order/{symbol}/{orderId}")
-    public ResponsePayload<Void> cancel(@PathVariable("symbol") String symbol,
+    public ResponsePayload<String> cancel(@PathVariable("symbol") String symbol,
                                         @PathVariable("orderId") String orderId,
                                         HttpServletRequest request) {
         return exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),

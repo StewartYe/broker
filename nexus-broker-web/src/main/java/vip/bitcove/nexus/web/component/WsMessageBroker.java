@@ -34,7 +34,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     @Autowired
     private MetaWatchdog watchdog;
 
-    @Scheduled(initialDelay = 500, fixedDelay = 5000)
+  /*  @Scheduled(initialDelay = 500, fixedDelay = 5000)
     public void ping() {
         sessions.values().forEach(s ->{
             try {
@@ -45,11 +45,9 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
                 } catch (IOException ex) {
 
                 }
-
-
             }
         });
-    }
+    }*/
 
     @Override
     public void onInit(String sessionId, List<Stick> sticks) {

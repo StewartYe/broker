@@ -84,6 +84,10 @@ public class WebsocketController {
         broker.join(session.getId(), new WsSession(session, debug));
     }
 
+    @OnMessage
+    public void onPing(PingMessage pingMessage, Session session) throws IOException {
+        session.getBasicRemote().sendPong(pingMessage.getPayload());
+    }
     @OnClose
     public void onClose(Session session) {
         broker.quite(session.getId());
