@@ -36,7 +36,6 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
     }
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-
         String uri = request.getRequestURI();
         if(uri.contains("kline")
                 || uri.contains("symbols")
@@ -73,7 +72,6 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
                 List<MakerSubmitOrderPO> pos = JSONObject.parseArray(body, MakerSubmitOrderPO.class);
                 pos.forEach(p-> signElements.add(p.toString()));
             }else {
-                System.out.println(body);
                 HashMap<String, Object> map = JSONObject.parseObject(body, HashMap.class);
                 List<String> keys = new ArrayList<>(map.keySet());
                 Collections.sort(keys);
