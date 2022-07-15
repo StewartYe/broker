@@ -78,8 +78,10 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
                 List<String> keys = new ArrayList<>(map.keySet());
                 Collections.sort(keys);
                 keys.forEach(k -> {
-                    String value = map.getOrDefault(k, "").toString();
-                    signElements.add(value);
+                    var v = map.get(k);
+                    if (v != null) {
+                        signElements.add(v.toString());
+                    }
                 });
             }
         }
