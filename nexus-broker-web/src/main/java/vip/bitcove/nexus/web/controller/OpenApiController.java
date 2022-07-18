@@ -2,7 +2,6 @@ package vip.bitcove.nexus.web.controller;
 
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -23,15 +22,14 @@ import vip.bitcove.nexus.web.data.vo.SymbolVO;
 import vip.bitcove.nexus.web.service.ExchangeService;
 
 import javax.servlet.http.HttpServletRequest;
-import java.lang.annotation.Repeatable;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping({"maker", "api", "v3"})
+@RequestMapping({"api", "v3"})
 @Slf4j
-public class MakerController extends BaseController {
+public class OpenApiController extends BaseController {
 
     @Autowired
     private ExchangeService exchangeService;

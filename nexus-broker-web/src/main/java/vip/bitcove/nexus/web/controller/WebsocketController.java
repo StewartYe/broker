@@ -5,12 +5,11 @@ import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.socket.PingMessage;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
-import vip.bitcove.nexus.core.dto.Exchanger;
+import vip.bitcove.nexus.core.dto.OpenApiSecret;
 import vip.bitcove.nexus.core.dto.Topic;
-import vip.bitcove.nexus.dao.repository.ExchangerRepository;
+import vip.bitcove.nexus.dao.repository.OpenApiSecretRepository;
 import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.SingletonWebsocketConfigurator;
 import vip.bitcove.nexus.web.component.WsMessageBroker;
@@ -20,7 +19,6 @@ import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 
 import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
-import java.io.EOFException;
 import java.io.IOException;
 import java.util.Date;
 import java.util.function.BiConsumer;
@@ -31,7 +29,7 @@ import java.util.function.BiConsumer;
 public class WebsocketController {
 
     @Autowired
-    ExchangerRepository exchangerRepository;
+    OpenApiSecretRepository openApiSecretRepository;
     @Autowired
     WsMessageBroker broker;
 
@@ -63,7 +61,7 @@ public class WebsocketController {
                 if(  pubkey.isPresent()) {
                     broker.authorize(s.getSession().getId(), pubkey.get());
                 }else {
-                    Exchanger e = exchangerRepository.findBySecretKey(msg.getCredential());
+                    OpenApiSecret e = openApiSecretRepository.findBySecretKey(msg.getCredential());
                     if(e != null && e.expireAt.after(new Date())) {
                         broker.authorize(s.getSession().getId(), e.address);
                     }else {

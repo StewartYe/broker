@@ -5,35 +5,27 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
-import vip.bitcove.nexus.core.dto.Maker;
+import vip.bitcove.nexus.core.dto.OpenApiSecret;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
-import vip.bitcove.nexus.dao.repository.MakerRepository;
+import vip.bitcove.nexus.dao.repository.OpenApiSecretRepository;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.UserContext;
 import vip.bitcove.nexus.web.data.po.maker.MakerSubmitOrderPO;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.*;
 
 @Slf4j
-public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
+public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
 
     @Autowired
-    private MakerRepository makerRepository;
+    private OpenApiSecretRepository openApiSecretRepository;
 
     @Autowired
     private Credentials credentials;
 
-
-    public static void main(String[] args) throws Exception {
-        String s = "ORxupw6tmP9Nnmtl,1655199124,/v3/orders/wETHUSDT?page=1&size=10&pending=true";
-        String s1 = HMAC.hmacSha256Encrypt(s, "ORxupw6tmP9Nnmtl");
-        System.out.println(s1);
-    }
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String uri = request.getRequestURI();
@@ -47,18 +39,16 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
         String token = null;
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
-        if( uri.contains("api")|| uri.contains("v3")) {
-            var t = credentials.verify(address);
-            if (t.isEmpty()) {
-                throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
-            }
+
+        var t = credentials.verify(address);
+        if (t.isPresent()) {
             token = t.get();
         }else {
-            Maker maker = makerRepository.findByAddress(address);
-            if (maker == null) {
+            OpenApiSecret openApiSecret = openApiSecretRepository.findByAddress(address);
+            if (openApiSecret == null) {
                 throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
             }
-            token = maker.appSecret;
+            token = openApiSecret.appSecret;
         }
         String timestamp = request.getHeader(PredefineHeaders.Timestamp.getHeader());
         String signature = request.getHeader(PredefineHeaders.Sha1Signature.getHeader());
@@ -94,6 +84,6 @@ public class MakerAccessInterceptor extends HandlerInterceptorAdapter {
     }
 
     public String[] includePaths() {
-        return new String[]{"/v3/**", "/api/**","/maker/**"};
+        return new String[]{"/v3/**", "/api/**"};
     }
 }

@@ -9,8 +9,8 @@ import java.util.Date;
 @Data
 @Accessors(chain = true)
 @Entity
-@Table(name = "t_exchanger")
-public class Exchanger {
+@Table(name = "t_openapi_secret")
+public class OpenApiSecret {
 
     @Id
     @Column(name = "f_address")

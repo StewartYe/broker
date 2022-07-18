@@ -4,7 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
-import vip.bitcove.nexus.dao.repository.ExchangerRepository;
+import vip.bitcove.nexus.dao.repository.OpenApiSecretRepository;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.UserContext;
 
@@ -18,7 +18,7 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
     private final Credentials credentials;
 
     @Autowired
-    private ExchangerRepository exchangerRepository;
+    private OpenApiSecretRepository openApiSecretRepository;
 
     public PrivateAccessInterceptor(Credentials credentials) {
         this.credentials = credentials;
@@ -31,9 +31,9 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
             ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(user.get());
         }else  {
             if(!ObjectUtils.isEmpty(token)) {
-                var exchanger = exchangerRepository.findBySecretKey(token);
-                if(exchanger != null && exchanger.expireAt.after(new Date())) {
-                    ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(exchanger.address);
+                var secretKey = openApiSecretRepository.findBySecretKey(token);
+                if(secretKey != null && secretKey.expireAt.after(new Date())) {
+                    ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(secretKey.address);
                 }
             }
         }

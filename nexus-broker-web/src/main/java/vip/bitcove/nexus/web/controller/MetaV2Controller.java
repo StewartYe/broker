@@ -1,15 +1,15 @@
 package vip.bitcove.nexus.web.controller;
 
 import net.bytebuddy.utility.RandomString;
+import org.apache.ibatis.annotations.Delete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
-import vip.bitcove.nexus.core.dto.Exchanger;
+import vip.bitcove.nexus.core.dto.OpenApiSecret;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
-import vip.bitcove.nexus.dao.repository.ExchangerRepository;
-import vip.bitcove.nexus.dao.repository.MakerRepository;
+import vip.bitcove.nexus.dao.repository.OpenApiSecretRepository;
 import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 import vip.bitcove.nexus.web.component.Credentials;
 import vip.bitcove.nexus.web.component.Sr25519;
@@ -44,16 +44,29 @@ public class MetaV2Controller extends BaseController {
     Markets markets;
 
     @Autowired
-    ExchangerRepository exchangerRepository;
+    OpenApiSecretRepository openApiSecretRepository;
 
     @Autowired
     ExchangeService exchangeService;
 
     @GetMapping("/ex_secret")
-    public ResponsePayload<Exchanger> getSecretKey() {
+    public ResponsePayload<OpenApiSecret> getSecretKey() {
         var u = tryGetUser(true);
-        var exc = exchangerRepository.findByAddress(u.getPubkey());
+        var exc = openApiSecretRepository.findByAddress(u.getPubkey());
+        if (exc != null) {
+            String s = exc.getAppSecret();
+            char first = s.charAt(0);
+            char last = s.charAt(s.length()-1);
+            String xs = first +"**************" +last;
+            exc.setAppSecret(xs);
+        }
         return ResponsePayload.ok(exc);
+    }
+
+    @Delete("/ex_secret")
+    public ResponsePayload<String> deleteSecretKey() {
+        openApiSecretRepository.deleteByAddress(tryGetUser(true).getPubkey());
+        return ResponsePayload.ok("ok");
     }
 
     @PostMapping("/ex_secret")
@@ -65,16 +78,16 @@ public class MetaV2Controller extends BaseController {
         if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
-        var exchaner = exchangerRepository.findByAddress(po.getPubkey());
+        var exchaner = openApiSecretRepository.findByAddress(po.getPubkey());
         if( exchaner ==  null) {
-            exchaner = new Exchanger().setAddress(po.getPubkey());
+            exchaner = new OpenApiSecret().setAddress(po.getPubkey());
         }
         exchaner.setAppSecret(RandomString.make(16));
         Calendar cld= Calendar.getInstance();
         cld.setTime(new Date());
         cld.add(Calendar.MONTH, 1);
         exchaner.setExpireAt(cld.getTime());
-        exchangerRepository.save(exchaner);
+        openApiSecretRepository.save(exchaner);
         return ResponsePayload.ok(exchaner.getAppSecret());
     }
 

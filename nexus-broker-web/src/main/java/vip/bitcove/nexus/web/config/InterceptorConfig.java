@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import vip.bitcove.nexus.web.component.BaseInterceptor;
-import vip.bitcove.nexus.web.component.MakerAccessInterceptor;
+import vip.bitcove.nexus.web.component.OpenApiAccessInterceptor;
 import vip.bitcove.nexus.web.component.PrivateAccessInterceptor;
 import vip.bitcove.nexus.web.component.RedisCredentials;
 
@@ -23,13 +23,13 @@ public class InterceptorConfig implements WebMvcConfigurer {
     BaseInterceptor baseInterceptor;
 
     @Autowired
-    MakerAccessInterceptor makerAccessInterceptor;
+    OpenApiAccessInterceptor openApiAccessInterceptor;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(baseInterceptor).addPathPatterns(baseInterceptor.includePaths());
         registry.addInterceptor(privateAccessInterceptor).addPathPatterns(privateAccessInterceptor.includePaths());
-        registry.addInterceptor(makerAccessInterceptor).addPathPatterns(makerAccessInterceptor.includePaths());
+        registry.addInterceptor(openApiAccessInterceptor).addPathPatterns(openApiAccessInterceptor.includePaths());
     }
 
     @Bean
@@ -38,8 +38,8 @@ public class InterceptorConfig implements WebMvcConfigurer {
     }
 
     @Bean
-    public MakerAccessInterceptor makerAccessInterceptor() {
-        return new MakerAccessInterceptor();
+    public OpenApiAccessInterceptor makerAccessInterceptor() {
+        return new OpenApiAccessInterceptor();
     }
 
     @Bean
