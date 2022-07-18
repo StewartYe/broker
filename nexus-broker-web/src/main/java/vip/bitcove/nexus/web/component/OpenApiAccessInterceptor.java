@@ -39,17 +39,11 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         String token = null;
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
-
-        var t = credentials.verify(address);
-        if (t.isPresent()) {
-            token = t.get();
-        }else {
-            OpenApiSecret openApiSecret = openApiSecretRepository.findByAddress(address);
-            if (openApiSecret == null) {
-                throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
-            }
-            token = openApiSecret.appSecret;
+        OpenApiSecret openApiSecret = openApiSecretRepository.findByAddress(address);
+        if (openApiSecret == null) {
+            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
+        token = openApiSecret.appSecret;
         String timestamp = request.getHeader(PredefineHeaders.Timestamp.getHeader());
         String signature = request.getHeader(PredefineHeaders.Sha1Signature.getHeader());
         List<String> signElements = new ArrayList<>();
