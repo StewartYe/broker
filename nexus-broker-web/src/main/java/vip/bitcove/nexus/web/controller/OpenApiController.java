@@ -87,22 +87,6 @@ public class OpenApiController extends BaseController {
                 request);
     }
 
-    @PostMapping("/nonce")
-    public ResponsePayload<String> genNonce() {
-        return ResponsePayload.ok(credentials.nonce());
-    }
-
-    @PostMapping("/token")
-    public ResponsePayload<String> submitSignature(@RequestBody SignPO po) {
-        String nonce = credentials.consume(po.getNonce())
-                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
-        if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
-            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
-        }
-        return ResponsePayload.ok(credentials.initToken(po.getPubkey()));
-    }
-
-
     @ApiOperation("查询交易委托")
     @GetMapping("/order/{symbol}/{orderId}")
     public ResponsePayload<OrderVO> get(@PathVariable("symbol") String symbol,

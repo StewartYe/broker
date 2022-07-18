@@ -31,9 +31,7 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         String uri = request.getRequestURI();
         if(uri.contains("kline")
                 || uri.contains("symbols")
-                || uri.contains("depth")
-                || uri.contains("nonce")
-                || uri.contains("token")) {
+                || uri.contains("depth")) {
             return true;
         }
         String token = null;
