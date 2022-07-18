@@ -60,7 +60,8 @@ public enum ErrorMsg {
     TODAY_SIGNED(52, "今日已签到", "had siginined today", "今日已签到"),
     SYSTEM_BUSY(53, "系统繁忙，稍后再试", "System busy", "系统繁忙，稍后再试"),
     MIN_AMOUNT_ERROR(54, "最小挂单量错误", "Quantity error", "最小挂单量錯誤"),
-    SCALE_ERROR(55, "精度太大", "decimals is too long", "精度错误")
+    SCALE_ERROR(55, "精度太大", "decimals is too long", "精度错误"),
+    KEY_EXPRIED(56, "api key 过期", "the api key is expired!", "api key 过期")
     ;
 
 

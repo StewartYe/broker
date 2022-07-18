@@ -1,4 +1,4 @@
-package vip.bitcove.nexus.web.data.po.maker;
+package vip.bitcove.nexus.web.data.po.openapi;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

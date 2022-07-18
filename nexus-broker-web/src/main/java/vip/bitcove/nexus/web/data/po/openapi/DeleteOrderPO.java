@@ -1,4 +1,4 @@
-package vip.bitcove.nexus.web.data.po.maker;
+package vip.bitcove.nexus.web.data.po.openapi;
 
 import lombok.Data;
 import lombok.experimental.Accessors;

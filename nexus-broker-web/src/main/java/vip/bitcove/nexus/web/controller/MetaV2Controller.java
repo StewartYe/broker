@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.web.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import net.bytebuddy.utility.RandomString;
 import org.apache.ibatis.annotations.Delete;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import vip.bitcove.nexus.web.component.Sr25519;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.SignPO;
+import vip.bitcove.nexus.web.data.po.openapi.GenerateKeyPo;
 import vip.bitcove.nexus.web.data.vo.CurrencyVO;
 import vip.bitcove.nexus.core.dto.Market;
 import vip.bitcove.nexus.web.data.vo.SymbolVO;
@@ -70,8 +72,7 @@ public class MetaV2Controller extends BaseController {
     }
 
     @PostMapping("/ex_secret")
-    public ResponsePayload<String> generateSecretKey(@RequestBody SignPO po) {
-
+    public ResponsePayload<String> generateSecretKey(@RequestBody GenerateKeyPo po) {
         String nonce = credentials.consume(po.getNonce())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
         nonce = String.format("<Bytes>%s</Bytes>", nonce);
@@ -85,7 +86,13 @@ public class MetaV2Controller extends BaseController {
         exchaner.setAppSecret(RandomString.make(16));
         Calendar cld= Calendar.getInstance();
         cld.setTime(new Date());
-        cld.add(Calendar.MONTH, 1);
+        if (po.effectiveDays >0) {
+            cld.add(Calendar.DATE, po.effectiveDays);
+        }else if (po.effectiveDays < 0) {
+            cld.set(Calendar.YEAR, 2099);
+        }else  {
+            return ResponsePayload.fail("effective days can't be 0",0);
+        }
         exchaner.setExpireAt(cld.getTime());
         openApiSecretRepository.save(exchaner);
         return ResponsePayload.ok(exchaner.getAppSecret());
