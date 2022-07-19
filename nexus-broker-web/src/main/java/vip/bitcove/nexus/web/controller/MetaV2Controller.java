@@ -65,7 +65,7 @@ public class MetaV2Controller extends BaseController {
         return ResponsePayload.ok(exc);
     }
 
-    @Delete("/ex_secret")
+    @DeleteMapping("/ex_secret")
     public ResponsePayload<String> deleteSecretKey() {
         openApiSecretRepository.deleteByAddress(tryGetUser(true).getPubkey());
         return ResponsePayload.ok("ok");
