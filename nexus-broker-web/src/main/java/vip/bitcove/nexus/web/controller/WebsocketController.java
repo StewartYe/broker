@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.web.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +63,9 @@ public class WebsocketController {
                     broker.authorize(s.getSession().getId(), pubkey.get());
                 }else {
                     OpenApiSecret e = openApiSecretRepository.findBySecretKey(msg.getCredential());
+                    System.out.println(msg.getCredential());
+                    System.out.println("eee"+ JSONObject.toJSONString(e));
+
                     if(e != null && e.expireAt.after(new Date())) {
                         broker.authorize(s.getSession().getId(), e.address);
                     }else {
