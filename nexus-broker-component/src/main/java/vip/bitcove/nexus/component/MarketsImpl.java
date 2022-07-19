@@ -65,11 +65,10 @@ public class MarketsImpl implements Markets {
     @Override
     public Map<String, Stick> getDailyIndex() {
         try {
-            System.out.println("indices:"+ JSONObject.toJSONString(indices));
-            var r =  indices.entrySet().stream()
+
+
+            return indices.entrySet().stream().filter(k-> !indices.get(k).isEmpty())
                     .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getDailyIndex()));
-            System.out.println(JSONObject.toJSONString(r));
-            return r;
         }catch (Exception e) {
             log.error("error", e);
             return new HashMap<>();
