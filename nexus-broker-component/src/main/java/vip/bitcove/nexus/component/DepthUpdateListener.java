@@ -97,7 +97,6 @@ public class DepthUpdateListener {
 
     private Market getMarket(Symbol symbol) {
 
-        System.out.println("find market:"+ symbol.key());
         var stick = markets.getDailyIndex().get(symbol.key());
         if(stick == null){
             return null;
