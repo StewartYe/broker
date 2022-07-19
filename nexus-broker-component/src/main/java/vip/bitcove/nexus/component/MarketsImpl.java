@@ -65,10 +65,14 @@ public class MarketsImpl implements Markets {
     @Override
     public Map<String, Stick> getDailyIndex() {
         try {
-
-
-            return indices.entrySet().stream().filter(k-> !indices.get(k).isEmpty())
-                    .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getDailyIndex()));
+            var r = new HashMap<String, Stick>();
+            for(String key: indices.keySet()) {
+                var si = indices.get(key);
+                if(si != null && !si.isEmpty()) {
+                    r.put(key, si.getDailyIndex());
+                }
+            }
+            return r;
         }catch (Exception e) {
             log.error("error", e);
             return new HashMap<>();
