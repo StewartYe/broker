@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.component;
 
+import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,10 +65,13 @@ public class MarketsImpl implements Markets {
     @Override
     public Map<String, Stick> getDailyIndex() {
         try {
-
-            return indices.entrySet().stream()
+            System.out.println("indices:"+ JSONObject.toJSONString(indices));
+            var r =  indices.entrySet().stream()
                     .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().getDailyIndex()));
+            System.out.println(JSONObject.toJSONString(r));
+            return r;
         }catch (Exception e) {
+            log.error("error", e);
             return new HashMap<>();
         }
     }

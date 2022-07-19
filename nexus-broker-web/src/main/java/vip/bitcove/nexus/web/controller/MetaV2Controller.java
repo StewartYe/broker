@@ -88,12 +88,10 @@ public class MetaV2Controller extends BaseController {
         cld.setTime(new Date());
         if (po.effectiveDays >0) {
             cld.add(Calendar.DATE, po.effectiveDays);
-        }else if (po.effectiveDays < 0) {
-            cld.set(Calendar.YEAR, 2099);
-        }else  {
+            exchaner.setExpireAt(cld.getTime());
+        }else if (po.effectiveDays == 0) {
             return ResponsePayload.fail("effective days can't be 0",0);
         }
-        exchaner.setExpireAt(cld.getTime());
         exchaner = openApiSecretRepository.save(exchaner);
         return ResponsePayload.ok(exchaner);
     }
