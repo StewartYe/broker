@@ -72,7 +72,7 @@ public class MetaV2Controller extends BaseController {
     }
 
     @PostMapping("/ex_secret")
-    public ResponsePayload<String> generateSecretKey(@RequestBody GenerateKeyPo po) {
+    public ResponsePayload<OpenApiSecret> generateSecretKey(@RequestBody GenerateKeyPo po) {
         String nonce = credentials.consume(po.getNonce())
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
         nonce = String.format("<Bytes>%s</Bytes>", nonce);
@@ -94,8 +94,8 @@ public class MetaV2Controller extends BaseController {
             return ResponsePayload.fail("effective days can't be 0",0);
         }
         exchaner.setExpireAt(cld.getTime());
-        openApiSecretRepository.save(exchaner);
-        return ResponsePayload.ok(exchaner.getAppSecret());
+        exchaner = openApiSecretRepository.save(exchaner);
+        return ResponsePayload.ok(exchaner);
     }
 
     @GetMapping("/symbols")
