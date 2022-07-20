@@ -32,7 +32,7 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
         }else  {
             if(!ObjectUtils.isEmpty(token)) {
                 var secretKey = openApiSecretRepository.findBySecretKey(token);
-                if(secretKey != null && secretKey.expireAt.after(new Date())) {
+                if(secretKey != null && secretKey.notExpired()) {
                     ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(secretKey.address);
                 }
             }

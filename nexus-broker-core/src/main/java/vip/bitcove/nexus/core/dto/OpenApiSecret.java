@@ -22,4 +22,11 @@ public class OpenApiSecret {
     @Column(name = "f_expire_at")
     public Date expireAt;
 
+    public boolean notExpired() {
+        return expireAt == null ||expireAt.after(new Date());
+    }
+
+    public boolean expired() {
+        return !notExpired();
+    }
 }

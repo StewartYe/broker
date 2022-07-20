@@ -41,7 +41,7 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         if (openApiSecret == null) {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
-        if (openApiSecret.getExpireAt().before(new Date())) {
+        if (openApiSecret.expired()) {
             throw new CodeFormattedException(ErrorMsg.KEY_EXPRIED);
         }
         token = openApiSecret.appSecret;

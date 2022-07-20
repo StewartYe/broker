@@ -91,6 +91,8 @@ public class MetaV2Controller extends BaseController {
             exchaner.setExpireAt(cld.getTime());
         }else if (po.effectiveDays == 0) {
             return ResponsePayload.fail("effective days can't be 0",0);
+        }else {
+            exchaner.setExpireAt(null);
         }
         exchaner = openApiSecretRepository.save(exchaner);
         return ResponsePayload.ok(exchaner);

@@ -55,7 +55,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         if (session != null) {
             session.write(WsOutgoingMessage.newInitMessage(sticks));
         }
-
     }
 
     @Override
@@ -78,7 +77,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         }catch (Exception e) {
             log.error("推送订单更新错误", e);
         }
-
     }
 
     @Override
@@ -99,8 +97,8 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
             set.forEach(s -> s.write(WsOutgoingMessage.newStickCloseMessage(stick)));
-        }catch (Exception e) {
-            log.error("推送关闭stick错误",e);
+        } catch (Exception e) {
+            log.error("推送关闭stick错误", e);
         }
 
     }
@@ -120,8 +118,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             log.error("推送实时成交错误",e);
         }
     }
-
-
 
     @Override
     public void onDepthAndMarketUpdate(DepthAndMarket dm) {

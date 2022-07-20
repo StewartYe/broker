@@ -63,7 +63,8 @@ public class WebsocketController {
                     broker.authorize(s.getSession().getId(), pubkey.get());
                 }else {
                     OpenApiSecret e = openApiSecretRepository.findBySecretKey(msg.getCredential());
-                    if(e != null && e.expireAt.after(new Date())) {
+                    if(e != null && e.notExpired()) {
+
                         broker.authorize(s.getSession().getId(), e.address);
                     }else {
                         throw new RuntimeException("websocket login error");
