@@ -10,7 +10,6 @@ public final class Digests {
         try {
             sha = MessageDigest.getInstance("SHA");
         } catch (Exception e) {
-            System.out.println(e.toString());
             e.printStackTrace();
             return "";
         }
