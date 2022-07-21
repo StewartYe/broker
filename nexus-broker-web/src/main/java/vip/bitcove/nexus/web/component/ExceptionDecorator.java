@@ -39,7 +39,7 @@ public class ExceptionDecorator {
     ResponsePayload<Void> handleWellKnownException(CodeFormattedException e) {
         String message = tryGetError(e.getErrorMsg());
         if(!ObjectUtils.isEmpty(e.getParams())) {
-            message = String.format(message, e.getParams());
+            message = String.format(message, e.getParams().toArray());
         }
         return ResponsePayload.fail(tryGetError(e.getErrorMsg()), e.getErrorMsg().getCode());
     }
