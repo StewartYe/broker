@@ -19,7 +19,7 @@ import java.math.RoundingMode;
 public class Market {
 
    // @ApiModelProperty(value = "当前价格", name = "current_price")
-    @JsonProperty("currency_price")
+    @JsonProperty("current_price")
     private String currentPrice;
 
     //@ApiModelProperty("交易对")
