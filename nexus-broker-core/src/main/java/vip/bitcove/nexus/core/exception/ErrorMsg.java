@@ -59,7 +59,7 @@ public enum ErrorMsg {
     NOT_HAVE_DEPOSIT_IN_30DAYS(51, "最近30天无充值", "have no deposit in 30 days", "最近30天无充值"),
     TODAY_SIGNED(52, "今日已签到", "had siginined today", "今日已签到"),
     SYSTEM_BUSY(53, "系统繁忙，稍后再试", "System busy", "系统繁忙，稍后再试"),
-    MIN_AMOUNT_ERROR(54, "最小挂单量错误,最小量为: %s", "Quantity error, the minumal quantity is %s", "最小挂单量錯誤,最小量为: %s"),
+    MIN_AMOUNT_ERROR(54, "最小挂单量错误,最小量为: %s", "Quantity error, the minimal quantity is %s", "最小挂单量錯誤,最小量为: %s"),
     SCALE_ERROR(55, "精度太大", "decimals is too long", "精度错误"),
     KEY_EXPRIED(56, "api key 过期", "the api key is expired!", "api key 过期")
     ;
