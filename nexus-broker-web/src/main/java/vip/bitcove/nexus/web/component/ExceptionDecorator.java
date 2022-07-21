@@ -41,7 +41,7 @@ public class ExceptionDecorator {
         if(!ObjectUtils.isEmpty(e.getParams())) {
             message = String.format(message, e.getParams().toArray());
         }
-        return ResponsePayload.fail(tryGetError(e.getErrorMsg()), e.getErrorMsg().getCode());
+        return ResponsePayload.fail(message, e.getErrorMsg().getCode());
     }
 
     @ResponseBody
