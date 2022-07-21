@@ -1,6 +1,7 @@
 package vip.bitcove.nexus.web.data.po;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -10,6 +11,8 @@ import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 @Data
@@ -52,18 +55,8 @@ public class SubmitOrderPO {
         }
 
         if( amount.compareTo(s.getMinAmount()) < 0 ) {
-            throw  new CodeFormattedException(ErrorMsg.MIN_AMOUNT_ERROR);
+            throw  new CodeFormattedException(ErrorMsg.MIN_AMOUNT_ERROR, Arrays.asList(s.getMinAmount().stripTrailingZeros().toPlainString()));
         }
-
-    }
-
-    private void checkSignature() {
-        String letter = type
-                + symbol
-                + price.stripTrailingZeros().toPlainString()
-                + amount.stripTrailingZeros().toPlainString()
-                + nonce;
-        byte[] content = letter.getBytes();
 
     }
 }
