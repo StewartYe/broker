@@ -257,7 +257,7 @@ public class ExchangeService {
     public ResponsePayload<List<StickVo>> kline(String sym, String scale) {
         var symbol = watchdog.symbol(sym).orElseThrow(IllegalArgumentException::new);
         var history = markets.getSticks(symbol.key(), Scale.valueOf(scale.toUpperCase()));
-        var vos = history.stream().map(h -> StickVo.from(h)).collect(Collectors.toList());
+        var vos = history.stream().map(h -> StickVo.from(h, watchdog)).collect(Collectors.toList());
         return ResponsePayload.ok(vos);
     }
 

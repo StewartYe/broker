@@ -13,6 +13,7 @@ import vip.bitcove.nexus.component.WrappedSession;
 import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
+import vip.bitcove.nexus.web.data.vo.StickVo;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 
 import java.io.IOException;
@@ -85,7 +86,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
 
             Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
-            set.forEach(s -> s.write(WsOutgoingMessage.newStickOpenMessage(stick)));
+            set.forEach(s -> s.write(WsOutgoingMessage.newStickOpenMessage(StickVo.from(stick, watchdog))));
         }catch (Exception e){
             log.error("推送开启stick错误", e);
         }
@@ -96,7 +97,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         try {
             Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
-            set.forEach(s -> s.write(WsOutgoingMessage.newStickCloseMessage(stick)));
+            set.forEach(s -> s.write(WsOutgoingMessage.newStickCloseMessage(StickVo.from(stick,watchdog))));
         } catch (Exception e) {
             log.error("推送关闭stick错误", e);
         }

@@ -10,6 +10,7 @@ import vip.bitcove.nexus.core.dto.Depth;
 import vip.bitcove.nexus.core.dto.DepthAndMarket;
 import vip.bitcove.nexus.core.dto.Stick;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
+import vip.bitcove.nexus.web.data.vo.StickVo;
 import vip.bitcove.nexus.web.data.vo.TradeVO;
 
 import java.util.List;
@@ -30,11 +31,11 @@ public class WsOutgoingMessage<T> {
         return new WsOutgoingMessage<>(1, history);
     }
 
-    public static WsOutgoingMessage<Stick> newStickCloseMessage(Stick close) {
+    public static WsOutgoingMessage<StickVo> newStickCloseMessage(StickVo close) {
         return new WsOutgoingMessage<>(2, close);
     }
 
-    public static WsOutgoingMessage<Stick> newStickOpenMessage(Stick open) {
+    public static WsOutgoingMessage<StickVo> newStickOpenMessage(StickVo open) {
         return new WsOutgoingMessage<>(3, open);
     }
 
