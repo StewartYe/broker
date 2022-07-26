@@ -60,8 +60,6 @@ public class Market {
         if (BigDecimal.ZERO.compareTo(stick.getOpen()) == 0) {
             return BigDecimal.ZERO.setScale(2).toPlainString();
         }
-
         return stick.getClose().divide(stick.getOpen(), 4, RoundingMode.CEILING).subtract(BigDecimal.ONE).multiply(BigDecimal.valueOf(100L)).setScale(2).toPlainString();
-
     }
 }

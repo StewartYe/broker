@@ -47,6 +47,8 @@ public class TradeVO {
         askOrBid = cr.getAskOrBid();
         price = cr.getPrice().setScale(s.getQuoteScale()).toPlainString();
         amount = cr.getBaseDelta().abs().setScale(s.getBaseScale()).toPlainString();
+        baseFee = cr.getBaseCharge().stripTrailingZeros().toPlainString();
+        quoteFee = cr.getQuoteCharge().stripTrailingZeros().toPlainString();
         quoteAmount = cr.getQuoteDelta().abs().toPlainString();
         timestamp = cr.getTimestamp().getTime() / 1000;
     }

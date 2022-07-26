@@ -22,5 +22,16 @@ public enum Scale {
         this.millis = millis;
         this.pushCount = pushCount;
     }
+    public static String findByMillis(long time) {
+
+        for(  Scale s: Scale.values()) {
+            if (s.millis == time) {
+                return s.name().toLowerCase();
+            }
+        }
+
+        return "";
+
+    }
 
 }
