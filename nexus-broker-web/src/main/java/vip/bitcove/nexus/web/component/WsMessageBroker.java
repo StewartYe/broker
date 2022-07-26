@@ -7,10 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 import vip.bitcove.nexus.component.MessageBroker;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.component.TradingListener;
 import vip.bitcove.nexus.component.WrappedSession;
 import vip.bitcove.nexus.core.dto.*;
+import vip.bitcove.nexus.dao.repository.ClearingResultRepository;
 import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 import vip.bitcove.nexus.web.data.vo.OrderVO;
 import vip.bitcove.nexus.web.data.vo.StickVo;
@@ -19,6 +22,7 @@ import vip.bitcove.nexus.web.data.vo.TradeVO;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -31,6 +35,9 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
 
     @Autowired
     Blowfish blowfish;
+
+    @Autowired
+    ClearingResultRepository clearingResultRepository;
 
     @Autowired
     private MetaWatchdog watchdog;
@@ -59,19 +66,30 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     }
 
     @Override
-    public void onOrderUpdate(PersistentOrder order, ClearingResult cr) {
+    public void onOrderUpdate(PersistentOrder order, ClearingResult cr, List<ClearingResult> makers) {
         try {
             var sessions = authorizedSessions.get(order.getUserId());
-            if (sessions != null) {
-                sessions.forEach(session ->{
-                    Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
-                    OrderVO vo = OrderVO.valueOf(order, symbol);
-                    if( cr != null) {
+            if (!ObjectUtils.isEmpty(sessions)) {
+                Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
+                OrderVO vo = OrderVO.valueOf(order, symbol);
+                if( cr != null) {
+                    if(cr.getRole().equals(Role.MAKER.getCode())){
                         TradeVO tradeVO = new TradeVO(cr, symbol);
                         vo.setTrades(Arrays.asList(tradeVO));
+                    }else {
+                        if( vo.getStatus().equals(OrderStatus.FILLED.getCode()) || vo.getStatus().equals(OrderStatus.PARTIAL_FILLED.getCode())||vo.getStatus().equals(OrderStatus.CONDITIONAL_CANCELED.getCode())){
+                            var tradevos = new ArrayList<TradeVO>();
+                            for(ClearingResult c: makers){
+                                tradevos.add(new TradeVO(c, symbol));
+                            }
+                            vo.setTrades(tradevos);
+                        }
+
                     }
-                    vo.setOrderId(blowfish.encryptLong(order.getId()));
-                    vo.setSymbol(symbol.name());
+                }
+                vo.setOrderId(blowfish.encryptLong(order.getId()));
+                vo.setSymbol(symbol.name());
+                sessions.forEach(session ->{
                     session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
                 });
             }

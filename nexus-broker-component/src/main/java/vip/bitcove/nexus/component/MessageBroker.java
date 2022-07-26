@@ -97,7 +97,7 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
 
     public abstract void onInit(String sessionId, List<Stick> sticks);
 
-    public abstract void onOrderUpdate(PersistentOrder order, ClearingResult cr);
+    public abstract void onOrderUpdate(PersistentOrder order, ClearingResult cr, List<ClearingResult> makers);
 
     public abstract void onStickOpen(Stick stick);
 

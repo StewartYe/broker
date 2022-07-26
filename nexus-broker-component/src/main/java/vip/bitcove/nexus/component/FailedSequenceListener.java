@@ -9,6 +9,8 @@ import vip.bitcove.nexus.dao.repository.PersistentOrderRepository;
 import vip.bitcove.nexus.dao.repository.SequenceRepository;
 import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Slf4j
@@ -71,7 +73,7 @@ public class FailedSequenceListener {
                             .setId(command.getOrderId())
                             .setStatus(OrderStatus.REJECT.getCode());
                     persistentOrderRepository.delete(command.getBase(), command.getQuote(), command.getOrderId());
-                    messageBroker.onOrderUpdate(order, null);
+                    messageBroker.onOrderUpdate(order, null, new ArrayList<ClearingResult>());
                 }
             });
             return true;

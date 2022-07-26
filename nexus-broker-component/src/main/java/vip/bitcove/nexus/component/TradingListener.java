@@ -7,9 +7,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.core.dto.ClearingResult;
+import vip.bitcove.nexus.core.dto.Role;
 import vip.bitcove.nexus.core.dto.Symbol;
 
 import javax.annotation.PostConstruct;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionHandler;
@@ -44,6 +46,8 @@ public class TradingListener {
     private final ConcurrentHashMap<String, Long> lastHandledCrMap = new ConcurrentHashMap<>();
 
     private final ConcurrentHashMap<String, Symbol> onfly = new ConcurrentHashMap<>();
+
+    private final ConcurrentHashMap<Symbol, List<ClearingResult>> MAKERS = new ConcurrentHashMap<>();
 
     @PostConstruct
     public void initExecutor() {
@@ -104,6 +108,9 @@ public class TradingListener {
 
     private void handle(Symbol symbol) {
         Long lastCR = getRecentCrId(symbol);
+
+        //init maker list
+        MAKERS.computeIfAbsent(symbol, k -> new ArrayList<>());
         log.debug("current clearing id of {}: {}", symbol.name(), lastCR);
         while (true) {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
@@ -112,7 +119,12 @@ public class TradingListener {
                 return;
             }
             for (var cr : crs) {
-                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order, cr));
+                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order, cr,MAKERS.get(symbol) ));
+                if (cr.getRole().equals(Role.MAKER.getCode())) {
+                    MAKERS.get(symbol).add(cr);
+                }else {
+                    MAKERS.get(symbol).clear();
+                }
                 var delta = markets.applyOnTrade(cr);
                 for (var stick : delta.getFirst()) {
                     messageBroker.onStickClose(stick);
