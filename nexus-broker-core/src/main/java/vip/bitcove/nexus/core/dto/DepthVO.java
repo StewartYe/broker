@@ -16,7 +16,7 @@ public class DepthVO {
 
     public static DepthVO  from(Depth depth, Symbol symbol) {
         DepthVO vo = new DepthVO();
-        vo.setSymbol(symbol.toString())
+        vo.setSymbol(symbol.name())
                 .setDepth(depth.getDepth())
                 .setAsks(depth.getAsks())
                 .setBids(depth.getBids());
