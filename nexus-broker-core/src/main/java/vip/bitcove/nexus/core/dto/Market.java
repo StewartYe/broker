@@ -20,28 +20,33 @@ public class Market {
 
    // @ApiModelProperty(value = "当前价格", name = "current_price")
     @JsonProperty("current_price")
-    private String currentPrice;
+    private String currentPrice = "0.0";
 
     //@ApiModelProperty("交易对")
-    private String symbol;
+    private String symbol ;
 
    // @ApiModelProperty(value = "涨跌幅", name = "rate")
-    private String rate;
+    private String rate ="0.0";
 
   //  @ApiModelProperty("24h成交量")
-    private String amount;
+    private String amount = "0.0";
 
     @Column(name = "24h成交额")
-    private String vol;
+    private String vol = "0.0";
 
     @Column(name = "24小时开盘价")
-    private String open;
+    private String open = "0.0";
 
     @Column(name = "24小时最低价")
-    private String low;
+    private String low = "0.0";
 
     @Column(name = "24h最高价")
-    private String high;
+    private String high = "0.0";
+
+
+    public static Market defaultObj(Symbol symbol) {
+        return new Market().setSymbol(symbol.name());
+    }
 
 
     public static Market valueOf(Stick stick, Symbol symbol) {

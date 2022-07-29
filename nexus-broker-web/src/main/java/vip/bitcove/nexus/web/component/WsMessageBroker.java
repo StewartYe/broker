@@ -139,9 +139,9 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     }
 
     @Override
-    public void onDepthAndMarketUpdate(DepthAndMarket dm) {
+    public void onDepthAndMarketUpdate(DepthAndMarket dm, Topic topic) {
 
-        Topic topic = Topic.depthTopic(dm.getDepth().key(), dm.getDepth().getDepth());
+
         var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
         set.forEach(s ->
         {

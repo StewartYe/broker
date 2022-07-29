@@ -8,8 +8,6 @@ import lombok.experimental.Accessors;
 @Data
 @Accessors(chain = true)
 public class DepthAndMarket {
-
-    Depth depth;
+    DepthVO depth;
     Market market;
-    String symbol;
 }

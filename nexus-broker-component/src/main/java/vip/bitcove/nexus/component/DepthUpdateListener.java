@@ -9,10 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
-import vip.bitcove.nexus.core.dto.Depth;
-import vip.bitcove.nexus.core.dto.DepthAndMarket;
-import vip.bitcove.nexus.core.dto.Market;
-import vip.bitcove.nexus.core.dto.Symbol;
+import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 
@@ -86,9 +83,10 @@ public class DepthUpdateListener {
             if (!ObjectUtils.isEmpty(s)) {
                 depth = JSONObject.parseObject(s, Depth.class);
             }
-            var dm = new DepthAndMarket(depth == null?new Depth(): depth,
-                                    market == null? new Market(): market, symbol.name());
-            messageBroker.onDepthAndMarketUpdate(dm);
+            var dm = new DepthAndMarket(depth == null? DepthVO.defaultVo(symbol): DepthVO.from(depth, symbol),
+                                    market == null? Market.defaultObj(symbol): market);
+            Topic topic = Topic.depthTopic(depth.key(), dm.getDepth().getDepth());
+            messageBroker.onDepthAndMarketUpdate(dm, topic);
         } catch (Exception e) {
             log.error("推送深度错误:", e);
         }
