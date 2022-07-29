@@ -11,4 +11,5 @@ public class DepthAndMarket {
 
     Depth depth;
     Market market;
+    String symbol;
 }

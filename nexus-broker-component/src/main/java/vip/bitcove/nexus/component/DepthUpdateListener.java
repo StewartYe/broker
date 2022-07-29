@@ -87,7 +87,7 @@ public class DepthUpdateListener {
                 depth = JSONObject.parseObject(s, Depth.class);
             }
             var dm = new DepthAndMarket(depth == null?new Depth(): depth,
-                                    market == null? new Market(): market);
+                                    market == null? new Market(): market, symbol.name());
             messageBroker.onDepthAndMarketUpdate(dm);
         } catch (Exception e) {
             log.error("推送深度错误:", e);
