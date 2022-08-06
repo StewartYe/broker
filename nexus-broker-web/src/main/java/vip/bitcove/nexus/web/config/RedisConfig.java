@@ -60,20 +60,20 @@ public class RedisConfig extends CachingConfigurerSupport {
         factory.setPort(port);
         factory.setDatabase(0);
         factory.setUseSsl(true);
-        f
         return factory;
     }
 
-    @Bean
+  /*  @Bean
     public JedisPool redisPoolFactory() {
         JedisPoolConfig jedisPoolConfig = new JedisPoolConfig();
         jedisPoolConfig.setMaxIdle(maxIdle);
         jedisPoolConfig.setMinIdle(minIdle);
         jedisPoolConfig.setMaxWaitMillis(2000);
+
         JedisPool jedisPool = new JedisPool(jedisPoolConfig, host, port, timeout, password, true);
         return jedisPool;
     }
-
+*/
 
     @Bean
     public RedisTemplate<String, Object> redisTemplate(JedisConnectionFactory redisConnectionFactory) {
