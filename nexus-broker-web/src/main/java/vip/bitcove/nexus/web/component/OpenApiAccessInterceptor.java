@@ -15,6 +15,7 @@ import vip.bitcove.nexus.web.data.po.openapi.MakerSubmitOrderPO;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.security.Timestamp;
 import java.util.*;
 
 @Slf4j
@@ -46,6 +47,7 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         }
         token = openApiSecret.appSecret;
         String timestamp = request.getHeader(PredefineHeaders.Timestamp.getHeader());
+        checkTimestamp(timestamp);
         String signature = request.getHeader(PredefineHeaders.Sha1Signature.getHeader());
         List<String> signElements = new ArrayList<>();
         signElements.add(token);
@@ -68,6 +70,7 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
                 });
             }
         }
+
         String plainText = String.join(",", signElements);
         String sign = HMAC.hmacSha256Encrypt(plainText, token);
         if (sign.equalsIgnoreCase(signature)) {
@@ -80,5 +83,20 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
 
     public String[] includePaths() {
         return new String[]{"/v3/**", "/api/**"};
+    }
+
+
+    private void checkTimestamp(String xTimestamp){
+
+        Long x = 0L;
+        try {
+            x = Long.valueOf(xTimestamp);
+        }catch (NumberFormatException e) {
+            throw new CodeFormattedException(ErrorMsg.TIMESTAMP_ERROR);
+        }
+        Long now = new Date().getTime()/1000;
+        if (Math.abs(now - x) > 10) {
+            throw new CodeFormattedException(ErrorMsg.TIMESTAMP_ERROR);
+        }
     }
 }

@@ -17,7 +17,6 @@ public enum ErrorMsg {
     ORDER_NOT_FOUND(10, "未找到订单", "Order not found", "未找到訂單"),
     ORDER_STATUS_ERROR(11, "订单状态错误", "Illegal order status", "訂單狀態錯誤"),
     ACCOUNT_LIST_QUERY_ERROR(12, "账户列表查询失败", "Retrieving account failed", "賬戶列表查詢失敗"),
-    COMMAND_ERROR(13, "指令错误", "Incompatible request", "指令錯誤"),
     SYSTEM_ERROR(14, "系统错误", "System error", "系統錯誤"),
     SYMBOL_NOT_OPENING(15, "交易对未开盘", "Symbol closed", "交易對未開盤"),
     MARKET_ORDER_NOT_SUPPORTED(16, "暂不支持市价单", "Market order disabled", "暫不支持市價單"),
@@ -61,7 +60,9 @@ public enum ErrorMsg {
     SYSTEM_BUSY(53, "系统繁忙，稍后再试", "System busy", "系统繁忙，稍后再试"),
     MIN_AMOUNT_ERROR(54, "最小挂单量错误,最小量为: %s", "Quantity error, the minimal quantity is %s", "最小挂单量錯誤,最小量为: %s"),
     SCALE_ERROR(55, "精度太大", "decimals is too long", "精度错误"),
-    KEY_EXPRIED(56, "api key 过期", "the api key is expired!", "api key 过期")
+    KEY_EXPRIED(56, "api key 过期", "the api key is expired!", "api key 过期"),
+    TIMESTAMP_ERROR(57, "时间戳格式错误", "the format of timestamp is error", "时间戳格式错误"),
+    REQUEST_EXIPIRED(58, "请求过期", "request(timestamp) is expired", "请求过期")
     ;
 
 
