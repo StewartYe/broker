@@ -59,7 +59,8 @@ public class RedisConfig extends CachingConfigurerSupport {
         factory.setHostName(host);
         factory.setPort(port);
         factory.setDatabase(0);
-
+        factory.setUseSsl(true);
+        f
         return factory;
     }
 
