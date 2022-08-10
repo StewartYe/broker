@@ -94,7 +94,7 @@ public class OpenApiController extends BaseController {
     @GetMapping("/orders/{symbol}/{from}/{size}/{pending}")
     @ApiOperation("查询订单")
     public ResponsePayload<List<OrderVO>> query(@PathVariable("symbol") String symbol,
-                                                @PathVariable(value = "from") long from,
+                                                @PathVariable(value = "from") String from,
                                                 @PathVariable(value = "size") int size,
                                                 @PathVariable(value = "pending") boolean pending) {
         String pubkey = tryGetUser(true).getPubkey();
@@ -105,7 +105,7 @@ public class OpenApiController extends BaseController {
     @ApiOperation("分页委托")
     public ResponsePayload<List<OrderVO>> query1(@PathVariable("symbol") String symbol,
                                                 @RequestParam("size") int size,
-                                                 @RequestParam("from") long from,
+                                                 @RequestParam("from") String  from,
                                                  @RequestParam("pending") boolean pending) {
         String pubkey = tryGetUser(true).getPubkey();
         return exchangeService.query(symbol, from, size, pending, pubkey);

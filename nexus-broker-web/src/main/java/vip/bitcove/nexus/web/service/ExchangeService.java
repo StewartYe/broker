@@ -223,14 +223,19 @@ public class ExchangeService {
     }
 
     public ResponsePayload<List<OrderVO>> query(String symbol,
-                                                long from,
+                                                String from1,
                                                 int size,
                                                 boolean pending,
                                                 String userPubkey) {
-        if (size > 100) {
+        if (size > 500) {
             return ResponsePayload.fail("the page size can't be greater than 100", 400);
         }
-        from = from == 0 ? Long.MAX_VALUE : from;
+        long from = 0L;
+        if ("0".equals(from1)) {
+            from = Long.MAX_VALUE;
+        }else {
+            from = blowfish.decryptToLong(from1);
+        }
         Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         List<PersistentOrder> orders;
         if (pending) {

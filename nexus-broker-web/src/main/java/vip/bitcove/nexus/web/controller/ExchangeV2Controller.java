@@ -85,7 +85,7 @@ public class ExchangeV2Controller extends BaseController {
     @GetMapping("/orders/{symbol}")
     @ApiOperation("分页委托")
     public ResponsePayload<List<OrderVO>> query(@PathVariable("symbol") String symbol,
-                                                @RequestParam(value = "page", defaultValue = "0") long from,
+                                                @RequestParam(value = "page", defaultValue = "0") String from,
                                                 @RequestParam(value = "size", defaultValue = "10") int size,
                                                 @RequestParam(value = "pending", defaultValue = "true") boolean pending) {
         return exchangeService.query(symbol, from, size, pending, tryGetUser(true).getPubkey());
