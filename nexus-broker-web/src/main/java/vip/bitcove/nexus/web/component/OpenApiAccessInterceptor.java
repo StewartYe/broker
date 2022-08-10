@@ -96,7 +96,7 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         }
         Long now = new Date().getTime()/1000;
         if (Math.abs(now - x) > 10) {
-            throw new CodeFormattedException(ErrorMsg.TIMESTAMP_ERROR);
+            throw new CodeFormattedException(ErrorMsg.REQUEST_EXIPIRED);
         }
     }
 }
