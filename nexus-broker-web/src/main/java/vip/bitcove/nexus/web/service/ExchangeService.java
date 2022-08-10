@@ -228,7 +228,7 @@ public class ExchangeService {
                                                 boolean pending,
                                                 String userPubkey) {
         if (size > 500) {
-            return ResponsePayload.fail("the page size can't be greater than 100", 400);
+            return ResponsePayload.fail("the page size can't be greater than 500", 400);
         }
         long from = 0L;
         if ("0".equals(from1)) {
