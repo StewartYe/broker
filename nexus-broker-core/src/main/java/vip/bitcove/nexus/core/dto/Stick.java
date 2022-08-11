@@ -56,7 +56,7 @@ public class Stick implements PartitionedEntity {
     }
 
     public Stick(long id, long scale, BigDecimal open, BigDecimal amount, int base, int quote, long lastCr) {
-        this.id = id - id % scale;
+        this.id = getRescaleId(scale, id);
         this.scale = scale;
         this.open = open;
         this.amount = amount;
@@ -70,17 +70,8 @@ public class Stick implements PartitionedEntity {
     }
 
     public Stick rescale(long scale) {
-        long temp_id = 0;
-        if( Scale.WEEK.getMillis() == scale) {
-            Calendar cl = Calendar.getInstance();
-            cl.setTimeInMillis(id);
-            cl.set(Calendar.DAY_OF_WEEK, 2);
-            temp_id  = cl.getTimeInMillis()  - cl.getTimeInMillis() % Scale.DAY.getMillis();
-        }else {
-            temp_id = id - id % scale;
-        }
 
-        return new Stick().setId(temp_id)
+        return new Stick().setId(getRescaleId(scale))
                 .setScale(scale)
                 .setOpen(open)
                 .setClose(close)
@@ -97,7 +88,7 @@ public class Stick implements PartitionedEntity {
         if (stick.scale > scale || stick.id < id) {
             throw new IllegalArgumentException();
         }
-        if (id / scale == stick.id / scale) {
+        if (getRescaleId(scale) == stick.getRescaleId(scale)) {
             close = stick.close;
             high = high.max(stick.high);
             low = low.min(stick.low);
@@ -109,8 +100,27 @@ public class Stick implements PartitionedEntity {
         return Optional.of(stick.rescale(scale));
     }
 
+    private long getRescaleId(long scale) {
+       return getRescaleId(scale, this.id);
+    }
+
+    private static long getRescaleId(long scale, long sid) {
+        long temp_id = 0;
+        if( Scale.WEEK.getMillis()== scale) {
+            Calendar cl = Calendar.getInstance();
+            cl.setTimeInMillis(sid);
+            cl.set(cl.get(Calendar.YEAR), cl.get(Calendar.MONTH),cl.get(Calendar.DAY_OF_MONTH), 0, 0 ,0);
+            cl.setFirstDayOfWeek(Calendar.MONDAY);
+            cl.set(Calendar.DAY_OF_WEEK, cl.getFirstDayOfWeek()+1);
+            temp_id  = cl.getTimeInMillis()  - cl.getTimeInMillis() % Scale.DAY.getMillis();
+        }else {
+            temp_id = sid - sid % scale;
+        }
+        return temp_id;
+    }
+
     public Optional<Stick> apply(ClearingResult trade) {
-        if (trade.getTimestamp().getTime() / scale == id / scale) {
+        if( getRescaleId(scale, trade.getTimestamp().getTime()) == getRescaleId(scale, id)) {
             close = trade.getPrice();
             high = high.max(trade.getPrice());
             low = low.min(trade.getPrice());
@@ -124,12 +134,12 @@ public class Stick implements PartitionedEntity {
     }
 
     public List<Stick> applyNop(long currentTime) {
-        if (currentTime / scale == id / scale) {
+        if (getRescaleId(scale, currentTime) == getRescaleId(scale)) {
             return Collections.emptyList();
         } else {
             LinkedList<Stick> nops = new LinkedList<>();
             var last = this;
-            long currentId = currentTime - currentTime % scale;
+            long currentId = getRescaleId(scale, currentTime);
             while (last.getId() + scale <= currentId) {
                 nops.add(new Stick(last.getId() + scale,
                         last.getScale(),
