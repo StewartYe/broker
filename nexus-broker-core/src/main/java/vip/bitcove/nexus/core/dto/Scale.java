@@ -10,8 +10,8 @@ public enum Scale {
     MINUTE_30(1800_000, 960),
     HOUR(3600_000, 720),
     HOUR_4(14400_000, 360),
-    DAY(86400_000, 60),
-    WEEK(604800_000, 10),
+    DAY(86400_000, 180),
+    WEEK(604800_000, 60),
     ;
 
     private final long millis;
