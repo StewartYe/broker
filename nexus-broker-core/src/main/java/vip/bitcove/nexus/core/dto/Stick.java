@@ -2,13 +2,11 @@ package vip.bitcove.nexus.core.dto;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import lombok.extern.java.Log;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Data
 @Accessors(chain = true)
@@ -72,7 +70,17 @@ public class Stick implements PartitionedEntity {
     }
 
     public Stick rescale(long scale) {
-        return new Stick().setId(id - id % scale)
+        long temp_id = 0;
+        if( Scale.WEEK.getMillis() == scale) {
+            Calendar cl = Calendar.getInstance();
+            cl.setTimeInMillis(id);
+            cl.set(Calendar.DAY_OF_WEEK, 2);
+            temp_id  = cl.getTimeInMillis()  - cl.getTimeInMillis() % Scale.DAY.getMillis();
+        }else {
+            temp_id = id - id % scale;
+        }
+
+        return new Stick().setId(temp_id)
                 .setScale(scale)
                 .setOpen(open)
                 .setClose(close)
@@ -150,4 +158,6 @@ public class Stick implements PartitionedEntity {
     public String key() {
         return String.format("%d_%d", base, quote);
     }
+
 }
+
