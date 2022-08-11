@@ -120,7 +120,7 @@ public class Stick implements PartitionedEntity {
     }
 
     public Optional<Stick> apply(ClearingResult trade) {
-        if( getRescaleId(scale, trade.getTimestamp().getTime()) == getRescaleId(scale, id)) {
+        if( getRescaleId(scale, trade.getTimestamp().getTime()) == getRescaleId(scale)) {
             close = trade.getPrice();
             high = high.max(trade.getPrice());
             low = low.min(trade.getPrice());
