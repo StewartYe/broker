@@ -108,7 +108,6 @@ public class OrdersImpl implements Orders {
 
     @Override
     public Optional<PersistentOrder> apply(ClearingResult cr) {
-        System.out.println("json:"+ JSONObject.toJSONString(cr));
         var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
         if (order== null){
             return Optional.empty();
