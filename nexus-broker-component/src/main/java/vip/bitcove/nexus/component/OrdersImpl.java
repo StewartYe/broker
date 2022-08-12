@@ -1,5 +1,7 @@
 package vip.bitcove.nexus.component;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -106,6 +108,7 @@ public class OrdersImpl implements Orders {
 
     @Override
     public Optional<PersistentOrder> apply(ClearingResult cr) {
+        System.out.println("json:"+ JSONObject.toJSONString(cr));
         var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId()).setBase(cr.getBase()).setQuote(cr.getQuote());
         var oldLastCr = order.getLastCr();
         int records = 0;
