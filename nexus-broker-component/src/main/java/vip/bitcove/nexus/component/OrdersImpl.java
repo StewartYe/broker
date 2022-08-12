@@ -109,7 +109,11 @@ public class OrdersImpl implements Orders {
     @Override
     public Optional<PersistentOrder> apply(ClearingResult cr) {
         System.out.println("json:"+ JSONObject.toJSONString(cr));
-        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId()).setBase(cr.getBase()).setQuote(cr.getQuote());
+        var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
+        if (order== null){
+            return Optional.empty();
+        }
+        order.setBase(cr.getBase()).setQuote(cr.getQuote());
         var oldLastCr = order.getLastCr();
         int records = 0;
         if ( oldLastCr < cr.getId()) {
