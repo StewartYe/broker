@@ -10,7 +10,6 @@ import vip.bitcove.nexus.web.data.UserContext;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.Date;
 
 @Slf4j
 public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
@@ -27,12 +26,12 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String token = request.getHeader(PredefineHeaders.Token.getHeader());
         var user = credentials.verify(token);
-        if( user.isPresent()) {
+        if (user.isPresent()) {
             ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(user.get());
-        }else  {
-            if(!ObjectUtils.isEmpty(token)) {
+        } else {
+            if (!ObjectUtils.isEmpty(token)) {
                 var secretKey = openApiSecretRepository.findBySecretKey(token);
-                if(secretKey != null && secretKey.notExpired()) {
+                if (secretKey != null && secretKey.notExpired()) {
                     ((UserContext) request.getAttribute(KeyFormatter.userContextKey())).auth(secretKey.address);
                 }
             }

@@ -1,6 +1,5 @@
 # nexus-broker
 
-
 指令序列
 
 ```
@@ -43,7 +42,7 @@ TRANSFER_OUT | TRANSFER_IN =>
       user_id,currency,amount
      
 ```
-      
+
 二进制协议(通信双方一致):
 
 ```

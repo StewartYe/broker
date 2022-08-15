@@ -1,6 +1,5 @@
 package vip.bitcove.nexus.web.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +20,6 @@ import vip.bitcove.nexus.web.data.WsOutgoingMessage;
 import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
-import java.util.Date;
 import java.util.function.BiConsumer;
 
 @Slf4j
@@ -44,7 +42,6 @@ public class WebsocketController {
     Markets markets;
 
 
-
     private final ImmutableMap<Class<?>, BiConsumer<WsSession, Object>> handlers = ImmutableMap.of(
             WsIncomingMessage.Marketing.class, (s, o) -> {
                 var msg = (WsIncomingMessage.Marketing) o;
@@ -59,14 +56,14 @@ public class WebsocketController {
             WsIncomingMessage.Auth.class, (s, o) -> {
                 var msg = (WsIncomingMessage.Auth) o;
                 var pubkey = credentials.verify(msg.getCredential());
-                if(  pubkey.isPresent()) {
+                if (pubkey.isPresent()) {
                     broker.authorize(s.getSession().getId(), pubkey.get());
-                }else {
+                } else {
                     OpenApiSecret e = openApiSecretRepository.findBySecretKey(msg.getCredential());
-                    if(e != null && e.notExpired()) {
+                    if (e != null && e.notExpired()) {
 
                         broker.authorize(s.getSession().getId(), e.address);
-                    }else {
+                    } else {
                         throw new RuntimeException("websocket login error");
                     }
                 }

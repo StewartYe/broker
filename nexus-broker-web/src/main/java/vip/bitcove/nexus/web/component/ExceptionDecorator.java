@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.util.ObjectUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.HttpMediaTypeException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -38,7 +37,7 @@ public class ExceptionDecorator {
     @ExceptionHandler(CodeFormattedException.class)
     ResponsePayload<Void> handleWellKnownException(CodeFormattedException e) {
         String message = tryGetError(e.getErrorMsg());
-        if(!ObjectUtils.isEmpty(e.getParams())) {
+        if (!ObjectUtils.isEmpty(e.getParams())) {
             message = String.format(message, e.getParams().toArray());
         }
         return ResponsePayload.fail(message, e.getErrorMsg().getCode());

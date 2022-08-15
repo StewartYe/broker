@@ -15,6 +15,7 @@ public class CodeFormattedException extends RuntimeException {
 
     private ErrorMsg errorMsg;
     private List<String> params;
+
     public CodeFormattedException() {
 
     }

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
-
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -18,17 +17,17 @@ import java.math.RoundingMode;
 @Accessors(chain = true)
 public class Market {
 
-   // @ApiModelProperty(value = "当前价格", name = "current_price")
+    // @ApiModelProperty(value = "当前价格", name = "current_price")
     @JsonProperty("current_price")
     private String currentPrice = "0.0";
 
     //@ApiModelProperty("交易对")
-    private String symbol ;
+    private String symbol;
 
-   // @ApiModelProperty(value = "涨跌幅", name = "rate")
-    private String rate ="0.0";
+    // @ApiModelProperty(value = "涨跌幅", name = "rate")
+    private String rate = "0.0";
 
-  //  @ApiModelProperty("24h成交量")
+    //  @ApiModelProperty("24h成交量")
     private String amount = "0.0";
 
     @Column(name = "24h成交额")

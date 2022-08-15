@@ -62,8 +62,7 @@ public enum ErrorMsg {
     SCALE_ERROR(55, "精度太大", "decimals is too long", "精度错误"),
     KEY_EXPRIED(56, "api key 过期", "the api key is expired!", "api key 过期"),
     TIMESTAMP_ERROR(57, "时间戳格式错误", "the format of timestamp is error", "时间戳格式错误"),
-    REQUEST_EXIPIRED(58, "请求过期", "request(timestamp) is expired", "请求过期")
-    ;
+    REQUEST_EXIPIRED(58, "请求过期", "request(timestamp) is expired", "请求过期");
 
 
     final int code;

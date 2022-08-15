@@ -1,8 +1,6 @@
 package vip.bitcove.nexus.web.component;
 
-import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -10,8 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import vip.bitcove.nexus.component.MessageBroker;
 import vip.bitcove.nexus.component.MetaWatchdog;
-import vip.bitcove.nexus.component.TradingListener;
-import vip.bitcove.nexus.component.WrappedSession;
 import vip.bitcove.nexus.core.dto.*;
 import vip.bitcove.nexus.dao.repository.ClearingResultRepository;
 import vip.bitcove.nexus.web.data.WsOutgoingMessage;
@@ -44,7 +40,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
 
     @Scheduled(initialDelay = 500, fixedDelay = 5000)
     public void ping() {
-        sessions.values().forEach(s ->{
+        sessions.values().forEach(s -> {
             try {
                 s.getSession().getBasicRemote().sendPing(ByteBuffer.wrap("A".getBytes(StandardCharsets.UTF_8)));
             } catch (IOException e) {
@@ -72,14 +68,14 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             if (!ObjectUtils.isEmpty(sessions)) {
                 Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
                 OrderVO vo = OrderVO.valueOf(order, symbol);
-                if( cr != null) {
-                    if(cr.getRole().equals(Role.MAKER.getCode())){
+                if (cr != null) {
+                    if (cr.getRole().equals(Role.MAKER.getCode())) {
                         TradeVO tradeVO = new TradeVO(cr, symbol);
                         vo.setTrades(Arrays.asList(tradeVO));
-                    }else {
-                        if( vo.getStatus().equals(OrderStatus.FILLED.getCode()) || vo.getStatus().equals(OrderStatus.PARTIAL_FILLED.getCode())||vo.getStatus().equals(OrderStatus.CONDITIONAL_CANCELED.getCode())){
+                    } else {
+                        if (vo.getStatus().equals(OrderStatus.FILLED.getCode()) || vo.getStatus().equals(OrderStatus.PARTIAL_FILLED.getCode()) || vo.getStatus().equals(OrderStatus.CONDITIONAL_CANCELED.getCode())) {
                             var tradevos = new ArrayList<TradeVO>();
-                            for(ClearingResult c: makers){
+                            for (ClearingResult c : makers) {
                                 tradevos.add(new TradeVO(c, symbol));
                             }
                             vo.setTrades(tradevos);
@@ -89,11 +85,11 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
                 }
                 vo.setOrderId(blowfish.encryptLong(order.getId()));
                 vo.setSymbol(symbol.name());
-                sessions.forEach(session ->{
+                sessions.forEach(session -> {
                     session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
                 });
             }
-        }catch (Exception e) {
+        } catch (Exception e) {
             log.error("推送订单更新错误", e);
         }
     }
@@ -105,7 +101,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
             Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
             set.forEach(s -> s.write(WsOutgoingMessage.newStickOpenMessage(StickVo.from(stick, watchdog))));
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("推送开启stick错误", e);
         }
     }
@@ -115,7 +111,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         try {
             Topic topic = Topic.stickTopic(stick.key(), stick.getScale());
             var set = topics.getOrDefault(topic.getTopic(), Collections.emptySet());
-            set.forEach(s -> s.write(WsOutgoingMessage.newStickCloseMessage(StickVo.from(stick,watchdog))));
+            set.forEach(s -> s.write(WsOutgoingMessage.newStickCloseMessage(StickVo.from(stick, watchdog))));
         } catch (Exception e) {
             log.error("推送关闭stick错误", e);
         }
@@ -133,8 +129,8 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
                     set.forEach(s -> s.write(WsOutgoingMessage.newTradesMessage(trades)));
                 }
             }
-        }catch ( Exception e) {
-            log.error("推送实时成交错误",e);
+        } catch (Exception e) {
+            log.error("推送实时成交错误", e);
         }
     }
 
@@ -147,7 +143,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         {
             try {
                 s.write(WsOutgoingMessage.newDepthAndMarketMessage(dm));
-            }catch (Exception e) {
+            } catch (Exception e) {
                 log.error("推送盘口错误", e);
             }
         });

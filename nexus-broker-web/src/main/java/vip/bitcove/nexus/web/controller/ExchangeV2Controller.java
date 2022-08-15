@@ -56,12 +56,12 @@ public class ExchangeV2Controller extends BaseController {
     public ResponsePayload<Void> cancel(@PathVariable("symbol") String symbol,
                                         @PathVariable("orderId") String orderId,
                                         HttpServletRequest request) {
-        ResponsePayload<String> t =  exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
+        ResponsePayload<String> t = exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
                 tryGetUser(true).getPubkey(),
                 request);
-        if (t.getCode() == 200 ){
+        if (t.getCode() == 200) {
             return ResponsePayload.ok(null);
-        }else {
+        } else {
             return ResponsePayload.fail(t.getError(), t.getCode());
         }
     }
@@ -69,7 +69,7 @@ public class ExchangeV2Controller extends BaseController {
     @ApiOperation("一键撤单")
     @DeleteMapping("/order/{symbol}}")
     public ResponsePayload<Void> onePressCancel(@PathVariable("symbol") String symbol,
-                                        HttpServletRequest request) {
+                                                HttpServletRequest request) {
         exchangeService.onPressCancel(symbol,
                 tryGetUser(true).getPubkey());
         return ResponsePayload.ok(null);

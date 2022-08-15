@@ -31,8 +31,8 @@ public class WsSession extends WrappedSession<Session> {
                 getSession().close();
             } catch (IOException ignore) {
             }
-        }catch (Exception ex) {
-            log.debug("push error",ex);
+        } catch (Exception ex) {
+            log.debug("push error", ex);
         }
     }
 }

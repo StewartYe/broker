@@ -3,7 +3,6 @@ package vip.bitcove.nexus.component;
 import lombok.extern.slf4j.Slf4j;
 import vip.bitcove.nexus.core.dto.*;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,7 +28,7 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
         var wrapped = sessions.remove(sessionId);
         if (wrapped != null) {
             if (wrapped.getIdentity() != null) {
-                authorizedSessions.computeIfPresent(wrapped.getIdentity(),(p,set) ->{
+                authorizedSessions.computeIfPresent(wrapped.getIdentity(), (p, set) -> {
                     set.remove(wrapped);
                     return set;
                 });
@@ -52,13 +51,13 @@ public abstract class MessageBroker<S extends WrappedSession<?>> {
         var session = sessions.get(sessionId);
         if (session != null) {
             session.attach(pubkey);
-           // authorizedSessions.put(pubkey, session);
+            // authorizedSessions.put(pubkey, session);
             authorizedSessions.compute(pubkey, (p, set) -> {
-                if(set == null) {
+                if (set == null) {
                     var init = new CopyOnWriteArraySet<S>();
                     init.add(session);
                     return init;
-                }else {
+                } else {
                     set.add(session);
                     return set;
                 }

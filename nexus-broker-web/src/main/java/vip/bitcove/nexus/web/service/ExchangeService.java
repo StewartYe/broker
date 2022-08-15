@@ -18,10 +18,16 @@ import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.SubmitOrderPO;
 import vip.bitcove.nexus.web.data.po.openapi.DeleteOrderPO;
-import vip.bitcove.nexus.web.data.vo.*;
+import vip.bitcove.nexus.web.data.vo.AccountVO;
+import vip.bitcove.nexus.web.data.vo.OrderVO;
+import vip.bitcove.nexus.web.data.vo.StickVo;
+import vip.bitcove.nexus.web.data.vo.TradeVO;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
@@ -81,7 +87,7 @@ public class ExchangeService {
         var sticks = markets.getDailyIndex();
         List<Market> vos = new LinkedList<>();
         sticks.values().forEach(i -> {
-            if(symbol.getBase() == i.getBase() && symbol.getQuote() == i.getQuote()){
+            if (symbol.getBase() == i.getBase() && symbol.getQuote() == i.getQuote()) {
                 Market.valueOf(i, symbol);
             }
         });
@@ -121,10 +127,10 @@ public class ExchangeService {
     }
 
     public ResponsePayload<String> cancel(DeleteOrderPO po,
-                                        String userPubkey,
-                                        HttpServletRequest request) {
+                                          String userPubkey,
+                                          HttpServletRequest request) {
         String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
-        if(StringUtils.isEmpty(signature)){
+        if (StringUtils.isEmpty(signature)) {
             signature = DEFAULT_SIGNATURE;
         }
         String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
@@ -136,21 +142,21 @@ public class ExchangeService {
     }
 
     public ResponsePayload<String> cancel(String[] ids,
-                                        String symbol,
-                                        String userPubkey,
-                                        HttpServletRequest request) {
+                                          String symbol,
+                                          String userPubkey,
+                                          HttpServletRequest request) {
         String signature = request.getHeader(PredefineHeaders.Signature.getHeader());
-        if(StringUtils.isEmpty(signature)){
+        if (StringUtils.isEmpty(signature)) {
             signature = DEFAULT_SIGNATURE;
         }
         String nonce = request.getHeader(PredefineHeaders.Nonce.getHeader());
         nonce = nonce == null ? "0" : nonce;
         Symbol s = watchdog.symbol(symbol)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
-        for(String id: ids) {
+        for (String id : ids) {
             try {
                 cancel(blowfish.decryptToLong(id.trim()), userPubkey, s, signature, nonce);
-            }catch (Exception e) {
+            } catch (Exception e) {
                 log.error("批量撤单失败", e);
             }
         }
@@ -160,9 +166,9 @@ public class ExchangeService {
     public void cancel(Long orderId,
                        String userPubkey,
                        Symbol symbol,
-                        String signature,
+                       String signature,
                        String nonce
-                        ) {
+    ) {
 
         Command command = Command.buildCancelOrder(orderId, userPubkey, symbol, signature, Integer.valueOf(nonce));
         orders.cancel(command);
@@ -180,8 +186,8 @@ public class ExchangeService {
         var detail = getTrades(orderId, s);
         vo.setOrderId(blowfish.encryptLong(order.getId()));
         vo.setTrades(detail.stream().filter(t -> t.getStatus() == OrderStatus.FILLED.getCode()
-                                            || t.getStatus() == OrderStatus.CONDITIONAL_CANCELED.getCode()
-                                            || t.getStatus() == OrderStatus.PARTIAL_FILLED.getCode()).map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
+                || t.getStatus() == OrderStatus.CONDITIONAL_CANCELED.getCode()
+                || t.getStatus() == OrderStatus.PARTIAL_FILLED.getCode()).map(d -> new TradeVO(d, s)).collect(Collectors.toList()));
         return ResponsePayload.ok(vo);
     }
 
@@ -190,14 +196,14 @@ public class ExchangeService {
         List<ClearingResult> results = new ArrayList<>();
         var detail = clearingService.queryByOrderId(symbol, orderId);
 
-        for(ClearingResult cr: detail) {
-            if( cr.getRole() == Role.MAKER.getCode()){
+        for (ClearingResult cr : detail) {
+            if (cr.getRole() == Role.MAKER.getCode()) {
                 results.add(cr);
-            }else {
-                if(cr.getStatus() == OrderStatus.FILLED.getCode()
+            } else {
+                if (cr.getStatus() == OrderStatus.FILLED.getCode()
                         || cr.getStatus() == OrderStatus.CONDITIONAL_CANCELED.getCode()
-                        || cr.getStatus() == OrderStatus.PARTIAL_FILLED.getCode()){
-                    var makers = clearingService.queryByEventId(symbol,cr.getEventId());
+                        || cr.getStatus() == OrderStatus.PARTIAL_FILLED.getCode()) {
+                    var makers = clearingService.queryByEventId(symbol, cr.getEventId());
                     makers.remove(makers.size() - 1);
                     results.addAll(makers);
                 }
@@ -215,7 +221,7 @@ public class ExchangeService {
         orders.forEach(o -> {
             try {
                 cancel(o.getId(), userId, s, DEFAULT_SIGNATURE, "0");
-            }catch (Exception e) {
+            } catch (Exception e) {
                 log.error("批量撤单错误", e);
             }
         });
@@ -233,7 +239,7 @@ public class ExchangeService {
         long from = 0L;
         if ("0".equals(from1)) {
             from = Long.MAX_VALUE;
-        }else {
+        } else {
             from = blowfish.decryptToLong(from1);
         }
         Symbol s = watchdog.symbol(symbol).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));

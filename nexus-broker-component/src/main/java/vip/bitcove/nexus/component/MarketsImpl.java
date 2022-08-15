@@ -1,6 +1,5 @@
 package vip.bitcove.nexus.component;
 
-import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.ImmutableList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +14,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -66,14 +64,14 @@ public class MarketsImpl implements Markets {
     public Map<String, Stick> getDailyIndex() {
         try {
             var r = new HashMap<String, Stick>();
-            for(String key: indices.keySet()) {
+            for (String key : indices.keySet()) {
                 var si = indices.get(key);
-                if(si != null && !si.isEmpty()) {
+                if (si != null && !si.isEmpty()) {
                     r.put(key, si.getDailyIndex());
                 }
             }
             return r;
-        }catch (Exception e) {
+        } catch (Exception e) {
             log.error("error", e);
             return new HashMap<>();
         }
@@ -114,7 +112,7 @@ public class MarketsImpl implements Markets {
     public Optional<Long> getRecentId(String symbol) {
         try {
             return Optional.ofNullable(indices.get(symbol).sticks.get(Scale.MINUTE).peekLast()).map(Stick::getLastCr);
-        }catch (Exception e) {
+        } catch (Exception e) {
             return Optional.of(0L);
         }
     }

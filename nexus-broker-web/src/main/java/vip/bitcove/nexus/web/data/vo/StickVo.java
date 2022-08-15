@@ -6,8 +6,6 @@ import org.springframework.beans.BeanUtils;
 import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.Scale;
 import vip.bitcove.nexus.core.dto.Stick;
-import vip.bitcove.nexus.core.dto.Symbol;
-import vip.bitcove.nexus.dao.repository.SymbolRepository;
 
 import java.math.BigDecimal;
 

@@ -17,28 +17,27 @@ public class HMAC {
      */
 
     private static final String KEY_MAC_SHA256 = "HmacSHA256";
- 
+
     private static final String CHARSET_UTF8 = "UTF-8";
- 
+
     /*
         使用 HmacSha1 加密
      */
     public static String hmacSha256Encrypt(String encryptText, String encryptKey) throws Exception {
         byte[] text = encryptText.getBytes(CHARSET_UTF8);
         byte[] keyData = encryptKey.getBytes(CHARSET_UTF8);
- 
+
         SecretKeySpec secretKey = new SecretKeySpec(keyData, KEY_MAC_SHA256);
         Mac mac = Mac.getInstance(secretKey.getAlgorithm());
         mac.init(secretKey);
         return byte2hex(mac.doFinal(text));
     }
- 
+
     //二行制转字符串
-    public static String byte2hex(byte[] b)
-    {
+    public static String byte2hex(byte[] b) {
         StringBuilder hs = new StringBuilder();
         String stmp;
-        for (int n = 0; b!=null && n < b.length; n++) {
+        for (int n = 0; b != null && n < b.length; n++) {
             stmp = Integer.toHexString(b[n] & 0XFF);
             if (stmp.length() == 1)
                 hs.append('0');
@@ -46,5 +45,5 @@ public class HMAC {
         }
         return hs.toString().toUpperCase();
     }
- 
+
 }

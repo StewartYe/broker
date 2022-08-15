@@ -36,10 +36,10 @@ public class MakerSubmitOrderPO {
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return this.amount.stripTrailingZeros().toPlainString() + "," +
                 this.price.stripTrailingZeros().toPlainString() + "," +
-                this.symbol +","+
+                this.symbol + "," +
                 this.type.toString();
     }
 }

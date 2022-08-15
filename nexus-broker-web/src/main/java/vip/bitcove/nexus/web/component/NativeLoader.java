@@ -55,8 +55,8 @@ public class NativeLoader {
                     .supportedFileAttributeViews()
                     .contains("posix");
         } catch (FileSystemNotFoundException
-                | ProviderNotFoundException
-                | SecurityException e) {
+                 | ProviderNotFoundException
+                 | SecurityException e) {
             return false;
         }
     }

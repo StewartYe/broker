@@ -15,7 +15,6 @@ import vip.bitcove.nexus.web.data.po.openapi.MakerSubmitOrderPO;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.security.Timestamp;
 import java.util.*;
 
 @Slf4j
@@ -30,7 +29,7 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String uri = request.getRequestURI();
-        if(uri.contains("kline")
+        if (uri.contains("kline")
                 || uri.contains("symbols")
                 || uri.contains("depth")) {
             return true;
@@ -55,10 +54,10 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         signElements.add(uri);
         String body = wrapper.getBody();
         if (!StringUtils.isEmpty(body)) {
-            if(body.startsWith("[") && body.endsWith("]")){
+            if (body.startsWith("[") && body.endsWith("]")) {
                 List<MakerSubmitOrderPO> pos = JSONObject.parseArray(body, MakerSubmitOrderPO.class);
-                pos.forEach(p-> signElements.add(p.toString()));
-            }else {
+                pos.forEach(p -> signElements.add(p.toString()));
+            } else {
                 HashMap<String, Object> map = JSONObject.parseObject(body, HashMap.class);
                 List<String> keys = new ArrayList<>(map.keySet());
                 Collections.sort(keys);
@@ -86,15 +85,15 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
     }
 
 
-    private void checkTimestamp(String xTimestamp){
+    private void checkTimestamp(String xTimestamp) {
 
         Long x = 0L;
         try {
             x = Long.valueOf(xTimestamp);
-        }catch (NumberFormatException e) {
+        } catch (NumberFormatException e) {
             throw new CodeFormattedException(ErrorMsg.TIMESTAMP_ERROR);
         }
-        Long now = new Date().getTime()/1000;
+        Long now = new Date().getTime() / 1000;
         if (Math.abs(now - x) > 10) {
             throw new CodeFormattedException(ErrorMsg.REQUEST_EXIPIRED);
         }

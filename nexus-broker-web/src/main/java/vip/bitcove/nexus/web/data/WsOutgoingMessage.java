@@ -6,7 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
-import vip.bitcove.nexus.core.dto.Depth;
 import vip.bitcove.nexus.core.dto.DepthAndMarket;
 import vip.bitcove.nexus.core.dto.Stick;
 import vip.bitcove.nexus.web.data.vo.OrderVO;

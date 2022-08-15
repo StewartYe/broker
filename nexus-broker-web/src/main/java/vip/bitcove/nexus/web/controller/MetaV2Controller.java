@@ -1,12 +1,11 @@
 package vip.bitcove.nexus.web.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import net.bytebuddy.utility.RandomString;
-import org.apache.ibatis.annotations.Delete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
+import vip.bitcove.nexus.core.dto.Market;
 import vip.bitcove.nexus.core.dto.OpenApiSecret;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
@@ -19,7 +18,6 @@ import vip.bitcove.nexus.web.data.ResponsePayload;
 import vip.bitcove.nexus.web.data.po.SignPO;
 import vip.bitcove.nexus.web.data.po.openapi.GenerateKeyPo;
 import vip.bitcove.nexus.web.data.vo.CurrencyVO;
-import vip.bitcove.nexus.core.dto.Market;
 import vip.bitcove.nexus.web.data.vo.SymbolVO;
 import vip.bitcove.nexus.web.service.ExchangeService;
 
@@ -58,8 +56,8 @@ public class MetaV2Controller extends BaseController {
         if (exc != null) {
             String s = exc.getAppSecret();
             char first = s.charAt(0);
-            char last = s.charAt(s.length()-1);
-            String xs = first +"**************" +last;
+            char last = s.charAt(s.length() - 1);
+            String xs = first + "**************" + last;
             exc.setAppSecret(xs);
         }
         return ResponsePayload.ok(exc);
@@ -80,18 +78,18 @@ public class MetaV2Controller extends BaseController {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
         var exchaner = openApiSecretRepository.findByAddress(po.getPubkey());
-        if( exchaner ==  null) {
+        if (exchaner == null) {
             exchaner = new OpenApiSecret().setAddress(po.getPubkey());
         }
         exchaner.setAppSecret(RandomString.make(16));
-        Calendar cld= Calendar.getInstance();
+        Calendar cld = Calendar.getInstance();
         cld.setTime(new Date());
-        if (po.effectiveDays >0) {
+        if (po.effectiveDays > 0) {
             cld.add(Calendar.DATE, po.effectiveDays);
             exchaner.setExpireAt(cld.getTime());
-        }else if (po.effectiveDays == 0) {
-            return ResponsePayload.fail("effective days can't be 0",0);
-        }else {
+        } else if (po.effectiveDays == 0) {
+            return ResponsePayload.fail("effective days can't be 0", 0);
+        } else {
             exchaner.setExpireAt(null);
         }
         exchaner = openApiSecretRepository.save(exchaner);

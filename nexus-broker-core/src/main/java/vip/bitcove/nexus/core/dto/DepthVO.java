@@ -9,12 +9,12 @@ import java.util.List;
 @Data
 @Accessors(chain = true)
 public class DepthVO {
-    int depth =32;
+    int depth = 32;
     List<String[]> asks = new ArrayList<>();
     List<String[]> bids = new ArrayList<>();
     String symbol;
 
-    public static DepthVO  from(Depth depth, Symbol symbol) {
+    public static DepthVO from(Depth depth, Symbol symbol) {
         DepthVO vo = new DepthVO();
         vo.setSymbol(symbol.name())
                 .setDepth(depth.getDepth())

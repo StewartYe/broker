@@ -3,7 +3,10 @@ package vip.bitcove.nexus.core.dto;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Table;
 import java.util.Date;
 
 @Data
@@ -23,7 +26,7 @@ public class OpenApiSecret {
     public Date expireAt;
 
     public boolean notExpired() {
-        return expireAt == null ||expireAt.after(new Date());
+        return expireAt == null || expireAt.after(new Date());
     }
 
     public boolean expired() {

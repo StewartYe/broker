@@ -38,13 +38,13 @@ public class NewestTradesCacheImpl implements NewestTradesCache {
 
         clearingResult.stream().filter(c -> c.getRole() == Role.MAKER.getCode())
                 .filter(c -> c.getBaseDelta().compareTo(BigDecimal.ZERO) != 0).forEach(c -> {
-            CircularFifoQueue<TradeVO> queue = map.get(symbol.name());
-            if (queue == null) {
-                queue = new CircularFifoQueue<>(100);
-                map.put(symbol.name(), queue);
-            }
-            map.get(symbol.name()).offer(new TradeVO(c, symbol));
-        });
+                    CircularFifoQueue<TradeVO> queue = map.get(symbol.name());
+                    if (queue == null) {
+                        queue = new CircularFifoQueue<>(100);
+                        map.put(symbol.name(), queue);
+                    }
+                    map.get(symbol.name()).offer(new TradeVO(c, symbol));
+                });
 
     }
 

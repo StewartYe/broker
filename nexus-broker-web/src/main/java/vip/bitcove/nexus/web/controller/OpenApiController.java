@@ -51,7 +51,7 @@ public class OpenApiController extends BaseController {
                                              HttpServletRequest request) {
         String[] ids = orderId.split("|");
         String pubkey = tryGetUser(true).getPubkey();
-        exchangeService.cancel(ids,symbol,pubkey,request);
+        exchangeService.cancel(ids, symbol, pubkey, request);
         return ResponsePayload.ok(null);
     }
 
@@ -61,12 +61,11 @@ public class OpenApiController extends BaseController {
     public ResponsePayload<List<String>> batchPlace(@RequestBody List<MakerSubmitOrderPO> po) {
         List<String> res = new LinkedList<>();
         var pubkey = tryGetUser(true).getPubkey();
-        po.forEach(p ->{
+        po.forEach(p -> {
             try {
                 var id = exchangeService.place(p.toSubmitOrderPO(), pubkey);
                 res.add(id);
-            }catch (Exception e)
-            {
+            } catch (Exception e) {
                 log.error("批量挂单失败", e);
             }
         });
@@ -76,8 +75,8 @@ public class OpenApiController extends BaseController {
     @ApiOperation("撤单")
     @DeleteMapping("/order/{symbol}/{orderId}")
     public ResponsePayload<String> cancel(@PathVariable("symbol") String symbol,
-                                        @PathVariable("orderId") String orderId,
-                                        HttpServletRequest request) {
+                                          @PathVariable("orderId") String orderId,
+                                          HttpServletRequest request) {
         return exchangeService.cancel(new DeleteOrderPO().setOrderId(orderId).setSymbol(symbol),
                 tryGetUser(true).getPubkey(),
                 request);
@@ -104,8 +103,8 @@ public class OpenApiController extends BaseController {
     @GetMapping("/orders/{symbol}")
     @ApiOperation("分页委托")
     public ResponsePayload<List<OrderVO>> query1(@PathVariable("symbol") String symbol,
-                                                @RequestParam("size") int size,
-                                                 @RequestParam("from") String  from,
+                                                 @RequestParam("size") int size,
+                                                 @RequestParam("from") String from,
                                                  @RequestParam("pending") boolean pending) {
         String pubkey = tryGetUser(true).getPubkey();
         return exchangeService.query(symbol, from, size, pending, pubkey);

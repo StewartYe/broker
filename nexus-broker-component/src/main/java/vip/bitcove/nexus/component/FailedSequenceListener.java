@@ -10,7 +10,6 @@ import vip.bitcove.nexus.dao.repository.SequenceRepository;
 import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Slf4j
@@ -37,15 +36,15 @@ public class FailedSequenceListener {
     @Scheduled(initialDelay = 1000, fixedDelay = 10000)
     private void handle() {
 
-            Long lastSeqId = getLastFailedSequenceId();
-            List<Sequence> sequences = sequenceRepository.findFailed(lastSeqId, pageSize);
+        Long lastSeqId = getLastFailedSequenceId();
+        List<Sequence> sequences = sequenceRepository.findFailed(lastSeqId, pageSize);
 
-            if (!sequences.isEmpty()) {
-                var handleSuccess = handleOrderReject(sequences);
-                if(handleSuccess){
-                    updateLastFailedSequenceId(sequences.get(sequences.size() - 1).getId());
-                }
+        if (!sequences.isEmpty()) {
+            var handleSuccess = handleOrderReject(sequences);
+            if (handleSuccess) {
+                updateLastFailedSequenceId(sequences.get(sequences.size() - 1).getId());
             }
+        }
     }
 
     private void updateLastFailedSequenceId(Long lastFailedSequenceId) {

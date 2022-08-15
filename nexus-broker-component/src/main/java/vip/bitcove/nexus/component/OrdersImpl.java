@@ -1,7 +1,5 @@
 package vip.bitcove.nexus.component;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -109,13 +107,13 @@ public class OrdersImpl implements Orders {
     @Override
     public Optional<PersistentOrder> apply(ClearingResult cr) {
         var order = orderRepository.retrieve(cr.getBase(), cr.getQuote(), cr.getOrderId());
-        if (order== null){
+        if (order == null) {
             return Optional.empty();
         }
         order.setBase(cr.getBase()).setQuote(cr.getQuote());
         var oldLastCr = order.getLastCr();
         int records = 0;
-        if ( oldLastCr < cr.getId()) {
+        if (oldLastCr < cr.getId()) {
             order.setMatchedBaseAmount(order.getMatchedBaseAmount().add(cr.getBaseDelta().abs()))
                     .setMatchedQuoteAmount(order.getMatchedQuoteAmount().add(cr.getQuoteDelta().abs()))
                     .setStatus(cr.getStatus())
@@ -123,7 +121,7 @@ public class OrdersImpl implements Orders {
                     .setBaseFee(order.getBaseFee().add(cr.getBaseCharge()))
                     .setQuoteFee(order.getQuoteFee().add(cr.getQuoteCharge()));
             records = orderRepository.update(order);
-            if(records == 0) {
+            if (records == 0) {
                 return apply(cr);
             }
         }

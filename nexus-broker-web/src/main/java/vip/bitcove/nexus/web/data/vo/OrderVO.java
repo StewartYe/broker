@@ -86,8 +86,8 @@ public class OrderVO {
                 .setStatus(order.getStatus())
                 .setCreateTimestamp(order.getTimestamp().getTime() / 1000)
                 .setSymbol(order.getSymbol());
-        if( order.getOrderType() == OrderType.ASK_LIMIT.askOrBid()) {
-            vo.setFee( order.getQuoteFee().stripTrailingZeros().toPlainString());
+        if (order.getOrderType() == OrderType.ASK_LIMIT.askOrBid()) {
+            vo.setFee(order.getQuoteFee().stripTrailingZeros().toPlainString());
             vo.setFeeUnit(symbol.getQuoteName());
         } else {
             vo.setFee(order.getBaseFee().stripTrailingZeros().toPlainString());

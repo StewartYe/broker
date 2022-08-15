@@ -119,10 +119,10 @@ public class TradingListener {
                 return;
             }
             for (var cr : crs) {
-                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order, cr,MAKERS.get(symbol) ));
+                orders.apply(cr).ifPresent(order -> messageBroker.onOrderUpdate(order, cr, MAKERS.get(symbol)));
                 if (cr.getRole().equals(Role.MAKER.getCode())) {
                     MAKERS.get(symbol).add(cr);
-                }else {
+                } else {
                     MAKERS.get(symbol).clear();
                 }
                 var delta = markets.applyOnTrade(cr);

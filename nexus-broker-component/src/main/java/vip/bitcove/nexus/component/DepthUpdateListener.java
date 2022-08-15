@@ -10,12 +10,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import vip.bitcove.nexus.core.dto.*;
-import vip.bitcove.nexus.core.exception.CodeFormattedException;
-import vip.bitcove.nexus.core.exception.ErrorMsg;
 
 import javax.annotation.PostConstruct;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -83,8 +79,8 @@ public class DepthUpdateListener {
             if (!ObjectUtils.isEmpty(s)) {
                 depth = JSONObject.parseObject(s, Depth.class);
             }
-            var dm = new DepthAndMarket(depth == null? DepthVO.defaultVo(symbol): DepthVO.from(depth, symbol),
-                                    market == null? Market.defaultObj(symbol): market);
+            var dm = new DepthAndMarket(depth == null ? DepthVO.defaultVo(symbol) : DepthVO.from(depth, symbol),
+                    market == null ? Market.defaultObj(symbol) : market);
             Topic topic = Topic.depthTopic(depth.key(), dm.getDepth().getDepth());
             messageBroker.onDepthAndMarketUpdate(dm, topic);
         } catch (Exception e) {
@@ -96,7 +92,7 @@ public class DepthUpdateListener {
     private Market getMarket(Symbol symbol) {
 
         var stick = markets.getDailyIndex().get(symbol.key());
-        if(stick == null){
+        if (stick == null) {
             return null;
         }
         Market m = Market.valueOf(stick, symbol);

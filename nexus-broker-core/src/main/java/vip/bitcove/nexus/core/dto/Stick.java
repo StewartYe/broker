@@ -2,11 +2,13 @@ package vip.bitcove.nexus.core.dto;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
-import lombok.extern.java.Log;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Optional;
 
 @Data
 @Accessors(chain = true)
@@ -101,26 +103,21 @@ public class Stick implements PartitionedEntity {
     }
 
     private long getRescaleId(long scale) {
-       return getRescaleId(scale, this.id);
+        return getRescaleId(scale, this.id);
     }
 
     private static long getRescaleId(long scale, long sid) {
         long temp_id = 0;
-        if( Scale.WEEK.getMillis()== scale) {
-            Calendar cl = Calendar.getInstance();
-            cl.setTimeInMillis(sid);
-            cl.set(cl.get(Calendar.YEAR), cl.get(Calendar.MONTH),cl.get(Calendar.DAY_OF_MONTH), 0, 0 ,0);
-            cl.setFirstDayOfWeek(Calendar.MONDAY);
-            cl.set(Calendar.DAY_OF_WEEK, cl.getFirstDayOfWeek()+1);
-            temp_id  = cl.getTimeInMillis()  - cl.getTimeInMillis() % Scale.DAY.getMillis();
-        }else {
+        if (Scale.WEEK.getMillis() == scale) {
+            temp_id = sid - sid % scale - Scale.DAY.getMillis() * 3;
+        } else {
             temp_id = sid - sid % scale;
         }
         return temp_id;
     }
 
     public Optional<Stick> apply(ClearingResult trade) {
-        if( getRescaleId(scale, trade.getTimestamp().getTime()) == getRescaleId(scale)) {
+        if (getRescaleId(scale, trade.getTimestamp().getTime()) == getRescaleId(scale)) {
             close = trade.getPrice();
             high = high.max(trade.getPrice());
             low = low.min(trade.getPrice());
