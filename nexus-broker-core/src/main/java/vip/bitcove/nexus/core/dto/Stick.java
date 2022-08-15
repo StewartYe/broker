@@ -49,6 +49,8 @@ public class Stick implements PartitionedEntity {
 
     @Transient
     private long scale;
+    @Transient
+    private boolean rescaled = false;
 
     public Stick() {
     }
@@ -59,6 +61,7 @@ public class Stick implements PartitionedEntity {
 
     public Stick(long id, long scale, BigDecimal open, BigDecimal amount, int base, int quote, long lastCr) {
         this.id = getRescaleId(scale, id);
+        this.rescaled = true;
         this.scale = scale;
         this.open = open;
         this.amount = amount;
@@ -83,7 +86,7 @@ public class Stick implements PartitionedEntity {
                 .setVol(vol)
                 .setBase(base)
                 .setQuote(quote)
-                .setLastCr(lastCr);
+                .setLastCr(lastCr).setRescaled(true);
     }
 
     public Optional<Stick> fold(Stick stick) {
@@ -103,6 +106,9 @@ public class Stick implements PartitionedEntity {
     }
 
     private long getRescaleId(long scale) {
+        if( Scale.WEEK.getMillis() == this.scale && rescaled) {
+            return this.getId();
+        }
         return getRescaleId(scale, this.id);
     }
 
