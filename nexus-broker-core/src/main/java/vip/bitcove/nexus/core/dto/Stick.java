@@ -49,8 +49,6 @@ public class Stick implements PartitionedEntity {
 
     @Transient
     private long scale;
-    @Transient
-    private boolean rescaled = false;
 
     public Stick() {
     }
@@ -61,7 +59,6 @@ public class Stick implements PartitionedEntity {
 
     public Stick(long id, long scale, BigDecimal open, BigDecimal amount, int base, int quote, long lastCr) {
         this.id = getRescaleId(scale, id);
-        this.rescaled = true;
         this.scale = scale;
         this.open = open;
         this.amount = amount;
@@ -86,7 +83,7 @@ public class Stick implements PartitionedEntity {
                 .setVol(vol)
                 .setBase(base)
                 .setQuote(quote)
-                .setLastCr(lastCr).setRescaled(true);
+                .setLastCr(lastCr);
     }
 
     public Optional<Stick> fold(Stick stick) {
@@ -106,16 +103,18 @@ public class Stick implements PartitionedEntity {
     }
 
     private long getRescaleId(long scale) {
-        if( Scale.WEEK.getMillis() == this.scale && rescaled) {
-            return this.getId();
-        }
         return getRescaleId(scale, this.id);
     }
 
-    private static long getRescaleId(long scale, long sid) {
+    public static long getRescaleId(long scale, long sid) {
         long temp_id = 0;
         if (Scale.WEEK.getMillis() == scale) {
-            temp_id = sid - sid % scale - Scale.DAY.getMillis() * 3;
+            long offset = sid % scale;
+            if (offset < Scale.DAY.getMillis() * 4) {
+                temp_id = sid - offset - Scale.DAY.getMillis() * 3;
+            } else {
+                temp_id = sid - offset + Scale.DAY.getMillis() * 4;
+            }
         } else {
             temp_id = sid - sid % scale;
         }
@@ -170,6 +169,10 @@ public class Stick implements PartitionedEntity {
     @Override
     public String key() {
         return String.format("%d_%d", base, quote);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Stick.getRescaleId(Scale.WEEK.getMillis(), 1658102400000L));
     }
 
 }
