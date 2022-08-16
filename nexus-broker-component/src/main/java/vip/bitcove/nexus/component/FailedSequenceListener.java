@@ -70,7 +70,9 @@ public class FailedSequenceListener {
                     //挂单失败处理
                     PersistentOrder order = new PersistentOrder().setUserId(command.getUserId())
                             .setId(command.getOrderId())
-                            .setStatus(OrderStatus.REJECT.getCode()).setBase(command.getBase()).setQuote(command.getQuote());
+                            .setStatus(OrderStatus.REJECT.getCode())
+                            .setBase(command.getBase())
+                            .setQuote(command.getQuote());
                     persistentOrderRepository.delete(command.getBase(), command.getQuote(), command.getOrderId());
                     messageBroker.onOrderUpdate(order, null, new ArrayList<ClearingResult>());
                 }
