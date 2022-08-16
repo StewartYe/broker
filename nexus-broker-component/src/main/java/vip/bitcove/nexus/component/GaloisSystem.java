@@ -1,14 +1,16 @@
 package vip.bitcove.nexus.component;
 
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.component.channel.ExChannel;
-import vip.bitcove.nexus.core.dto.Command;
-import vip.bitcove.nexus.core.dto.CoreExchangeFee;
-import vip.bitcove.nexus.core.dto.CoreProvingPerfIndex;
+import vip.bitcove.nexus.core.dto.*;
+
+import java.util.Optional;
 
 @Component
+@Slf4j
 public class GaloisSystem {
 
     @Autowired(required = false)
@@ -26,5 +28,15 @@ public class GaloisSystem {
                 .thenApply(e -> e.decode(CoreProvingPerfIndex.class)).get();
     }
 
+    @SneakyThrows
+    public Optional<CoreOrder> getOrder(long orderId, Symbol s) {
+        try {
+            var coreOrder = channel.request(Command.buildQueryOrder(orderId,s)).thenApply(e ->e.decode(CoreOrder.class)).get();
+            return Optional.ofNullable(coreOrder);
+        }catch (Exception e) {
+            log.error("查询订单状态错误",e);
+            return Optional.empty();
+        }
+    }
 }
 

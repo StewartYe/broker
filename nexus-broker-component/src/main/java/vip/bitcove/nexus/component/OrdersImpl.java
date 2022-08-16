@@ -32,6 +32,12 @@ public class OrdersImpl implements Orders {
     @Autowired
     private ExChannel exChannel;
 
+    @Autowired
+    GaloisSystem galoisSystem;
+
+    @Autowired
+    MetaWatchdog watchdog;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Pair<PersistentOrder, Sequence> place(Command command) {
@@ -61,6 +67,11 @@ public class OrdersImpl implements Orders {
             throw new CodeFormattedException(ErrorMsg.ORDER_NOT_FOUND);
         }
         if (order.getStatus() == OrderStatus.CANCELED.getCode() || order.getStatus() == OrderStatus.FILLED.getCode()) {
+            throw new CodeFormattedException(ErrorMsg.ORDER_STATUS_ERROR);
+        }
+        Symbol symbol = watchdog.symbol(command.getBase(), command.getQuote()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+        var coreOrder = galoisSystem.getOrder(command.getOrderId(), symbol);
+        if ( coreOrder.isEmpty()) {
             throw new CodeFormattedException(ErrorMsg.ORDER_STATUS_ERROR);
         }
         Sequence sequence = new Sequence()

@@ -26,7 +26,6 @@ spring:
     host: 127.0.0.1
     port: 6379
     timeout: 20000
-    password: 12345678
     jedis:
       pool:
         max-active: 100

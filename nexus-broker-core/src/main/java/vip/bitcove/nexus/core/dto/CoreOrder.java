@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 public class CoreOrder {
 
     private Long id;
-    private String user;
+    private byte[] user;
     private BigDecimal price;
     private BigDecimal unfilled;
 }
