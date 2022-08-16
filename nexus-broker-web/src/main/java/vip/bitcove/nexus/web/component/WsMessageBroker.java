@@ -115,7 +115,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
         } catch (Exception e) {
             log.error("推送关闭stick错误", e);
         }
-
     }
 
     @Override
@@ -136,8 +135,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
 
     @Override
     public void onDepthAndMarketUpdate(DepthAndMarket dm, Topic topic) {
-
-
         var set = topics.getOrDefault(topic.getTopic(), Collections.emptyNavigableSet());
         set.forEach(s ->
         {
