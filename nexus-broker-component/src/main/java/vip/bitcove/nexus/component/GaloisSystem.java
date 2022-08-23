@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.component;
 
+import com.alibaba.fastjson.JSONObject;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +43,10 @@ public class GaloisSystem {
     @SneakyThrows
     public CoreScanedInfo getScanedInfo() {
         return channel.request(Command.buildQueryScanedHeight())
-                .thenApply(e -> e.decode(CoreScanedInfo.class)).get();
+                .thenApply(e ->{
+                    System.out.println("------"+JSONObject.toJSONString(e));
+                    return e.decode(CoreScanedInfo.class);
+                } ).get();
     }
 }
 
