@@ -38,5 +38,11 @@ public class GaloisSystem {
             return Optional.empty();
         }
     }
+
+    @SneakyThrows
+    public CoreScanedInfo getScanedInfo() {
+        return channel.request(Command.buildQueryScanedHeight())
+                .thenApply(e -> e.decode(CoreScanedInfo.class)).get();
+    }
 }
 
