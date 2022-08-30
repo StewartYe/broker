@@ -23,6 +23,7 @@ import vip.bitcove.nexus.web.service.ExchangeService;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
 @Slf4j
@@ -116,9 +117,9 @@ public class ExchangeV2Controller extends BaseController {
     }
 
     @GetMapping("core/scaninfo")
-    public ResponsePayload<CoreScanedInfo> getScanInfo() {
+    public ResponsePayload<HashMap<String , Long>> getScanInfo() {
         var info = galoisSystem.getScanedInfo();
-        return ResponsePayload.ok(info);
+        return ResponsePayload.ok(info.toMap());
     }
 
     @GetMapping("/trades/{symbol}")
