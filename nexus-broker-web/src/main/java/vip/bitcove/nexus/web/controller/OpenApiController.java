@@ -49,7 +49,7 @@ public class OpenApiController extends BaseController {
     public ResponsePayload<Void> batchCancel(@PathVariable("symbol") String symbol,
                                              @PathVariable("orderIds") String orderId,
                                              HttpServletRequest request) {
-        String[] ids = orderId.split("|");
+        String[] ids = orderId.split("_");
         String pubkey = tryGetUser(true).getPubkey();
         exchangeService.cancel(ids, symbol, pubkey, request);
         return ResponsePayload.ok(null);
