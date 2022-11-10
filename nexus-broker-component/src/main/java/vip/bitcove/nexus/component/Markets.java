@@ -13,6 +13,8 @@ public interface Markets {
 
     void init(Map<String, List<Stick>> loaded, Long timestamp);
 
+    boolean isLoaded();
+
     Map<String, Stick> getDailyIndex();
 
     List<Stick> getSticks(String symbol, Scale scale);

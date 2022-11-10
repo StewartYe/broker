@@ -68,6 +68,9 @@ public class TradingListener {
 
     @Scheduled(initialDelay = 3000, fixedDelay = 500)
     public void handle() {
+        if (!markets.isLoaded()) {
+            return;
+        }
         for (var e : watchdog.symbols()) {
             var s = onfly.putIfAbsent(e.key(), e);
             if (s == null) {
@@ -85,7 +88,6 @@ public class TradingListener {
     }
 
 
-    @Scheduled(initialDelay = 10000, fixedDelay = 30000)
     public void padding() {
         for (var e : watchdog.symbols()) {
             var delta = markets.applyOnTimeout(e.key(), System.currentTimeMillis());
@@ -116,6 +118,7 @@ public class TradingListener {
             List<ClearingResult> crs = clearingService.queryGreaterThanId(symbol, lastCR, clearingResultPageSize);
             log.debug("prepare handle {} cr(s) of {}", crs.size(), symbol.name());
             if (crs.size() == 0) {
+                padding();
                 return;
             }
             for (var cr : crs) {

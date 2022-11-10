@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import vip.bitcove.nexus.core.dto.*;
+import vip.bitcove.nexus.dao.repository.ClearingResultRepository;
 import vip.bitcove.nexus.dao.repository.StickRepository;
 
 import javax.annotation.PostConstruct;
@@ -25,7 +26,16 @@ public class MarketsImpl implements Markets {
     StickRepository sticks;
 
     @Autowired
+    ClearingResultRepository clearingResultRepository;
+
+    @Autowired
     MetaWatchdog watchdog;
+
+    private boolean loaded = false;
+
+    public boolean isLoaded() {
+        return loaded;
+    }
 
     @PostConstruct
     public void load() {
@@ -56,8 +66,16 @@ public class MarketsImpl implements Markets {
                 }
                 dense.add(m);
             }
+            if ( !dense.isEmpty()) {
+                Stick sti = dense.getLast();
+                var crs = clearingResultRepository.selectAfter(sti.getBase(), sti.getQuote(), sti.getLastCr(), 1);
+                if ( !crs.isEmpty()) {
+                    timestamp = crs.get(0).getTimestamp().getTime();
+                }
+            }
             indices.put(s.getKey(), new SymbolIndex(dense, timestamp));
         }
+        this.loaded = true;
     }
 
     @Override
@@ -206,13 +224,6 @@ public class MarketsImpl implements Markets {
                         var oldstick = e.getValue().peekLast();
                         var newstick = oldstick.applyNop(timestamp);
                         e.getValue().addAll(newstick);
-                        log.debug("append {} nop to {}_{}(scale={}), update sticks from {} to {}",
-                                newstick.size(),
-                                oldstick.getBase(),
-                                oldstick.getQuote(),
-                                oldstick.getScale(),
-                                oldstick.getId(),
-                                e.getValue().peekLast().getId());
                         if (!newstick.isEmpty()) {
                             finalized.add(oldstick);
                             generated.add(newstick.get(newstick.size() - 1));
