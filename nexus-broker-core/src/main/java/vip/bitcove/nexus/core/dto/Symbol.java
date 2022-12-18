@@ -29,6 +29,12 @@ public class Symbol {
     @Column(name = "f_quote_name")
     String quoteName;
 
+    @Column(name = "f_base_display_name")
+    String baseDisplayName;
+
+    @Column(name = "f_quote_display_name")
+    String quoteDisplayName;
+
     @Column(name = "f_base_scale")
     int baseScale;
 

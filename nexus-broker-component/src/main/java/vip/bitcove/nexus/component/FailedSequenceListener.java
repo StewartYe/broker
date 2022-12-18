@@ -9,7 +9,9 @@ import vip.bitcove.nexus.dao.repository.PersistentOrderRepository;
 import vip.bitcove.nexus.dao.repository.SequenceRepository;
 import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Slf4j
@@ -69,9 +71,14 @@ public class FailedSequenceListener {
                 if (command.getCmd() == Command.ASK_LIMIT || command.getCmd() == Command.BID_LIMIT) {
                     //挂单失败处理
                     PersistentOrder order = new PersistentOrder().setUserId(command.getUserId())
+                            .setAmount(BigDecimal.ZERO)
+                            .setMatchedBaseAmount(BigDecimal.ZERO)
+                            .setMatchedQuoteAmount(BigDecimal.ZERO)
+                            .setPrice(BigDecimal.ZERO)
                             .setId(command.getOrderId())
                             .setStatus(OrderStatus.REJECT.getCode())
                             .setBase(command.getBase())
+                            .setTimestamp(new Date())
                             .setQuote(command.getQuote());
                     persistentOrderRepository.delete(command.getBase(), command.getQuote(), command.getOrderId());
                     messageBroker.onOrderUpdate(order, null, new ArrayList<ClearingResult>());

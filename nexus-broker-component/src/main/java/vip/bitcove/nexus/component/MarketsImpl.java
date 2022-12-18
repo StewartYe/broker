@@ -66,10 +66,10 @@ public class MarketsImpl implements Markets {
                 }
                 dense.add(m);
             }
-            if ( !dense.isEmpty()) {
+            if (!dense.isEmpty()) {
                 Stick sti = dense.getLast();
                 var crs = clearingResultRepository.selectAfter(sti.getBase(), sti.getQuote(), sti.getLastCr(), 1);
-                if ( !crs.isEmpty()) {
+                if (!crs.isEmpty()) {
                     timestamp = crs.get(0).getTimestamp().getTime();
                 }
             }

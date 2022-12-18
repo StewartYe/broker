@@ -7,9 +7,16 @@
         <groupId>vip.bitcove</groupId>
         <version>1.0-SNAPSHOT</version>
     </parent>
+
     <modelVersion>4.0.0</modelVersion>
+    <artifactId>polkaj-scale</artifactId>
 
-    <artifactId>crypto</artifactId>
 
-
+    <dependencies>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk15on</artifactId>
+            <version>1.68</version>
+        </dependency>
+    </dependencies>
 </project>

@@ -271,5 +271,4 @@ public class ExchangeService {
         var vos = history.stream().map(h -> StickVo.from(h, watchdog)).collect(Collectors.toList());
         return ResponsePayload.ok(vos);
     }
-
 }

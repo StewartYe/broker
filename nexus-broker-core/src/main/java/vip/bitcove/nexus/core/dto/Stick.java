@@ -171,9 +171,5 @@ public class Stick implements PartitionedEntity {
         return String.format("%d_%d", base, quote);
     }
 
-    public static void main(String[] args) {
-        System.out.println(Stick.getRescaleId(Scale.WEEK.getMillis(), 1658102400000L));
-    }
-
 }
 

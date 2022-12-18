@@ -1,7 +1,9 @@
 package vip.bitcove.nexus.web.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import net.bytebuddy.utility.RandomString;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import vip.bitcove.nexus.component.Markets;
 import vip.bitcove.nexus.component.MetaWatchdog;
@@ -11,7 +13,9 @@ import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
 import vip.bitcove.nexus.dao.repository.OpenApiSecretRepository;
 import vip.bitcove.nexus.dao.repository.SysCurrentStateRepository;
+import vip.bitcove.nexus.web.component.AddressConvertor;
 import vip.bitcove.nexus.web.component.Credentials;
+import vip.bitcove.nexus.web.component.ECDSA;
 import vip.bitcove.nexus.web.component.Sr25519;
 import vip.bitcove.nexus.web.data.PredefineHeaders;
 import vip.bitcove.nexus.web.data.ResponsePayload;
@@ -29,11 +33,14 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/v2")
+@Slf4j
 public class MetaV2Controller extends BaseController {
 
     @Autowired
     MetaWatchdog watchdog;
 
+    @Value("${chain.ethereum-chainid}")
+    int ethereumChainId;
     @Autowired
     Credentials credentials;
 
@@ -115,13 +122,25 @@ public class MetaV2Controller extends BaseController {
 
     @PostMapping("/token")
     public ResponsePayload<String> submitSignature(@RequestBody SignPO po) {
-        String nonce = credentials.consume(po.getNonce())
-                .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
-        nonce = String.format("<Bytes>%s</Bytes>", nonce);
-        if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
-            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+
+        if ("substrate".equals(po.getWallet())) {
+            String nonce = credentials.consume(po.getNonce())
+                    .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
+            nonce = String.format("<Bytes>%s</Bytes>", nonce);
+            if (!Sr25519.verifyIdentity(po.getSignature(), po.getPubkey(), nonce)) {
+                throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+            }
+            return ResponsePayload.ok(credentials.initToken(po.getPubkey()));
+        } else if ("ethereum".equals(po.getWallet())) {
+            String nonce = credentials.consume(po.getNonce())
+                    .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SIGNATURE_CHECK_ERROR));
+            if (!ECDSA.verify(po.getSignature(), po.getPubkey(), nonce)) {
+                throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+            }
+            return ResponsePayload.ok(credentials.initToken(AddressConvertor.convertEthAddressToSub(po.getPubkey(), ethereumChainId)));
+        } else {
+            throw new CodeFormattedException(ErrorMsg.WALLET_ERROR);
         }
-        return ResponsePayload.ok(credentials.initToken(po.getPubkey()));
     }
 
     @DeleteMapping("/token")
@@ -146,4 +165,5 @@ public class MetaV2Controller extends BaseController {
         return ResponsePayload.ok(state.getValue());
 
     }
+
 }

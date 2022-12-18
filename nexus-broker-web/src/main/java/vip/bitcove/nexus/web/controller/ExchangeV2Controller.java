@@ -9,7 +9,6 @@ import vip.bitcove.nexus.component.GaloisSystem;
 import vip.bitcove.nexus.component.MetaWatchdog;
 import vip.bitcove.nexus.core.dto.CoreExchangeFee;
 import vip.bitcove.nexus.core.dto.CoreProvingPerfIndex;
-import vip.bitcove.nexus.core.dto.CoreScanedInfo;
 import vip.bitcove.nexus.core.dto.Symbol;
 import vip.bitcove.nexus.core.exception.CodeFormattedException;
 import vip.bitcove.nexus.core.exception.ErrorMsg;
@@ -69,7 +68,7 @@ public class ExchangeV2Controller extends BaseController {
     }
 
     @ApiOperation("一键撤单")
-    @DeleteMapping("/order/{symbol}}")
+    @DeleteMapping("/order/{symbol}")
     public ResponsePayload<Void> onePressCancel(@PathVariable("symbol") String symbol,
                                                 HttpServletRequest request) {
         exchangeService.onPressCancel(symbol,
@@ -117,7 +116,7 @@ public class ExchangeV2Controller extends BaseController {
     }
 
     @GetMapping("core/scaninfo")
-    public ResponsePayload<HashMap<String , Long>> getScanInfo() {
+    public ResponsePayload<HashMap<String, Long>> getScanInfo() {
         var info = galoisSystem.getScanedInfo();
         return ResponsePayload.ok(info.toMap());
     }

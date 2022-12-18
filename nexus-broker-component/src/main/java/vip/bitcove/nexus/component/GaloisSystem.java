@@ -32,10 +32,10 @@ public class GaloisSystem {
     @SneakyThrows
     public Optional<CoreOrder> getOrder(long orderId, Symbol s) {
         try {
-            var coreOrder = channel.request(Command.buildQueryOrder(orderId,s)).thenApply(e ->e.decode(CoreOrder.class)).get();
+            var coreOrder = channel.request(Command.buildQueryOrder(orderId, s)).thenApply(e -> e.decode(CoreOrder.class)).get();
             return Optional.ofNullable(coreOrder);
-        }catch (Exception e) {
-            log.error("查询订单状态错误",e);
+        } catch (Exception e) {
+            log.error("查询订单状态错误", e);
             return Optional.empty();
         }
     }
@@ -43,10 +43,7 @@ public class GaloisSystem {
     @SneakyThrows
     public CoreScanedInfo getScanedInfo() {
         return channel.request(Command.buildQueryScanedHeight())
-                .thenApply(e ->{
-                    System.out.println("------"+JSONObject.toJSONString(e));
-                    return e.decode(CoreScanedInfo.class);
-                } ).get();
+                .thenApply(e -> e.decode(CoreScanedInfo.class)).get();
     }
 }
 

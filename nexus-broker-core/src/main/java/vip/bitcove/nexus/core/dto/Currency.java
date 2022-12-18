@@ -22,8 +22,20 @@ public class Currency {
     @Column(name = "f_name")
     private String name;
 
+    @Column(name = "f_display_name")
+    private String displayName;
+
     @Column(name = "f_full_name")
     private String fullName;
+
+    @Column(name = "f_contract_type")
+    private String contractType;
+
+    @Column(name = "f_contract_decimals")
+    private Integer contractDecimals;
+
+    @Column(name = "f_contract")
+    private String contract;
 
     @Column(name = "f_logo")
     private String logo;

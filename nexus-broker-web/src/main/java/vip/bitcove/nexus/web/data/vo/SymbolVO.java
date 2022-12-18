@@ -32,6 +32,14 @@ public class SymbolVO {
     @JsonProperty("quote_name")
     String quoteName;
 
+    @ApiModelProperty(value = "基础币显示名称", name = "base_display_name")
+    @JsonProperty("base_display_name")
+    String baseDisplayName;
+
+    @ApiModelProperty(value = "计价币显示名称", name = "quote_display_name")
+    @JsonProperty("quote_display_name")
+    String quoteDisplayName;
+
     @ApiModelProperty(value = "基础币精度", name = "quote_scale")
     @JsonProperty("base_scale")
     Integer baseScale;

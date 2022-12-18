@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.web.data.vo;
 
+import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
@@ -8,6 +9,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 import vip.bitcove.nexus.core.dto.OrderType;
 import vip.bitcove.nexus.core.dto.PersistentOrder;
 import vip.bitcove.nexus.core.dto.Symbol;
@@ -22,6 +24,7 @@ import java.util.List;
 @Data
 @JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
 @Accessors(chain = true)
+@Slf4j
 public class OrderVO {
 
     @ApiModelProperty(value = "订单编号", name = "order_id")
@@ -78,14 +81,19 @@ public class OrderVO {
 
         OrderVO vo = new OrderVO();
 
-        vo.setOrderType(order.getOrderType())
-                .setAmount(order.getAmount().setScale(symbol.getBaseScale()).toPlainString())
-                .setMatchedBaseAmount(order.getMatchedBaseAmount().setScale(symbol.getBaseScale()).toPlainString())
-                .setMatchedQuoteAmount(order.getMatchedQuoteAmount().setScale(symbol.getQuoteScale() + symbol.getQuoteScale()).toPlainString())
-                .setPrice(order.getPrice().setScale(symbol.getQuoteScale()).toPlainString())
-                .setStatus(order.getStatus())
-                .setCreateTimestamp(order.getTimestamp().getTime() / 1000)
-                .setSymbol(order.getSymbol());
+        try {
+            vo.setOrderType(order.getOrderType())
+                    .setAmount(order.getAmount().setScale(symbol.getBaseScale()).toPlainString())
+                    .setMatchedBaseAmount(order.getMatchedBaseAmount().setScale(symbol.getBaseScale()).toPlainString())
+                    .setMatchedQuoteAmount(order.getMatchedQuoteAmount().setScale(symbol.getQuoteScale() + symbol.getQuoteScale()).toPlainString())
+                    .setPrice(order.getPrice().setScale(symbol.getQuoteScale()).toPlainString())
+                    .setStatus(order.getStatus())
+                    .setCreateTimestamp(order.getTimestamp().getTime() / 1000)
+                    .setSymbol(order.getSymbol());
+        } catch (Exception e) {
+            log.error("create OrderVO error: order = {}, symbol = {}", JSONObject.toJSONString(order), JSONObject.toJSONString(symbol));
+        }
+
         if (order.getOrderType() == OrderType.ASK_LIMIT.askOrBid()) {
             vo.setFee(order.getQuoteFee().stripTrailingZeros().toPlainString());
             vo.setFeeUnit(symbol.getQuoteName());

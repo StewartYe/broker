@@ -71,7 +71,7 @@ public class OrdersImpl implements Orders {
         }
         Symbol symbol = watchdog.symbol(command.getBase(), command.getQuote()).orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         var coreOrder = galoisSystem.getOrder(command.getOrderId(), symbol);
-        if ( coreOrder.isEmpty()) {
+        if (coreOrder.isEmpty()) {
             throw new CodeFormattedException(ErrorMsg.ORDER_STATUS_ERROR);
         }
         Sequence sequence = new Sequence()

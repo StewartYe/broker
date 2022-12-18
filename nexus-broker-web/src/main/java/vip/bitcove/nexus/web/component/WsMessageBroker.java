@@ -64,9 +64,19 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
     @Override
     public void onOrderUpdate(PersistentOrder order, ClearingResult cr, List<ClearingResult> makers) {
         try {
+
+
             var sessions = authorizedSessions.get(order.getUserId());
             if (!ObjectUtils.isEmpty(sessions)) {
                 Symbol symbol = watchdog.symbol(order.getBase(), order.getQuote()).orElseThrow();
+                if (order.getStatus().equals(OrderStatus.REJECT.getCode())) {
+                    OrderVO vo = new OrderVO().setStatus(order.getStatus()).setOrderId(blowfish.encryptLong(order.getId()));
+                    vo.setSymbol(symbol.name());
+                    sessions.forEach(session -> {
+                        session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
+                    });
+                    return;
+                }
                 OrderVO vo = OrderVO.valueOf(order, symbol);
                 if (cr != null) {
                     if (cr.getRole().equals(Role.MAKER.getCode())) {

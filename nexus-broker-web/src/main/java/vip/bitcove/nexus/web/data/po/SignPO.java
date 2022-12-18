@@ -17,4 +17,6 @@ public class SignPO {
 
     @ApiModelProperty(value = "base58公钥")
     public String pubkey;
+
+    public String wallet = "substrate";
 }

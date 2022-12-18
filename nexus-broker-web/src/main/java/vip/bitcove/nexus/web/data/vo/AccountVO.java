@@ -24,6 +24,9 @@ public class AccountVO {
     @ApiModelProperty("币符号")
     private String name;
 
+    @ApiModelProperty("币显示名称")
+    private String displayName;
+
     @ApiModelProperty("账户余额")
     private BigDecimal available;
 
@@ -35,6 +38,7 @@ public class AccountVO {
         BeanUtils.copyProperties(balance, vo);
         vo.setCode(currency.getId());
         vo.setName(currency.getName());
+        vo.setDisplayName(currency.getDisplayName());
         return vo;
     }
 }

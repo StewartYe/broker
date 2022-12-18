@@ -21,8 +21,20 @@ public class CurrencyVO {
     @ApiModelProperty("币种名称")
     private String name;
 
+    @ApiModelProperty(value = "合约类型", example = "NEP141, ERC20, BEP20")
+    private String contractType;
+
+    @ApiModelProperty(value = "合约地址")
+    private String contract;
+
+    @ApiModelProperty(value = "合约精度")
+    private Integer contractDecimals;
+
     @ApiModelProperty("logo 图片地址")
     private String logo;
+
+    @ApiModelProperty(value = "显示名称", example = "USDT,ETH")
+    private String displayName;
 
     public static CurrencyVO from(Currency currency) {
         var vo = new CurrencyVO();
