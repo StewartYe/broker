@@ -177,7 +177,7 @@ public class ExchangeService {
     public ResponsePayload<OrderVO> get(String symbol,
                                         String orderId,
                                         String userPubkey) {
-        Symbol s = watchdog.symbol(symbol)
+         Symbol s = watchdog.symbol(symbol)
                 .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
         PersistentOrder order = orders.find(s, blowfish.decryptToLong(orderId))
                 .filter(o -> Objects.equals(o.getUserId(), userPubkey))

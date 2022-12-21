@@ -3,6 +3,8 @@ package vip.bitcove.nexus.web.component;
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 import vip.bitcove.nexus.core.dto.OpenApiSecret;
@@ -26,6 +28,9 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
     @Autowired
     private Credentials credentials;
 
+    @Value("${chain.ethereum-chainid}")
+    int ethereumChainId;
+
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String uri = request.getRequestURI();
@@ -37,6 +42,13 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         String token = null;
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
+        if (ObjectUtils.isEmpty(address)){
+            throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
+        }
+        if (address.toLowerCase().startsWith("0x") && address.length() == 42) {
+            address = AddressConvertor.convertEthAddressToSub(address, ethereumChainId);
+        }
+
         OpenApiSecret openApiSecret = openApiSecretRepository.findByAddress(address);
         if (openApiSecret == null) {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
