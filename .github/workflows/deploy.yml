@@ -67,12 +67,28 @@ jobs:
           sudo chown -R $u upload
           sudo chmod o+r upload
 
-      - name: Deploy to S3
-        uses: jakejarvis/s3-sync-action@master
-        env:
-          AWS_S3_BUCKET: 'fusotao-codedeploy-assets'
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_ACCESS_SECRET }}
-          AWS_REGION: 'ap-southeast-1'
-          SOURCE_DIR: 'upload'
-          DEST_DIR: 'fxdx'
+      - name: Setup - gcloud/gsutil
+        uses: GoogleCloudPlatform/github-actions/setup-gcloud@master
+        with:
+          service_account_key: ${{ secrets.GCS_SA_KEY }}
+          project_id: fusotao
+          export_default_credentials: true
+      - name: Deploy to GCS
+        run: |-
+          gsutil -m cp upload/* gs://fusotao-deploy-assets/fxdx-broker
+
+#      - name: auth
+#        uses: google-github-actions/auth@v1
+#        with:
+#          workload_identity_provider: projects/781792292/locations/global/workloadIdentityPools/github-to-gcs-pool/providers/github-provider
+#          service_account: github-to-gcs@fusotao.iam.gserviceaccount.com
+#
+#      - name: Deploy to S3
+#        uses: jakejarvis/s3-sync-action@master
+#        env:
+#          AWS_S3_BUCKET: 'fusotao-codedeploy-assets'
+#          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
+#          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_ACCESS_SECRET }}
+#          AWS_REGION: 'ap-southeast-1'
+#          SOURCE_DIR: 'upload'
+#          DEST_DIR: 'fxdx'
