@@ -67,12 +67,14 @@ jobs:
           sudo chown -R $u upload
           sudo chmod o+r upload
 
-      - name: Setup - gcloud/gsutil
-        uses: GoogleCloudPlatform/github-actions/setup-gcloud@master
+      - name: GCS Auth
+        uses: google-github-actions/auth@v1
         with:
-          service_account_key: ${{ secrets.GCS_SA_KEY }}
-          project_id: fusotao
-          export_default_credentials: true
+          credentials_json: ${{ secrets.GCS_SA_KEY }}
+
+      - name: Setup - gcloud/gsutil
+        uses: google-github-actions/setup-gcloud@v1
+
       - name: Deploy to GCS
         run: |-
           gsutil -m cp upload/* gs://fusotao-deploy-assets/fxdx-broker
