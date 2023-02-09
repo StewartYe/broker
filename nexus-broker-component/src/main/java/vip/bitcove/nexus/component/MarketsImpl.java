@@ -192,7 +192,14 @@ public class MarketsImpl implements Markets {
                         if (Objects.equals(oldstick.getLastCr(), cr.getId())) {
                             continue;
                         }
+
                         var newstick = oldstick.apply(cr);
+                        if (newstick.isPresent()) {
+                            for( long sid =  oldstick.getId() + oldstick.getScale(); sid < newstick.get().getId(); sid += oldstick.getScale()){
+                                Stick s = new Stick(sid, oldstick.getScale(), oldstick.getClose(), BigDecimal.ZERO,oldstick.getBase(), oldstick.getQuote(), oldstick.getLastCr() );
+                                e.getValue().add(s);
+                            }
+                        }
                         newstick.ifPresent(s -> {
                             e.getValue().add(s);
                             finalized.add(oldstick);
