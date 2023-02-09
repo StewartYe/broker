@@ -30,13 +30,6 @@ public class MarketsImpl implements Markets {
 
     @Autowired
     MetaWatchdog watchdog;
-
-    private boolean loaded = false;
-
-    public boolean isLoaded() {
-        return loaded;
-    }
-
     @PostConstruct
     public void load() {
         Map<String, List<Stick>> loaded = new HashMap<>();
@@ -75,7 +68,6 @@ public class MarketsImpl implements Markets {
             }
             indices.put(s.getKey(), new SymbolIndex(dense, timestamp));
         }
-        this.loaded = true;
     }
 
     @Override
