@@ -30,6 +30,7 @@ public class MarketsImpl implements Markets {
 
     @Autowired
     MetaWatchdog watchdog;
+
     @PostConstruct
     public void load() {
         Map<String, List<Stick>> loaded = new HashMap<>();
@@ -195,8 +196,8 @@ public class MarketsImpl implements Markets {
 
                         var newstick = oldstick.apply(cr);
                         if (newstick.isPresent()) {
-                            for( long sid =  oldstick.getId() + oldstick.getScale(); sid < newstick.get().getId(); sid += oldstick.getScale()){
-                                Stick s = new Stick(sid, oldstick.getScale(), oldstick.getClose(), BigDecimal.ZERO,oldstick.getBase(), oldstick.getQuote(), oldstick.getLastCr() );
+                            for (long sid = oldstick.getId() + oldstick.getScale(); sid < newstick.get().getId(); sid += oldstick.getScale()) {
+                                Stick s = new Stick(sid, oldstick.getScale(), oldstick.getClose(), BigDecimal.ZERO, oldstick.getBase(), oldstick.getQuote(), oldstick.getLastCr());
                                 e.getValue().add(s);
                             }
                         }

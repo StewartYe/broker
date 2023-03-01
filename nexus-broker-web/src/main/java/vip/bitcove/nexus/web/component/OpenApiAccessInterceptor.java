@@ -42,7 +42,7 @@ public class OpenApiAccessInterceptor extends HandlerInterceptorAdapter {
         String token = null;
         RepeatableRequestWrapper wrapper = (RepeatableRequestWrapper) request;
         String address = request.getHeader(PredefineHeaders.Address.getHeader());
-        if (ObjectUtils.isEmpty(address)){
+        if (ObjectUtils.isEmpty(address)) {
             throw new CodeFormattedException(ErrorMsg.AUTH_FAILED);
         }
         if (address.toLowerCase().startsWith("0x") && address.length() == 42) {

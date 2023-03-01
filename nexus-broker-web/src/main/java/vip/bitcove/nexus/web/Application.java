@@ -13,6 +13,7 @@ public class Application {
         PersistenceCompatibleHandler.annotateMappers("vip.bitcove.nexus.dao.repository.PersistentOrderRepository");
         PersistenceCompatibleHandler.annotateMappers("vip.bitcove.nexus.dao.repository.StickRepository");
         PersistenceCompatibleHandler.annotateMappers("vip.bitcove.nexus.dao.repository.OpenApiSecretRepository");
+        PersistenceCompatibleHandler.annotateMappers("vip.bitcove.nexus.dao.repository.InviterRepository");
         SpringApplication.run(Application.class, args);
     }
 }

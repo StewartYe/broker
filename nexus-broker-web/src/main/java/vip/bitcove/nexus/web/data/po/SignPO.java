@@ -18,5 +18,8 @@ public class SignPO {
     @ApiModelProperty(value = "base58公钥")
     public String pubkey;
 
+    @ApiModelProperty(value = "邀请人地址")
+    public String inviter;
+
     public String wallet = "substrate";
 }
