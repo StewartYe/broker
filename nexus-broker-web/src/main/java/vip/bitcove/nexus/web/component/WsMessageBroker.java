@@ -1,5 +1,6 @@
 package vip.bitcove.nexus.web.component;
 
+import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -74,6 +75,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
                     vo.setSymbol(symbol.name());
                     sessions.forEach(session -> {
                         session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
+                        log.info("order update1: {}", JSONObject.toJSONString(vo));
                     });
                     return;
                 }
@@ -97,6 +99,7 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
                 vo.setSymbol(symbol.name());
                 sessions.forEach(session -> {
                     session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
+                    log.info("order update: {}", JSONObject.toJSONString(vo));
                 });
             }
         } catch (Exception e) {
