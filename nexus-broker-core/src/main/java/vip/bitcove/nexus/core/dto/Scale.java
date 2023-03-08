@@ -4,14 +4,14 @@ import lombok.Getter;
 
 @Getter
 public enum Scale {
-    MINUTE(60_000, 1440),
-    MINUTE_5(300_000, 1440),
-    MINUTE_15(900_000, 1440),
-    MINUTE_30(1800_000, 960),
-    HOUR(3600_000, 720),
-    HOUR_4(14400_000, 360),
-    DAY(86400_000, 180),
-    WEEK(604800_000, 60),
+    MINUTE(60_000, 14400),
+    MINUTE_5(300_000, 7200),
+    MINUTE_15(900_000, 7200),
+    MINUTE_30(1800_000, 1840),
+    HOUR(3600_000, 1440),
+    HOUR_4(14400_000, 1440),
+    DAY(86400_000, 720),
+    WEEK(604800_000, 120),
     ;
 
     private final long millis;

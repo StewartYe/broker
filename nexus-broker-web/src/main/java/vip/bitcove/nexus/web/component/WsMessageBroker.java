@@ -75,7 +75,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
                     vo.setSymbol(symbol.name());
                     sessions.forEach(session -> {
                         session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
-                        log.info("order update1: {}", JSONObject.toJSONString(vo));
                     });
                     return;
                 }
@@ -99,7 +98,6 @@ public class WsMessageBroker extends MessageBroker<WsSession> {
                 vo.setSymbol(symbol.name());
                 sessions.forEach(session -> {
                     session.write(WsOutgoingMessage.newOrderUpdatingMessage(vo));
-                    log.info("order update: {}", JSONObject.toJSONString(vo));
                 });
             }
         } catch (Exception e) {
