@@ -157,7 +157,7 @@ public class ExchangeService {
             try {
                 cancel(blowfish.decryptToLong(id.trim()), userPubkey, s, signature, nonce);
             } catch (Exception e) {
-                log.error("批量撤单失败", e);
+                log.error("批量撤单失败", e.getMessage());
             }
         }
         return ResponsePayload.ok("OK");

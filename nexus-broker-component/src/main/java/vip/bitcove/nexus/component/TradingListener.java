@@ -41,7 +41,7 @@ public class TradingListener {
 
     ThreadPoolTaskExecutor executor;
 
-    private final Integer clearingResultPageSize = 1000;
+    private final Integer clearingResultPageSize = 50;
 
     private final ConcurrentHashMap<String, Long> lastHandledCrMap = new ConcurrentHashMap<>();
 
@@ -68,6 +68,9 @@ public class TradingListener {
 
     @Scheduled(initialDelay = 3000, fixedDelay = 500)
     public void handle() {
+        if (!markets.isLoaded()) {
+            return;
+        }
         for (var e : watchdog.symbols()) {
             var s = onfly.putIfAbsent(e.key(), e);
             if (s == null) {

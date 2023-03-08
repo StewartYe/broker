@@ -22,6 +22,8 @@ public class MarketsImpl implements Markets {
 
     final ConcurrentHashMap<String, SymbolIndex> indices = new ConcurrentHashMap<>();
 
+    private boolean loaded = false;
+
     @Autowired
     StickRepository sticks;
 
@@ -68,6 +70,12 @@ public class MarketsImpl implements Markets {
             }
             indices.put(s.getKey(), new SymbolIndex(dense, timestamp));
         }
+        this.loaded = true;
+    }
+
+    @Override
+    public boolean isLoaded() {
+        return loaded;
     }
 
     @Override
