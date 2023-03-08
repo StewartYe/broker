@@ -76,7 +76,6 @@ public class TradingListener {
             if (s == null) {
                 executor.execute(() -> {
                     try {
-                        log.info("run syncing: {}", e.key());
                         handle(e);
                     } catch (Exception e1) {
                         log.error("trading listener handle error", e1);
