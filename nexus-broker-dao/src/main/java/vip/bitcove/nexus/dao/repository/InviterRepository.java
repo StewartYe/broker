@@ -12,7 +12,7 @@ public interface InviterRepository {
 
     class SqlProvider {
         public static String insert() {
-            return "INSERT IGNORE INTO t_inviter values(#{inviter}, #{invitee});";
+            return "INSERT IGNORE INTO t_inviter(f_inviter, f_invitee)  values(#{inviter}, #{invitee});";
         }
     }
 
