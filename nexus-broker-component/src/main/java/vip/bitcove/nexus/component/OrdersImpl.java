@@ -131,10 +131,10 @@ public class OrdersImpl implements Orders {
                     .setLastCr(cr.getId())
                     .setBaseFee(order.getBaseFee().add(cr.getBaseCharge()))
                     .setQuoteFee(order.getQuoteFee().add(cr.getQuoteCharge()));
-            records = orderRepository.update(order);
+           /* records = orderRepository.update(order);
             if (records == 0) {
                 return apply(cr);
-            }
+            }*/
         }
 
         return Optional.of(order);
