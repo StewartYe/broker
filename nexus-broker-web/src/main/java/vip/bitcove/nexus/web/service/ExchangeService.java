@@ -83,17 +83,6 @@ public class ExchangeService {
         return ResponsePayload.ok(vos);
     }
 
-    public Market getMarketInfo(Symbol symbol) {
-        var sticks = markets.getDailyIndex();
-        List<Market> vos = new LinkedList<>();
-        sticks.values().forEach(i -> {
-            if (symbol.getBase() == i.getBase() && symbol.getQuote() == i.getQuote()) {
-                Market.valueOf(i, symbol);
-            }
-        });
-        return null;
-    }
-
     public String place(SubmitOrderPO po, String userPubkey) {
 
         Symbol symbol = watchdog.symbol(po.getSymbol())
