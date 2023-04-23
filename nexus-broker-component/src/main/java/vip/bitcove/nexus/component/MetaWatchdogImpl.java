@@ -66,22 +66,35 @@ public class MetaWatchdogImpl implements MetaWatchdog {
         log.debug("refresh symbols {}", symbols.values());
     }
 
+
     @Override
     public Optional<Symbol> symbol(int base, int quote) {
         try {
             lock.readLock().lock();
-
             for (Symbol symbol : symbols.values()) {
                 if (symbol.getQuote() == quote && symbol.getBase() == base) {
                     return Optional.of(symbol);
                 }
             }
-
             return Optional.empty();
         } finally {
             lock.readLock().unlock();
         }
 
+
+    }
+
+    @Override
+    public Optional<Symbol> symbolbykey(String key) {
+
+        try {
+            String[] bq = key.split("_");
+            Integer base  = Integer.parseInt(bq[0]);
+            Integer quote = Integer.parseInt(bq[1]);
+            return symbol(base, quote);
+        }catch (Exception e) {
+            return Optional.empty();
+        }
 
     }
 

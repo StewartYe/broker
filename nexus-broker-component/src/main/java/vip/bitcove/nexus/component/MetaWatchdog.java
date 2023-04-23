@@ -16,6 +16,8 @@ public interface MetaWatchdog {
 
     Optional<Symbol> symbol(int base, int quote);
 
+    Optional<Symbol> symbolbykey(String key);
+
     Optional<Currency> currency(String name);
 
     Optional<Currency> currency(int currencyId);

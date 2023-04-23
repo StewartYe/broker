@@ -74,7 +74,7 @@ public class WsIncomingMessage {
     @Data
     @AllArgsConstructor
     public static class Marketing {
-        String symbol;
+        String symbol; //base_quote , 0_1 .e.q
         Scale scale;
     }
 

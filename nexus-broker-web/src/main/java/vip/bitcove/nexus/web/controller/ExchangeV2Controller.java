@@ -123,7 +123,8 @@ public class ExchangeV2Controller extends BaseController {
 
     @GetMapping("/trades/{symbol}")
     public ResponsePayload<List<TradeVO>> findNewTrades(@PathVariable("symbol") String symbol) {
-        List<TradeVO> vos = newestTradesCache.getVos(symbol);
+        Symbol s = watchdog.symbolbykey(symbol).orElseThrow(IllegalArgumentException::new);
+        List<TradeVO> vos = newestTradesCache.getVos(s.name());
         Collections.reverse(vos);
         return ResponsePayload.ok(vos);
     }

@@ -45,7 +45,11 @@ public class WebsocketController {
     private final ImmutableMap<Class<?>, BiConsumer<WsSession, Object>> handlers = ImmutableMap.of(
             WsIncomingMessage.Marketing.class, (s, o) -> {
                 var msg = (WsIncomingMessage.Marketing) o;
-                var symbol = watchdog.symbol(msg.getSymbol()).orElseThrow(IllegalArgumentException::new);
+                var symbolOpt = watchdog.symbolbykey(msg.getSymbol());
+                if (symbolOpt.isEmpty()) {
+                    symbolOpt = watchdog.symbol(msg.getSymbol());
+                }
+                var symbol = symbolOpt.orElseThrow(IllegalArgumentException::new);
                 var history = markets.getSticks(symbol.key(), msg.getScale());
                 broker.onInit(s.getSession().getId(), history);
                 broker.subscribe(s.getSession().getId(),

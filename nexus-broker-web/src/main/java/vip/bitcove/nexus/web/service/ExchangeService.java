@@ -76,7 +76,7 @@ public class ExchangeService {
             Symbol symbol = watchdog.symbol(i.getBase(), i.getQuote())
                     .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
             Market vo = Market.valueOf(i, symbol);
-            vo.setSymbol(symbol.name());
+            vo.setSymbol(symbol.key());
             vos.add(vo);
         });
 
