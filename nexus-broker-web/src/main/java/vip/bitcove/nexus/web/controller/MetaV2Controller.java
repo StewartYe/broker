@@ -61,26 +61,6 @@ public class MetaV2Controller extends BaseController {
     @Autowired
     ExchangeService exchangeService;
 
-    @GetMapping("/ex_secret")
-    public ResponsePayload<OpenApiSecret> getSecretKey() {
-        var u = tryGetUser(true);
-        var exc = openApiSecretRepository.findByAddress(u.getPubkey());
-        if (exc != null) {
-            String s = exc.getAppSecret();
-            char first = s.charAt(0);
-            char last = s.charAt(s.length() - 1);
-            String xs = first + "**************" + last;
-            exc.setAppSecret(xs);
-        }
-        return ResponsePayload.ok(exc);
-    }
-
-    @DeleteMapping("/ex_secret")
-    public ResponsePayload<String> deleteSecretKey() {
-        openApiSecretRepository.deleteByAddress(tryGetUser(true).getPubkey());
-        return ResponsePayload.ok("ok");
-    }
-
     @PostMapping("/ex_secret")
     public ResponsePayload<OpenApiSecret> generateSecretKey(@RequestBody GenerateKeyPo po) {
         String nonce = credentials.consume(po.getNonce())

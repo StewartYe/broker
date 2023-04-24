@@ -40,6 +40,6 @@ public class PrivateAccessInterceptor extends HandlerInterceptorAdapter {
     }
 
     public String[] includePaths() {
-        return new String[]{"/v2/balances", "/v2/order/**", "/v2/orders/**", "/v2/ex_secret"};
+        return new String[]{"/v2/balances", "/v2/order/**", "/v2/orders/**"};
     }
 }
