@@ -158,6 +158,11 @@ public class MetaV2Controller extends BaseController {
         return exchangeService.getMarketInfo();
     }
 
+    @GetMapping("/market1")
+    public ResponsePayload<List<Market>> getMarketInfo1() {
+        return exchangeService.getMarketInfo1();
+    }
+
     @GetMapping("/dominator")
     public ResponsePayload<String> dominator() {
 

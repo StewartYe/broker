@@ -76,6 +76,21 @@ public class ExchangeService {
             Symbol symbol = watchdog.symbol(i.getBase(), i.getQuote())
                     .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
             Market vo = Market.valueOf(i, symbol);
+            vo.setSymbol(symbol.name());
+            vos.add(vo);
+        });
+
+        return ResponsePayload.ok(vos);
+    }
+
+    public ResponsePayload<List<Market>> getMarketInfo1() {
+
+        var sticks = markets.getDailyIndex();
+        List<Market> vos = new LinkedList<>();
+        sticks.values().forEach(i -> {
+            Symbol symbol = watchdog.symbol(i.getBase(), i.getQuote())
+                    .orElseThrow(() -> new CodeFormattedException(ErrorMsg.SYMBOL_NOT_OPENING));
+            Market vo = Market.valueOf(i, symbol);
             vo.setSymbol(symbol.key());
             vos.add(vo);
         });
