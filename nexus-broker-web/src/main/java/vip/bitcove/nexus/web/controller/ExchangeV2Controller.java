@@ -24,6 +24,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -123,7 +124,12 @@ public class ExchangeV2Controller extends BaseController {
 
     @GetMapping("/trades/{symbol}")
     public ResponsePayload<List<TradeVO>> findNewTrades(@PathVariable("symbol") String symbol) {
-        Symbol s = watchdog.symbolbykey(symbol).orElseThrow(IllegalArgumentException::new);
+        Optional<Symbol> symbolOpt = watchdog.symbolbykey(symbol);
+        if (symbolOpt.isEmpty()) {
+            symbolOpt = watchdog.symbol(symbol);
+        }
+        Symbol s  = symbolOpt.orElseThrow(IllegalArgumentException::new);
+
         List<TradeVO> vos = newestTradesCache.getVos(s.name());
         Collections.reverse(vos);
         return ResponsePayload.ok(vos);
